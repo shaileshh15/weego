@@ -1,1 +1,118 @@
 
+name: Admin Web Deployment
+
+on:
+  push:
+    branches: [develop, qa, staging, main]
+    paths:
+      - 'admin/**'
+      - 'shared/**'
+      - 'data/**'
+      - 'domain/**'
+      - '.github/workflows/admin-web-deployment.yml'
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'admin/**'
+      - 'shared/**'
+      - 'data/**'
+      - 'domain/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment Environment'
+        required: true
+        default: 'develop'
+        type: choice
+        options:
+          - develop
+          - qa
+          - staging
+          - production
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Melos
+        run: |
+          dart pub global activate melos
+          echo "PATH=$PATH:$HOME/.pub-cache/bin" >> $GITHUB_ENV
+
+      - name: Setup Melos
+        run: melos bootstrap
+
+      - name: Determine environment
+        id: env
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "env_name=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+            echo "flavor=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+          else
+            if [[ "${{ github.ref }}" == "refs/heads/develop" ]]; then
+              echo "env_name=development" >> $GITHUB_OUTPUT
+              echo "flavor=develop" >> $GITHUB_OUTPUT
+            elif [[ "${{ github.ref }}" == "refs/heads/qa" ]]; then
+              echo "env_name=qa" >> $GITHUB_OUTPUT
+              echo "flavor=qa" >> $GITHUB_OUTPUT
+            elif [[ "${{ github.ref }}" == "refs/heads/staging" ]]; then
+              echo "env_name=staging" >> $GITHUB_OUTPUT
+              echo "flavor=staging" >> $GITHUB_OUTPUT
+            elif [[ "${{ github.ref }}" == "refs/heads/production" ]]; then
+              echo "env_name=production" >> $GITHUB_OUTPUT
+              echo "flavor=production" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Analyze project
+        run: |
+          cd admin
+          flutter analyze
+
+      - name: Run tests
+        run: |
+          cd admin
+          flutter test
+
+      - name: Build Web App
+        run: |
+          cd admin
+          flutter build web --release --dart-define=FLAVOR=${{ steps.env.outputs.flavor }} --web-renderer canvaskit
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Deploy to S3
+        run: |
+          aws s3 sync admin/build/web/ s3://${{ secrets.S3_BUCKET_NAME }}/${{ steps.env.outputs.env_name }}/ --delete
+
+      - name: Invalidate CloudFront Distribution
+        run: |
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/${{ steps.env.outputs.env_name }}/*"
+
+      - name: Deploy Status Notification
+        if: always()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_CHANNEL: deployments
+          SLACK_COLOR: ${{ job.status }}
+          SLACK_TITLE: Admin Web Deployment Status
+          SLACK_MESSAGE: "Environment: ${{ steps.env.outputs.env_name }} | Status: ${{ job.status }}"
