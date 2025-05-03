@@ -1,4 +1,3 @@
-
 name: Admin Web Deployment
 
 on:
@@ -43,7 +42,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.19.0'
+          flutter-version: '3.29.1'
           channel: 'stable'
           cache: true
 
@@ -71,26 +70,21 @@ jobs:
             elif [[ "${{ github.ref }}" == "refs/heads/staging" ]]; then
               echo "env_name=staging" >> $GITHUB_OUTPUT
               echo "flavor=staging" >> $GITHUB_OUTPUT
-            elif [[ "${{ github.ref }}" == "refs/heads/production" ]]; then
+            elif [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
               echo "env_name=production" >> $GITHUB_OUTPUT
               echo "flavor=production" >> $GITHUB_OUTPUT
             fi
           fi
 
-      - name: Analyze project
-        run: |
-          cd admin
-          flutter analyze
+      - name: Analyze admin
+        run: melos exec --scope="admin" -- "flutter analyze"
 
-      - name: Run tests
-        run: |
-          cd admin
-          flutter test
+      - name: Run tests for admin
+        run: melos exec --scope="admin" -- "flutter test"
 
-      - name: Build Web App
+      - name: Build Admin Web App
         run: |
-          cd admin
-          flutter build web --release --dart-define=FLAVOR=${{ steps.env.outputs.flavor }} --web-renderer canvaskit
+          melos exec --scope="admin" -- "flutter build web --release --dart-define=FLAVOR=${{ steps.env.outputs.flavor }} --web-renderer canvaskit"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
