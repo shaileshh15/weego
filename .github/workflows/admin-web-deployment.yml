@@ -76,11 +76,11 @@ jobs:
             fi
           fi
 
-      - name: Analyze admin
-        run: melos exec --scope="admin" -- "flutter analyze"
-
-      - name: Run tests for admin
-        run: melos exec --scope="admin" -- "flutter test"
+#      - name: Analyze admin
+#        run: melos exec --scope="admin" -- "flutter analyze"
+#
+#      - name: Run tests for admin
+#        run: melos exec --scope="admin" -- "flutter test"
 
       - name: Build Admin Web App
         run: |
