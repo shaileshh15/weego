@@ -84,7 +84,8 @@ jobs:
 
       - name: Build Admin Web App
         run: |
-          melos exec --scope="admin" -- "flutter build web --release --dart-define=FLAVOR=${{ steps.env.outputs.flavor }} --web-renderer canvaskit"
+          melos force_build_all
+          melos exec --scope="admin" -- "flutter build web --release --dart-define=FLAVOR=${{ steps.env.outputs.flavor }}"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
