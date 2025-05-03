@@ -1,0 +1,37 @@
+
+
+export 'package:admin/src/modules/splash/splash_page.dart';
+export 'package:admin/src/modules/auth/registration/registration_page.dart';
+export 'package:admin/src/modules/auth/authentication/authentication_page.dart';
+export 'package:admin/src/modules/dashboard/dashboard_page.dart';
+export 'package:admin/src/modules/home/home_page.dart';
+export 'package:admin/src/modules/students/student_list/students_page.dart';
+export 'package:admin/src/modules/students/add_student/add_student_page.dart';
+export 'package:admin/src/modules/home/home_wrapper.dart';
+export 'package:admin/src/modules/students/student_wrapper.dart';
+export 'package:admin/src/modules/configuration/configuration_page.dart';
+export 'package:admin/src/modules/configuration/configuration_wrapper.dart';
+export 'package:admin/src/modules/drivers/drivers_list/drivers_page.dart';
+export 'package:admin/src/modules/drivers/drivers_wrapper.dart';
+export 'package:admin/src/modules/q_a/q_a_page.dart';
+export 'package:admin/src/modules/q_a/q_a_wrapper.dart';
+export 'package:admin/src/modules/reports/reports_page.dart';
+export 'package:admin/src/modules/reports/reports_wrapper.dart';
+export 'package:admin/src/modules/routes/routes_list/routes_page.dart';
+export 'package:admin/src/modules/routes/routes_wrapper.dart';
+export 'package:admin/src/modules/support/support_page.dart';
+export 'package:admin/src/modules/support/support_wrapper.dart';
+export 'package:admin/src/modules/vehicle/vehicle_page.dart';
+export 'package:admin/src/modules/vehicle/vehicle_wrapper.dart';
+export 'package:admin/src/modules/vehicle_tracking/vehicle_tracking_page.dart';
+export 'package:admin/src/modules/vehicle_tracking/vehicle_tracking_wrapper.dart';
+export 'package:admin/src/modules/rides/rides_page.dart';
+export 'package:admin/src/modules/rides/rides_wrapper.dart';
+export 'package:admin/src/modules/grade_sections/grade_list/grade_sections_page.dart';
+export 'package:admin/src/modules/grade_sections/grade_sections_wrapper.dart';
+export 'package:admin/src/modules/vehicle/add_vehicle/add_vehicle_page.dart';
+export 'package:admin/src/modules/attendee/attendee_list/attendee_page.dart';
+export 'package:admin/src/modules/attendee/attendee_wrapper.dart';
+export 'package:admin/src/modules/attendee/add_attendee/add_attendee_page.dart';
+export 'package:admin/src/modules/common/phone_number/phone_number_text_field.dart';
+export 'package:admin/src/modules/drivers/add_driver/add_driver_page.dart';

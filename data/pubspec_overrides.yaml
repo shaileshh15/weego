@@ -1,0 +1,11 @@
+# melos_managed_dependency_overrides: domain,resources,shared
+dependency_overrides:
+  async: ^2.11.0
+  device_info_plus: ^10.0.1
+  intl: ^0.19.0
+  domain:
+    path: ../domain
+  resources:
+    path: ../resources
+  shared:
+    path: ../shared

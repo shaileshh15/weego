@@ -1,0 +1,37 @@
+// File: lib/models/stop.dart
+import 'package:domain/domain.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import '../students/student_info.dart';
+import 'location.dart';
+
+part 'stop.g.dart';
+part 'stop.freezed.dart';
+
+@freezed
+class Stop with _$Stop {
+  const factory Stop({
+    //required int stopNumber,
+    required String? name,
+    // required Location location,
+    // required List<StudentInfo> students,
+    DateTime? scheduledArrival,
+    DateTime? actualArrival,
+    DateTime? confirmed,
+    @Default(false) bool isCompleted,
+
+    @JsonKey(name: 'id') @Default(0) int id,
+    @JsonKey(name: 'latitude') @Default('0.0') String latitude,
+    @JsonKey(name: 'longitude') @Default('0.0') String longitude,
+    @JsonKey(name: 'skip') @Default(false) bool skip,
+    @JsonKey(name: 'reached_at') @Default(null) DateTime? reachedAt,
+    @JsonKey(name: 'student_ids') @Default([]) List<int> studentIds,
+    @JsonKey(name: 'students_count') @Default(0) int studentsCount,
+    @JsonKey(name: 'students') @Default([]) List<RideStudent> students,
+
+    // @JsonKey(name: 'id') @Default(0) int id,
+    // @JsonKey(name: 'latitude') @Default('') String latitude,
+    // @JsonKey(name: 'longitude') @Default('') String longitude,
+  }) = _Stop;
+
+  factory Stop.fromJson(Map<String, dynamic> json) => _$StopFromJson(json);
+}

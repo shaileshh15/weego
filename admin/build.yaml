@@ -1,0 +1,9 @@
+targets:
+  $default:
+    sources:
+      exclude:
+    builders:
+      build_web_compilers:entrypoint:
+        generate_for:
+          exclude:
+            - shared/lib/src/extensions/polyline_utils.dart

@@ -1,0 +1,76 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+# Flutter web build output
+/web/
+# iOS build output
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Pods/
+# Android build output
+/android/app/build/
+# Android generated files (including kotlin or Java files)
+.android/
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+
+# Generated files
+# Freezed generated files
+.freezed/
+# json_serializable generated files
+*.g.dart
+*.freezed.dart
+*.config.dart
+*.gr.dart
+# flutter_gen generated files (for assets like images, fonts, etc.)
+flutter_gen/
+*.gen.dart
+
+lib/resource/generated/
+
+# Go router builder generated files
+go_router.dart
+# Injectable generated files
+injectable.dart
+# Retrofit generated files
+retrofit.dart

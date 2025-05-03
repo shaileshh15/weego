@@ -1,0 +1,367 @@
+import 'package:admin/src/helper/form_validator.dart';
+import 'package:admin/src/modules/students/add_student/validator.dart';
+import 'package:admin/src/modules/students/post.dart';
+import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:domain/domain.dart';
+import 'package:injectable/injectable.dart';
+import 'package:intl_phone_field/phone_number.dart';
+import 'package:resources/resources.dart';
+import 'package:shared/shared.dart';
+
+part 'add_student_form_event.dart';
+
+part 'add_student_form_state.dart';
+
+part 'add_student_form_bloc.freezed.dart';
+
+@Injectable()
+class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
+    with LogMixin, Validator {
+  AddStudentFormBloc(this._getGradesUseCase, this._addStudentUseCase)
+      : super(AddStudentFormState.initial()) {
+    exceptionMessageMapper = const ExceptionMessageMapper();
+    on<AddStudentFormEvent>((event, emit) async {
+      await event.map(
+        started: (e) async => _initial(e, emit),
+        studentFirstNameChanged: (e) async =>
+            _onStudentFirstNameChanged(e, emit),
+        studentLastNameChanged: (e) async => _onStudentLastNameChanged(e, emit),
+        dateOfBirthChanged: (e) async => _onDateOfBirthChanged(e, emit),
+        genderChanged: (e) async => _onGenderChanged(e, emit),
+        gradeChanged: (e) async => _onGradeChanged(e, emit),
+        pincodeChanged: (e) async => _onPincodeChanged(e, emit),
+        areaChanged: (e) async => _onAreaChanged(e, emit),
+        cityChanged: (e) async => _onCityChanged(e, emit),
+        stateChanged: (e) async => _onStateChanged(e, emit),
+        countryChanged: (e) async => _onCountryChanged(e, emit),
+        addressChanged: (e) async => _onAddressChanged(e, emit),
+        studentImageChanged: (e) async => _onStudentImageChanged(e, emit),
+        submitted: (e) async => _onSubmitted(e, emit),
+        clear: (e) async => _clear(e, emit),
+        studentRollNoChanged: (e) async => _studentRollNoChanged(e, emit),
+        latitudeChanged: (e) async => _latituteChanged(e, emit),
+        longitudeChanged: (e) async => _longitudeChanged(e, emit),
+      );
+    });
+  }
+
+  final GetGradesUseCase _getGradesUseCase;
+  final AddStudentUseCase _addStudentUseCase;
+  late final ExceptionMessageMapper exceptionMessageMapper;
+  int? schoolId;
+
+  _initial(_Started event, Emitter<AddStudentFormState> emit) async {
+    // TODO check if user is admin the select the school first.
+    final output = await _getGradesUseCase.execute(GetGradesInput(
+        schoolId: schoolId, scheduleId: null, page: 1, perPage: 100));
+    List<Grade> grades = [];
+    grades.insert(0, Grade(id: 0, label: 'Select Grade'));
+    grades.addAll(output.grades);
+    emit(state.copyWith(listOfGrades: grades));
+  }
+
+  void _onStudentFirstNameChanged(
+    _StudentFirstNameChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(firstName: event.value);
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onStudentLastNameChanged(
+    _StudentLastNameChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(lastName: event.value);
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  // void _onStudentIdChanged(
+  //     _StudentIdChanged event,
+  //     Emitter<AddStudentFormState> emit,
+  //     ) {
+  //   final error = FormValidators.validateRequired(event.value, 'Student ID');
+  //   final errors = Map<String, String?>.from(state.fieldErrors);
+  //   errors['studentId'] = error;
+  //
+  //   emit(state.copyWith(
+  //     studentInfo: state.studentInfo.copyWith(studentId: event.value),
+  //     fieldErrors: errors,
+  //     isFormValid: _checkFormValidity(errors),
+  //   ));
+  // }
+
+  void _onDateOfBirthChanged(
+    _DateOfBirthChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(
+        dateOfBirth:
+            event.value.format(DateTimeFormatConstants.appServerRequest));
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(studentInfo: updateStudent, fieldErrors: errors));
+  }
+
+  void _onGenderChanged(
+    _GenderChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(gender: event.value);
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onGradeChanged(
+    _GradeChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo
+        .copyWith(grade: event.value.label, gradeId: event.value.id);
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onPincodeChanged(
+    _PincodeChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(pinCode: event.value));
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onAreaChanged(
+    _AreaChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(area: event.value));
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onCityChanged(
+    _CityChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(city: event.value));
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onStateChanged(
+    _StateChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(state: event.value));
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onCountryChanged(
+    _CountryChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(country: event.value));
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  void _onAddressChanged(
+    _AddressChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    if (state.studentInfo.address == null) {
+      final address = state.studentInfo.copyWith(
+          address: Address(
+        addressLine1: event.value.addressLine1,
+        addressLine2: event.value.addressLine2,
+        area: event.value.area,
+        pinCode: event.value.pinCode,
+        state: event.value.state,
+        city: event.value.city,
+        country: event.value.country,
+      ));
+      emit(state.copyWith(
+        studentInfo: address,
+      ));
+    } else {
+      emit(state.copyWith(
+          studentInfo: state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(
+          addressLine1: event.value.addressLine1,
+          addressLine2: event.value.addressLine2,
+          area: event.value.area,
+          pinCode: event.value.pinCode,
+          state: event.value.state,
+          city: event.value.city,
+          country: event.value.country,
+        ),
+      )));
+    }
+  }
+
+  void _onStudentImageChanged(
+    _StudentImageChanged event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    // emit(state.copyWith(
+    //   studentInfo: state.studentInfo.copyWith(studentImage: event.value),
+    // ));
+  }
+
+  _clear(_Clear e, Emitter<AddStudentFormState> emit) {}
+
+  _onSubmitted(_Submitted event, Emitter<AddStudentFormState> emit) async {
+    emit(state.copyWith(isSubmitting: true));
+    await runBlocCatching(
+      action: () async {
+         await _addStudentUseCase.execute(
+            AddStudentInput(schoolId: schoolId, student: event.studentInfo));
+        emit(state.copyWith(
+          isSubmitting: false,
+          isSuccess: true,
+        ));
+      },
+      doOnError: (e) async {
+        emit(state.copyWith(
+            isSubmitting: false,
+            errorMessage: some(exceptionMessageMapper.map(e)
+                // errorMessage: some(e.toString()),
+                )));
+      },
+    );
+  }
+
+  _studentRollNoChanged(
+      _StudentRollNoChanged e, Emitter<AddStudentFormState> emit) {
+    final updateStudent = state.studentInfo.copyWith(rollNumber: e.value);
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  _latituteChanged(_LatitudeChanged e, Emitter<AddStudentFormState> emit) {
+    final updateStudent =
+        state.studentInfo.copyWith(latitude: e.value.toString());
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  _longitudeChanged(_LongitudeChanged e, Emitter<AddStudentFormState> emit) {
+    final updateStudent =
+        state.studentInfo.copyWith(longitude: e.value.toString());
+    final errors = _validateStudent(state.studentInfo);
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  Map<String, String?> _validateStudent(StudentInfo student) {
+    final errors = <String, String?>{};
+
+    // Personal information validation
+    errors['firstName'] = validateIsEmptyandWithRegex(
+        student.firstName, S.current.studentFirstNameLabel, firstNameRegex);
+    errors['lastName'] = validateIsEmptyandWithRegex(
+        student.lastName, S.current.studentLastNameLabel, lastNameRegex);
+    errors['dateOfBirth'] = validateIsEmptyandWithRegex(
+        student.dateOfBirth, S.current.dobLabel, birthDateRegex);
+    errors['rollNumber'] = validateIsEmpty(student.rollNumber, 'Roll number');
+
+    // Address validation
+    if (student.address == null) {
+      errors['address'] = 'Address is required';
+    } else {
+      errors['addressLine1'] =
+          validateIsEmpty(student.address?.addressLine1, 'Address line 1');
+      errors['addressLine2'] =
+          validateIsEmpty(student.address?.addressLine2, 'Address line 2');
+      errors['city'] = validateIsEmpty(student.address?.city, 'City');
+      errors['area'] = validateIsEmpty(student.address?.area, 'Area');
+      errors['pinCode'] = validateIsEmptyandWithRegex(
+          student.address?.pinCode, 'PIN code', pinCodeRegex);
+      errors['state'] = validateIsEmpty(student.address?.landmark, 'Landmark');
+      //errors['country'] = validateIsEmpty(student.address?.country, 'Country');
+    }
+
+    // School related validation
+    errors['grade'] = validateIsEmpty(student.grade, S.current.grade);
+    errors['gradeId'] = student.gradeId == 0 ? 'Please select a grade' : null;
+
+    // Write an validation for parent object
+    // Check if parents list exists and is not empty
+    errors['parents'] = student.parents.isNullOrEmpty
+        ? 'At least one parent is required'
+        : null;
+    // If parents list exists, validate each parent's fields
+    if (!student.parents.isNullOrEmpty) {
+      for (int i = 0; i < student.parents.length; i++) {
+        final parent = student.parents[i];
+        String parentType = "";
+        if (i == 0) {
+          parentType = "father_guardian";
+        } else {
+          parentType = "mother";
+        }
+        errors['parent_${parentType}_fullName'] = validateIsEmptyandWithRegex(
+            parent?.fullName, 'Parent name', fullNameRegex);
+        errors['parent_${parentType}_phoneNumber'] =
+            validateIsEmptyandWithRegex(
+                parent?.phoneNumber, 'Phone number', phoneNumberRegex);
+        errors['parent_${parentType}_email'] = validateEmail(parent?.email);
+        errors['parent_${parentType}_relationship'] =
+            validateRelationship(parent?.relationship, 'Relationship');
+      }
+    }
+    // Location validation
+    errors['latitude'] = validateIsEmpty(student.latitude, 'Latitude');
+    errors['longitude'] = validateIsEmpty(student.longitude, 'Longitude');
+
+    // Remove null values before returning
+    return Map<String, String>.fromEntries(errors.entries
+        .where((entry) => entry.value != null)
+        .map((entry) => MapEntry(entry.key, entry.value!)));
+  }
+}

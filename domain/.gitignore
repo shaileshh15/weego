@@ -1,0 +1,72 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+# Libraries should not include pubspec.lock, per https://dart.dev/guides/libraries/private-files#pubspeclock.
+/pubspec.lock
+**/doc/api/
+.dart_tool/
+build/
+
+
+
+# Flutter/Dart specific
+# Flutter build output
+/build/
+# Flutter web build output
+/web/
+# iOS build output
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Pods/
+# Android build output
+/android/app/build/
+# Android generated files (including kotlin or Java files)
+.android/
+# Flutter pub package manager (flutter pub get, etc.)
+.pub-cache/
+
+# Generated files
+# Freezed generated files
+.freezed/
+# json_serializable generated files
+*.g.dart
+*.freezed.dart
+*.config.dart
+*.gr.dart
+# flutter_gen generated files (for assets like images, fonts, etc.)
+flutter_gen/
+*.gen.dart
+
+lib/resource/generated/
+
+# Go router builder generated files
+go_router.dart
+# Injectable generated files
+injectable.dart
+# Retrofit generated files
+retrofit.dart
+
+# Build artifacts and dependencies
+*.dart_tool/
+*.pub

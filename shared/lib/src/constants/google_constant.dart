@@ -1,0 +1,16 @@
+
+
+
+
+class GoogleConstant {
+  static const String googleApiKey = 'AIzaSyD1v2Xk4xg3r7j0q5w8z9v8z9v8z9v8z9';
+  static const String googleApiKey2 = "AIzaSyCWfKoNvXypVb9BsM8pW5_IchI-iT2CMps";
+  static const String googleApiUrl = 'https://maps.googleapis.com/maps/api/';
+  static const String googleApiPlaceAutocomplete =
+      '${googleApiUrl}place/autocomplete/json';
+  static const String googleApiPlaceDetails =
+      '${googleApiUrl}place/details/json';
+  static const String googleApiPlaceNearbySearch =
+      '${googleApiUrl}place/nearbysearch/json';
+
+}

@@ -1,0 +1,87 @@
+import 'package:injectable/injectable.dart';
+import 'package:resources/resources.dart';
+import 'package:shared/shared.dart';
+
+@Injectable()
+class ExceptionMessageMapper {
+  const ExceptionMessageMapper();
+
+  String map(AppException appException) {
+    return switch (appException.appExceptionType) {
+      AppExceptionType.remote => switch (
+            (appException as RemoteException).kind) {
+          RemoteExceptionKind.badCertificate =>
+            S.current.unknownException('UE-01'),
+          RemoteExceptionKind.noInternet => S.current.noInternetException,
+          RemoteExceptionKind.network => S.current.canNotConnectToHost,
+          RemoteExceptionKind.serverDefined =>
+            allErrorMessages(appException.serverError) ??
+                appException.generalServerMessage ??
+                S.current.unknownException('UE-02'),
+          RemoteExceptionKind.serverUndefined =>
+            appException.generalServerMessage ??
+                S.current.unknownException('UE-03'),
+          RemoteExceptionKind.timeout => S.current.timeoutException,
+          RemoteExceptionKind.cancellation =>
+            S.current.unknownException('UE-04'),
+          RemoteExceptionKind.unknown => S.current.unknownException('UE-05'),
+          RemoteExceptionKind.refreshTokenFailed => S.current.tokenExpired,
+          RemoteExceptionKind.decodeError =>
+            S.current.unknownException('UE-06'),
+        },
+      AppExceptionType.parse => S.current.unknownException('UE-10'),
+      AppExceptionType.uncaught => S.current.unknownException('UE-00'),
+      AppExceptionType.validation => switch (
+            (appException as ValidationException).kind) {
+          ValidationExceptionKind.emptyEmail => S.current.emptyEmail,
+          ValidationExceptionKind.invalidEmail => S.current.invalidEmail,
+          ValidationExceptionKind.invalidPassword => S.current.invalidPassword,
+          ValidationExceptionKind.invalidUserName => S.current.invalidUserName,
+          ValidationExceptionKind.invalidPhoneNumber =>
+            S.current.invalidPhoneNumber,
+          ValidationExceptionKind.invalidDateTime => S.current.invalidDateTime,
+          ValidationExceptionKind.passwordsAreNotMatch =>
+            S.current.passwordsAreNotMatch,
+          // TODO: Handle this case.
+          ValidationExceptionKind.emptyPassword => throw UnimplementedError(),
+          // TODO: Handle this case.
+          ValidationExceptionKind.emptyName => throw UnimplementedError(),
+          // TODO: Handle this case.
+          ValidationExceptionKind.invalidEmailOrPhone =>
+            throw UnimplementedError(),
+          // TODO: Handle this case.
+          ValidationExceptionKind.invalidOtp => throw UnimplementedError(),
+          // TODO: Handle this case.
+          ValidationExceptionKind.invalidVerificationCode =>
+            throw UnimplementedError(),
+          // TODO: Handle this case.
+          ValidationExceptionKind.invalidProfile => throw UnimplementedError(),
+        },
+      AppExceptionType.remoteConfig => S.current.unknownException('UE-100'),
+      // TODO: Handle this case.
+      AppExceptionType.firebase => throw UnimplementedError(),
+    };
+  }
+
+  // Get all error messages as a single string
+  String? allErrorMessages(ServerError? error) {
+    if (error?.errorArray == null || error?.errorArray?.isEmpty == true) {
+      return null;
+    }
+    if (error?.errorArray is Map<String, String>) {
+      return error?.generalMessage;
+    }
+    if (error?.errorArray is Map<String, List<String>>) {
+      final buffer = StringBuffer();
+      error?.errorArray!.forEach((field, messages) {
+        buffer.writeln('$field:');
+        for (var message in messages) {
+          buffer.writeln('- $message');
+        }
+      });
+
+      return buffer.toString();
+    }
+    return null;
+  }
+}

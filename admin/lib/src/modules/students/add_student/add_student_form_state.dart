@@ -1,0 +1,45 @@
+part of 'add_student_form_bloc.dart';
+
+@freezed
+class AddStudentFormState with _$AddStudentFormState {
+  // const factory AddStudentFormState({
+  //   required StudentInfo studentInfo,
+  //   required bool isSubmitting,
+  //   required bool isSuccess,
+  //   required Option<String> errorMessage,
+  // }) = _StudentFormState;
+  //
+  // factory AddStudentFormState.initial() => AddStudentFormState(
+  //   studentInfo: StudentInfo.empty(),
+  //   isSubmitting: false,
+  //   isSuccess: false,
+  //   errorMessage: none(),
+  // );
+  const factory AddStudentFormState({
+    required StudentInfo studentInfo,
+    required bool isSubmitting,
+    required bool isLoading,
+    required bool isSuccess,
+    required List<Grade> listOfGrades,
+    required Map<String, String?> fieldErrors,
+    required Option<String> errorMessage,
+    required bool isFormValid,
+  }) = _AddStudentFormState;
+
+  factory AddStudentFormState.initial() => AddStudentFormState(
+        studentInfo: StudentInfo(
+          parents: [
+            Parents(id: 1, guardianLabel: "Father/Guardian", iOptional: false),
+            Parents(id: 2, guardianLabel: "Mother", iOptional: true)
+          ],
+        ),
+        //createdAt: DateTime.now()
+        isSubmitting: false,
+        isLoading: false,
+        isSuccess: false,
+        listOfGrades: [],
+        fieldErrors: {},
+        errorMessage: none(),
+        isFormValid: false,
+      );
+}
