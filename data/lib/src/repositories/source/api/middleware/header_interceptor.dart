@@ -34,8 +34,8 @@ class HeaderInterceptor extends BaseInterceptor with LogMixin {
     final userAgentValue = userAgentClientHintsHeader();
     options.headers[ServerRequestResponseConstants.userAgentKey] =
         userAgentValue;
+    options.headers[ServerRequestResponseConstants.allowOriginKey] = "*";
     options.headers.addAll(_headers);
-
     handler.next(options);
   }
 

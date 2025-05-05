@@ -26,23 +26,10 @@ class RidesBloc extends Bloc<RidesEvent, RidesState> {
   final UserRoleUseCase _roleUseCase;
   Iterable<Ride> query = [];
 
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
-
   _fetchAllRides(_FetchAllRides e, Emitter<RidesState> emit) async {
     return runBlocCatching(action: () async {
       final response = await _getRidesUseCase.execute(GetRidesInput(
-          schoolId: getSchoolId(),
+          schoolId: getSchoolId(_roleUseCase),
           search: e.searchQuery,
           page: int.tryParse(e.pageToken ?? "1") ?? 1,
           perPage: e.pageSize));
@@ -52,7 +39,7 @@ class RidesBloc extends Bloc<RidesEvent, RidesState> {
         emit(_Loaded(PaginatedList(
             items: resultSet, nextPageToken: response.nextPageToken)));
       } else {
-        emit(RidesState.empty(getSchoolId()));
+        emit(RidesState.empty(getSchoolId(_roleUseCase)));
       }
     });
   }

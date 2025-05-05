@@ -7,4 +7,8 @@ enum UserRole {
   admin,
   @JsonValue("school_admin")
   schoolAdmin,
+  @JsonValue("parent")
+  parent,
+  @JsonValue("driver")
+  driver,
 }

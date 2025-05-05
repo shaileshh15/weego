@@ -100,8 +100,8 @@ class AppApiService {
 
   Future<void> logout() async {
     await _authAppServerApiClient.request(
-      method: RestMethod.post,
-      path: '/v1/auth/logout',
+      method: RestMethod.delete,
+      path: '/auth/logout',
     );
   }
 

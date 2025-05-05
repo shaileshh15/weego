@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -41,23 +41,6 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
   final GetAttendeesUseCase _getAttendeesUseCase;
   final GetDriversUseCase _driverUseCase;
   final UserRoleUseCase _roleUseCase;
-
-  // Iterable<Driver> query = [];
-
-  UserRole _userRole() {
-    return _roleUseCase
-        .execute(UserRoleInput())
-        .role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
 
   FutureOr<void> _onVehicleNumberChanged(_VehicleNumberChanged event,
       Emitter<AddVehicleState> emit) {
@@ -117,7 +100,7 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     logD("search query ${event.query}");
     try {
       final response = await _driverUseCase.execute(GetDriversInput(
-          schoolId: getSchoolId(), search: event.query, page: 1, perPage: 10));
+          schoolId: getSchoolId(_roleUseCase), search: event.query, page: 1, perPage: 10));
       emit(state.copyWith(
           driverSuggestions: response.drivers, isSearchingDrivers: false));
     } catch (e) {
@@ -154,7 +137,7 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     logD("search query ${event.query}");
     try {
       final response = await _getAttendeesUseCase.execute(GetAttendeesInput(
-          schoolId: getSchoolId(), search: event.query, withoutVehicle: false, page: 1, perPage: 10));
+          schoolId: getSchoolId(_roleUseCase), search: event.query, withoutVehicle: false, page: 1, perPage: 10));
       emit(state.copyWith(
           attendeeSuggestions: response.attendees,
           isSearchingAttendees: false));
@@ -219,7 +202,7 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     logD("Vehicle ${state.vehicle}");
     try {
       final response = await _addVehicleUseCase.execute(
-          AddVehicleInput(schoolId: getSchoolId(), vehicle: state.vehicle));
+          AddVehicleInput(schoolId: getSchoolId(_roleUseCase), vehicle: state.vehicle));
       emit(state.copyWith(isSubmitting: false));
       // Navigation or success handling would be done at the UI level
     } catch (e) {

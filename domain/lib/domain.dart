@@ -44,6 +44,7 @@ export 'src/usecase/rides/get_ride_use_case.dart';
 export 'src/usecase/drivers/get_drivers_use_case.dart';
 export 'src/usecase/drivers/get_driver_use_case.dart';
 export 'src/usecase/routes/get_routes_use_case.dart';
+export 'src/usecase/auth/logout_use_case.dart';
 
 // export 'src/usecase/drivers/get_current_driver_trips_use_case.dart';
 // export 'src/usecase/drivers/get_all_trip_for_driver_use_case.dart';

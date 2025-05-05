@@ -96,7 +96,10 @@ class RepositoryImpl with LogMixin implements Repository {
 
   @override
   Future<void> verificationCode(String phoneNumber, String otpCode) async {
-     await _appApiService.verificationCode(phoneNumber, otpCode);
+     final output = await _appApiService.verificationCode(phoneNumber, otpCode);
+     if (output.data != null) {
+       await _saveUserRole(output.data?.role);
+     }
   }
 
   @override

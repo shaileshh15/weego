@@ -34,21 +34,6 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
   late final ExceptionMessageMapper exceptionMessageMapper;
   Iterable<StudentInfo> query = [];
 
-  // final int? schoolId;
-
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
-
   _fetchAllStudents(_GetStudents e, Emitter<StudentsState> emit) async {
     // switch (e.sortBy) {
     //   case "createdAt":
@@ -79,7 +64,7 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
     // }
 
     final response = await _getStudentsUseCase.execute(GetStudentsInput(
-        schoolId: getSchoolId(),
+        schoolId: getSchoolId(_roleUseCase),
         search: e.searchQuery,
         page: int.tryParse(e.pageToken ?? "1") ?? 1,
         perPage: e.pageSize));
@@ -89,7 +74,7 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
       emit(_Loaded(PaginatedList(
           items: resultSet, nextPageToken: response.nextPageToken)));
     } else {
-      emit(StudentsState.empty(getSchoolId()));
+      emit(StudentsState.empty(getSchoolId(_roleUseCase)));
     }
   }
 
@@ -98,7 +83,7 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
   _deleteStudent(_DeleteStudents e, Emitter<StudentsState> emit) async {
     return runBlocCatching(action: () async {
       await _deleteStudentUseCase.execute(
-          DeleteStudentInput(schoolId: getSchoolId(), studentId: e.studentId));
+          DeleteStudentInput(schoolId: getSchoolId(_roleUseCase), studentId: e.studentId));
     }, doOnError: (e) async {
       emit(StudentsState.error(exceptionMessageMapper.map(e)));
     });

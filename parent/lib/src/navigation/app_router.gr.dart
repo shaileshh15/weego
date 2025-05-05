@@ -52,9 +52,14 @@ abstract class _$AppRootRouter extends RootStackRouter {
       );
     },
     OtpVerificationRoute.name: (routeData) {
+      final args = routeData.argsAs<OtpVerificationRouteArgs>();
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: WrappedRoute(child: const OtpVerificationPage()),
+        child: WrappedRoute(
+            child: OtpVerificationPage(
+          key: args.key,
+          phoneNumber: args.phoneNumber,
+        )),
       );
     },
     ProfileRoute.name: (routeData) {
@@ -193,16 +198,40 @@ class HomeTab extends PageRouteInfo<void> {
 
 /// generated route for
 /// [OtpVerificationPage]
-class OtpVerificationRoute extends PageRouteInfo<void> {
-  const OtpVerificationRoute({List<PageRouteInfo>? children})
-      : super(
+class OtpVerificationRoute extends PageRouteInfo<OtpVerificationRouteArgs> {
+  OtpVerificationRoute({
+    Key? key,
+    required String phoneNumber,
+    List<PageRouteInfo>? children,
+  }) : super(
           OtpVerificationRoute.name,
+          args: OtpVerificationRouteArgs(
+            key: key,
+            phoneNumber: phoneNumber,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'OtpVerificationRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<OtpVerificationRouteArgs> page =
+      PageInfo<OtpVerificationRouteArgs>(name);
+}
+
+class OtpVerificationRouteArgs {
+  const OtpVerificationRouteArgs({
+    this.key,
+    required this.phoneNumber,
+  });
+
+  final Key? key;
+
+  final String phoneNumber;
+
+  @override
+  String toString() {
+    return 'OtpVerificationRouteArgs{key: $key, phoneNumber: $phoneNumber}';
+  }
 }
 
 /// generated route for

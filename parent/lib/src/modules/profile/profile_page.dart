@@ -16,8 +16,19 @@ class ProfilePage extends StatelessWidget
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.theme.colorScheme.surfaceDim,
-      body: Text("Profile Page", style: TextStyle().styleProximaNova(context,
-          color: context.theme.colorScheme.onSurface),),
+      appBar: AppBar(title: Text("Profile"),),
+      body: Column(
+        children: [
+          Text("Profile Page", style: TextStyle().styleProximaNova(context,
+              color: context.theme.colorScheme.onSurface),),
+          ElevatedButton(
+            onPressed: () {
+              context.read<ProfileBloc>().add(ProfileEvent.logout());
+            },
+            child: const Text("logout"),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,8 +1,9 @@
-import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/shared.dart';
 
 import '../students/student_list/students_bloc.dart';
 
@@ -26,19 +27,6 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
   final GetVehiclesUseCase _getVehiclesUseCase;
   final UserRoleUseCase _roleUseCase;
   Iterable<Vehicle> query = [];
-
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
 
   _initial(e, Emitter<VehicleState> emit) {}
 
@@ -71,7 +59,7 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
     //   //   break;
     // }
     final response = await _getVehiclesUseCase.execute(GetVehiclesInput(
-        schoolId: getSchoolId(),
+        schoolId: getSchoolId(_roleUseCase),
         search: e.searchQuery,
         withoutRoute: bool.parse(e.withoutRoute.toLowerCase()),
         withDriverAttendee: bool.parse(e.withDriverAttendee.toLowerCase()),
@@ -83,7 +71,7 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
       emit(_Loaded(PaginatedList(
           items: resultSet, nextPageToken: response.nextPageToken)));
     } else {
-      emit(VehicleState.empty(getSchoolId()));
+      emit(VehicleState.empty(getSchoolId(_roleUseCase)));
     }
   }
 }

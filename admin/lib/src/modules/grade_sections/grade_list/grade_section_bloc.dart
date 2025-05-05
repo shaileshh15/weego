@@ -27,27 +27,12 @@ class GradeSectionBloc extends Bloc<GradeSectionEvent, GradeSectionState> with L
   Iterable<Grade> query = [];
   late final ExceptionMessageMapper exceptionMessageMapper;
 
-  // final int? schoolId;
-
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
-
    _initial(e, Emitter<GradeSectionState> emit) {}
 
    _fetchAllGrade(e, Emitter<GradeSectionState> emit) {
      return runBlocCatching(action: () async {
        final response = await _getGradesUseCase.execute(GetGradesInput(
-           schoolId: getSchoolId(),
+           schoolId: getSchoolId(_roleUseCase),
            scheduleId: e.searchQuery,
            page: int.tryParse(e.pageToken ?? "1") ?? 1,
            perPage: e.pageSize));
@@ -58,7 +43,7 @@ class GradeSectionBloc extends Bloc<GradeSectionEvent, GradeSectionState> with L
          emit(_Loaded(PaginatedList(
              items: resultSet, nextPageToken: response.nextPageToken)));
        } else {
-         emit(GradeSectionState.empty(getSchoolId()));
+         emit(GradeSectionState.empty(getSchoolId(_roleUseCase)));
        }
      }, doOnError: (e) async {
        logE("Error : - ${exceptionMessageMapper.map(e)}");

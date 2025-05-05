@@ -27,25 +27,12 @@ class RoutesBloc extends Bloc<RoutesEvent, RoutesState> with LogMixin {
   late final ExceptionMessageMapper exceptionMessageMapper;
   Iterable<Routes> query = [];
 
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
-
   _initial(e, Emitter<RoutesState> emit) {}
 
   _fetchAllRoutes(e, Emitter<RoutesState> emit) {
     return runBlocCatching(action: () async {
       final response = await _getRoutesUseCase.execute(GetRoutesInput(
-          schoolId: getSchoolId(),
+          schoolId: getSchoolId(_roleUseCase),
           search: e.searchQuery,
           page: int.tryParse(e.pageToken ?? "1") ?? 1,
           perPage: e.pageSize));
@@ -55,7 +42,7 @@ class RoutesBloc extends Bloc<RoutesEvent, RoutesState> with LogMixin {
         emit(_Loaded(PaginatedList(
             items: resultSet, nextPageToken: response.nextPageToken)));
       } else {
-        emit(RoutesState.empty(getSchoolId()));
+        emit(RoutesState.empty(getSchoolId(_roleUseCase)));
       }
     }, doOnError: (e) async {
       logE("Error : - ${exceptionMessageMapper.map(e)}");

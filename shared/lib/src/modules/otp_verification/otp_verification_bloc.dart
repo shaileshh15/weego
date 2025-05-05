@@ -22,9 +22,11 @@ class OtpVerificationBloc
     on<ResendOtpVerificationEvent>(_onResendOtp);
     on<_OnOtpChanged>(_onOtpChanged);
     on<UpdateTimerEvent>(_onUpdateTimer);
+    on<_Started>(_onStarted);
     _startTimer();
   }
 
+  String _phoneNumber = '';
   Timer? _timer;
   final VerificationCodeUseCase _verificationCodeUseCase;
   late final ExceptionMessageMapper _exceptionMessageMapper;
@@ -99,46 +101,45 @@ class OtpVerificationBloc
     logD("_onSubmitOtp $currentOtp");
     // Only proceed if we have a 6-digit OTP
     // try {
-      emit(OtpVerificationState.loading(currentOtp: currentOtp));
-      // Simulate OTP verification
-      logD("ApI call $currentOtp");
-      return runBlocCatching(action: () async {
-        await _verificationCodeUseCase
-            .execute(VerificationCodeInput(phoneNumber: "9420108908", otpCode: currentOtp));
-        _timer?.cancel();
-        emit(const OtpVerificationState.success());
-      }, doOnError: (e) async {
-        logE("Error: $e");
-        emit(OtpVerificationState.error(
-          _exceptionMessageMapper.map(e),
-          currentOtp: currentOtp,
-          remainingSeconds: state.when(
-            initial: (seconds, _) => seconds,
-            loading: (_) => 0,
-            success: () => 0,
-            error: (_, seconds, __) => seconds,
-          ),
-        ));
-      });
+    emit(OtpVerificationState.loading(currentOtp: currentOtp));
+    // Simulate OTP verification
+    logD("ApI call $currentOtp");
+    return runBlocCatching(action: () async {
+      await _verificationCodeUseCase.execute(VerificationCodeInput(
+          phoneNumber: _phoneNumber, otpCode: currentOtp));
+      _timer?.cancel();
+      emit(const OtpVerificationState.success());
+    }, doOnError: (e) async {
+      logE("Error: $e");
+      emit(OtpVerificationState.error(
+        _exceptionMessageMapper.map(e),
+        currentOtp: currentOtp,
+        remainingSeconds: state.when(
+          initial: (seconds, _) => seconds,
+          loading: (_) => 0,
+          success: () => 0,
+          error: (_, seconds, __) => seconds,
+        ),
+      ));
+    });
 
-
-      // Replace with actual verification logic
-      // if (currentOtp == '560000') {
-      //   _timer?.cancel();
-      //   emit(const OtpVerificationState.success());
-      // } else {
-      //   logE("'Invalid OTP',");
-      //   emit(OtpVerificationState.error(
-      //     'Invalid OTP',
-      //     currentOtp: currentOtp,
-      //     remainingSeconds: state.when(
-      //       initial: (seconds, _) => seconds,
-      //       loading: (_) => 0,
-      //       success: () => 0,
-      //       error: (_, seconds, __) => seconds,
-      //     ),
-      //   ));
-      //}
+    // Replace with actual verification logic
+    // if (currentOtp == '560000') {
+    //   _timer?.cancel();
+    //   emit(const OtpVerificationState.success());
+    // } else {
+    //   logE("'Invalid OTP',");
+    //   emit(OtpVerificationState.error(
+    //     'Invalid OTP',
+    //     currentOtp: currentOtp,
+    //     remainingSeconds: state.when(
+    //       initial: (seconds, _) => seconds,
+    //       loading: (_) => 0,
+    //       success: () => 0,
+    //       error: (_, seconds, __) => seconds,
+    //     ),
+    //   ));
+    //}
     // } catch (e) {
     //   logE("'Invalid OTP' + ${e.toString()}");
     //   emit(OtpVerificationState.error(
@@ -207,5 +208,9 @@ class OtpVerificationBloc
   Future<void> close() {
     _timer?.cancel();
     return super.close();
+  }
+
+  _onStarted(_Started event, Emitter<OtpVerificationState> emit) {
+    _phoneNumber = event.phoneNumber;
   }
 }

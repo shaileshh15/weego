@@ -41,21 +41,6 @@ class AddAttendeeBloc extends Bloc<AddAttendeeEvent, AddAttendeeState>
   final AddAttendeeUseCase _attendeeUseCase;
   final UserRoleUseCase _roleUseCase;
 
-  // Iterable<Driver> query = [];
-
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
-
   _onAttendeeFirstNameChanged(
       _AttendeeFirstNameChanged event, Emitter<AddAttendeeState> emit) {
     final updatedAttendee = state.attendee.copyWith(firstName: event.value);
@@ -203,7 +188,7 @@ class AddAttendeeBloc extends Bloc<AddAttendeeEvent, AddAttendeeState>
       _attendeeUseCase.execute(
         AddAttendeeInput(
           attendee: state.attendee,
-          schoolId: getSchoolId(),
+          schoolId: getSchoolId(_roleUseCase),
         ),
       );
       emit(state.copyWith(isSubmitting: false, isSuccess: true));

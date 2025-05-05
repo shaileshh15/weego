@@ -4,6 +4,7 @@ class ServerRequestResponseConstants {
   static const basicAuthorization = 'Authorization';
   static const jwtAuthorization = 'JWT-Authorization';
   static const userAgentKey = 'User-Agent';
+  static const allowOriginKey = 'Access-Control-Allow-Origin';
   static const bearer = 'Bearer';
 
   /// language code

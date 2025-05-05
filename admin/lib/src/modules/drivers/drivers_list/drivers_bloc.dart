@@ -27,25 +27,10 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> with LogMixin {
   Iterable<Driver> query = [];
   late final ExceptionMessageMapper exceptionMessageMapper;
 
-  // final int? schoolId;
-
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
-
   _fetchAllStudents(e, Emitter<DriversState> emit) async {
     return runBlocCatching(action: () async {
       final response = await _getDriversUseCase.execute(GetDriversInput(
-          schoolId: getSchoolId(),
+          schoolId: getSchoolId(_roleUseCase),
           search: e.searchQuery,
           page: int.tryParse(e.pageToken ?? "1") ?? 1,
           perPage: e.pageSize));
@@ -55,7 +40,7 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> with LogMixin {
         emit(_Loaded(PaginatedList(
             items: resultSet, nextPageToken: response.nextPageToken)));
       } else {
-        emit(DriversState.empty(getSchoolId()));
+        emit(DriversState.empty(getSchoolId(_roleUseCase)));
       }
     }, doOnError: (e) async {
       logE("Error : - ${exceptionMessageMapper.map(e)}");

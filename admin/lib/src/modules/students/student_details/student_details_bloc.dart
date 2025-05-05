@@ -27,19 +27,6 @@ class StudentDetailsBloc extends Bloc<StudentDetailsEvent, StudentDetailsState>
     });
   }
 
-  UserRole _userRole() {
-    return _roleUseCase.execute(UserRoleInput()).role;
-  }
-
-  int? getSchoolId() {
-    switch (_userRole()) {
-      case UserRole.admin:
-        return 2;
-      case UserRole.schoolAdmin:
-        return null;
-    }
-  }
-
   _initial(_Started e, Emitter<StudentDetailsState> emit) async {
     await _fetchStudent(e, emit);
   }
@@ -49,7 +36,7 @@ class StudentDetailsBloc extends Bloc<StudentDetailsEvent, StudentDetailsState>
     await runBlocCatching(
       action: () async {
         final result = await _getStudentUseCase
-            .execute(GetStudentInput(schoolId: getSchoolId(), studentId: e.studentId));
+            .execute(GetStudentInput(schoolId: getSchoolId(_roleUseCase), studentId: e.studentId));
         emit(StudentDetailsState.loaded(result.students));
       },
       doOnError: (e) async {

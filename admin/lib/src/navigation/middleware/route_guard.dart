@@ -32,7 +32,7 @@ class RouteGuard extends AutoRouteGuard with LogMixin {
         resolver.redirect(AuthenticationRoute());
       }
     } catch (e) {
-      resolver.redirect(AddStudentFormRoute());
+      resolver.redirect(AuthenticationRoute());
     }
   }
 }

@@ -39,13 +39,11 @@ extension GetItInjectableX on _i174.GetIt {
       environment,
       environmentFilter,
     );
-    gh.factory<_i240.HomeBloc>(() => _i240.HomeBloc());
     gh.factory<_i24.SplashPageBloc>(() => _i24.SplashPageBloc());
     gh.factory<_i423.RidesBloc>(() => _i423.RidesBloc());
     gh.factory<_i752.ChatBloc>(() => _i752.ChatBloc());
     gh.factory<_i357.RegistrationBloc>(() => _i357.RegistrationBloc());
     gh.factory<_i26.DashboardBloc>(() => _i26.DashboardBloc());
-    gh.factory<_i648.ProfileBloc>(() => _i648.ProfileBloc());
     gh.lazySingleton<_i824.LocalPushNotificationHelper>(
         () => _i824.LocalPushNotificationHelper());
     gh.factory<_i793.TrackingBloc>(() => _i793.TrackingBloc(
@@ -53,6 +51,12 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.StopTrackingUseCase>(),
           gh<_i494.GetLocationStreamUseCase>(),
           gh<_i494.GetPlannedRouteUseCase>(),
+        ));
+    gh.factory<_i648.ProfileBloc>(
+        () => _i648.ProfileBloc(gh<_i494.LogoutUseCase>()));
+    gh.factory<_i240.HomeBloc>(() => _i240.HomeBloc(
+          gh<_i494.GetStudentsUseCase>(),
+          gh<_i494.UserRoleUseCase>(),
         ));
     gh.factory<_i861.CommonBloc>(
         () => _i861.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));

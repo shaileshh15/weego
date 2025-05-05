@@ -66,7 +66,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState>
       _UserPhoneNumberChanged event, Emitter<AuthenticationState> emit) async {
     emit(state.copyWith(
         credentials: state.credentials.copyWith(
-          phoneNumber: UserPhoneNumber(event.phoneNumber.international),
+          phoneNumber: UserPhoneNumber(event.phoneNumber.nsn),
         ),
         failureOrSuccessOption: none(),
         showValidationError: true));

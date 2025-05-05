@@ -2,12 +2,15 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:parent/src/navigation/app_router.dart';
 import 'package:pinput/pinput.dart';
 import 'package:shared/shared.dart';
 
 @RoutePage()
 class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
-  const OtpVerificationPage({super.key});
+  const OtpVerificationPage({super.key, required this.phoneNumber});
+
+  final String phoneNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +178,10 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
             //   }
             //   return null;
             // },
+            success: () {
+              context.router.replaceAll([DashboardRoute()]);
+              return null;
+            },
             orElse: () => () {
               // Manual verification trigger
               context
@@ -247,7 +254,9 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
-      create: (context) => GetIt.instance.get<OtpVerificationBloc>(),
+      create: (context) => GetIt.instance
+          .get<OtpVerificationBloc>()
+          ..add(OtpVerificationEvent.started(phoneNumber)),
       child: this, // this as the child Important!
     );
   }

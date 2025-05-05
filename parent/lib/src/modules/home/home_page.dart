@@ -223,8 +223,8 @@ class HomePage extends StatelessWidget
     );
   }
 
-  Widget _buildChildCard(BuildContext context, Child child) {
-    final isSelected = child.name == 'Mangesh Chandea'; // For demo purposes
+  Widget _buildChildCard(BuildContext context, StudentInfo child) {
+    // final isSelected = child.name == 'Mangesh Chandea'; // For demo purposes
 
     return Card(
       color: context.theme.cardColor,
@@ -254,7 +254,7 @@ class HomePage extends StatelessWidget
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    child.name,
+                    child.fullName,
                     style: const TextStyle().styleProximaNova(
                       context,
                       fontSize: 16,
@@ -263,15 +263,15 @@ class HomePage extends StatelessWidget
                     ),
                   ),
                   Text(
-                    child.school,
+                    "School",//child.school
                     style: const TextStyle(color: Colors.blue),
                   ),
                   Text(
-                    'Class: ${child.className}',
+                    'Class: ${child.gradeSection?.label ?? ""}',
                     style: const TextStyle(color: Colors.grey),
                   ),
                   Text(
-                    'Today\'s bus: ${child.busNumber}',
+                    'Today\'s bus: ',//${child.busNumber}
                     style: const TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 16),
@@ -281,21 +281,18 @@ class HomePage extends StatelessWidget
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: child.status == BusStatus.running
-                              ? Colors.green
-                              : Colors.grey,
+                          color: Colors.grey,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        child.status == BusStatus.running
-                            ? 'Bus is running'
-                            : 'In School',
+                        // child.status == BusStatus.running
+                        //     ? 'Bus is running'
+                            //:
+                      'In School',
                         style: TextStyle(
-                          color: child.status == BusStatus.running
-                              ? Colors.green
-                              : Colors.grey,
+                          color:  Colors.grey,
                         ),
                       ),
                     ],
@@ -304,7 +301,7 @@ class HomePage extends StatelessWidget
               ),
             ),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: null,
               style: ButtonStyle().elevatedButtonStyleSecondarySm(context),
               child: const Text('Track Bus'),
             )

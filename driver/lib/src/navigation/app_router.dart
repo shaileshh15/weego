@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 
 import 'middleware/first_route_guard.dart';
@@ -23,86 +24,77 @@ class AppRootRouter extends _$AppRootRouter {
 
   @override
   List<AutoRoute> get routes => [
-        RedirectRoute(path: '/', redirectTo: '/login'),
-        // AutoRoute(
-        //     path: '/dashboard',
-        //     initial: true,
-        //     page: DashboardRoute.page,
-        //     guards: [
-        //       routeGuard
-        //     ],
-        //     children: [
-        //       RedirectRoute(path: '', redirectTo: 'home'),
-        //       AutoRoute(
-        //         path: "home",
-        //         page: HomeTab.page,
-        //         children: [
-        //           AutoRoute(
-        //             path: "",
-        //             page: HomeRoute.page,
-        //           ),
-        //         ],
-        //       ),
-        //       AutoRoute(
-        //         path: "Shorts",
-        //         page: HistoryTab.page,
-        //         children: [
-        //           AutoRoute(
-        //             path: "",
-        //             page: HistoryRoute.page,
-        //           ),
-        //         ],
-        //       ),
-        //       AutoRoute(
-        //         path: "Favorites",
-        //         page: FavoritesTab.page,
-        //         children: [
-        //           AutoRoute(
-        //             path: "",
-        //             page: FavoriteRoute.page,
-        //           ),
-        //         ],
-        //       ),
-        //       AutoRoute(
-        //         path: "Messenger",
-        //         page: MessengerTab.page,
-        //         children: [
-        //           AutoRoute(
-        //             path: "",
-        //             page: MessengerRoute.page,
-        //           ),
-        //         ],
-        //       ),
-        //       AutoRoute(
-        //         path: "Switch",
-        //         page: MessengerTab.page,
-        //         children: [
-        //           AutoRoute(
-        //             path: "",
-        //             page: MessengerRoute.page,
-        //           ),
-        //         ],
-        //       ),
-        //     ]),
-        // AutoRoute(
-        //   path: "/accountCreation",
-        //   page: HearAboutUsRoute.page,
-        //   guards: [routeGuard],
-        // ),
-        AutoRoute(
-
-          path: '/splash',
-          page: SplashRoute.page,
-        ),
-        AutoRoute(
-          path: '/registration',
-          page: RegistrationRoute.page,
-        ),
-        AutoRoute(
-          initial: true,
-          path: '/authentication',
-          page: AuthenticationRoute.page,
-        ),
+    RedirectRoute(path: '/', redirectTo: '/dashboard'),
+    AutoRoute(
+        path: '/dashboard',
+        initial: true,
+        page: DashboardRoute.page,
+        guards: [
+          routeGuard
+        ],
+        children: [
+          RedirectRoute(path: '', redirectTo: 'home'),
+          AutoRoute(
+            path: "home",
+            page: HomeTab.page,
+            children: [
+              AutoRoute(
+                path: "",
+                page: HomeRoute.page,
+              ),
+              AutoRoute(
+                path: "liveTracking",
+                page: TrackingMapRoute.page,
+              ),
+            ],
+          ),
+          AutoRoute(
+            path: "Rides",
+            page: RidesTab.page,
+            children: [
+              AutoRoute(
+                path: "",
+                page: RidesRoute.page,
+              ),
+            ],
+          ),
+          AutoRoute(
+            path: "Chat",
+            page: ChatTab.page,
+            children: [
+              AutoRoute(
+                path: "",
+                page: ChatRoute.page,
+              ),
+            ],
+          ),
+          AutoRoute(
+            path: "Profile",
+            page: ProfileTab.page,
+            children: [
+              AutoRoute(
+                path: "",
+                page: ProfileRoute.page,
+              ),
+            ],
+          ),
+        ]),
+    AutoRoute(
+      path: '/splash',
+      page: SplashRoute.page,
+    ),
+    AutoRoute(
+      path: '/registration',
+      page: RegistrationRoute.page,
+    ),
+    AutoRoute(
+      path: '/login',
+      page: AuthenticationRoute.page,
+    ),
+    AutoRoute(
+      path: '/otpVerification',
+      page: OtpVerificationRoute.page,
+    ),
         // AutoRoute(
         //   path: '/onBoarding',
         //   page: OnBoardingRoute.page,

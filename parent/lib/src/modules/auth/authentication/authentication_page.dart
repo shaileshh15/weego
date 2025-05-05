@@ -9,7 +9,9 @@ import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
 @RoutePage()
-class AuthenticationPage extends StatelessWidget with LogMixin implements AutoRouteWrapper {
+class AuthenticationPage extends StatelessWidget
+    with LogMixin
+    implements AutoRouteWrapper {
   const AuthenticationPage({super.key});
 
   @override
@@ -378,8 +380,15 @@ class AuthenticationPage extends StatelessWidget with LogMixin implements AutoRo
       listener: (context, state) {
         if (state.successfulAuthenticated != null &&
             state.successfulAuthenticated == true) {
-          context.read<AuthenticationBloc>().add(AuthenticationEvent.navigated());
-          context.router.navigate(OtpVerificationRoute());
+          context
+              .read<AuthenticationBloc>()
+              .add(AuthenticationEvent.navigated());
+          context.router.navigate(OtpVerificationRoute(
+              phoneNumber: state.credentials.phoneNumber.value.fold(
+            (failure) => '',
+            // Handle the failure case - return empty string or some default
+            (validValue) => validValue, // Extract the actual string value
+          )));
         }
       },
       child: SizedBox.shrink(),

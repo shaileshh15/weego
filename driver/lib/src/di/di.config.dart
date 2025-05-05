@@ -14,6 +14,12 @@ import 'package:driver/src/app/bloc/app_bloc.dart' as _i1057;
 import 'package:driver/src/helper/local_push_notification_helper.dart' as _i894;
 import 'package:driver/src/modules/auth/registration/registration_bloc.dart'
     as _i120;
+import 'package:driver/src/modules/chat/chat_bloc.dart' as _i408;
+import 'package:driver/src/modules/dashboard/dashboard_bloc.dart' as _i360;
+import 'package:driver/src/modules/home/home_bloc.dart' as _i336;
+import 'package:driver/src/modules/live_tracking/tracking_bloc.dart' as _i5;
+import 'package:driver/src/modules/profile/profile_bloc.dart' as _i501;
+import 'package:driver/src/modules/rides/rides_bloc.dart' as _i1003;
 import 'package:driver/src/modules/splash/splash_page_bloc.dart' as _i106;
 import 'package:driver/src/navigation/app_router.dart' as _i758;
 import 'package:driver/src/navigation/middleware/first_route_guard.dart'
@@ -34,9 +40,24 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     gh.factory<_i106.SplashPageBloc>(() => _i106.SplashPageBloc());
+    gh.factory<_i1003.RidesBloc>(() => _i1003.RidesBloc());
+    gh.factory<_i408.ChatBloc>(() => _i408.ChatBloc());
     gh.factory<_i120.RegistrationBloc>(() => _i120.RegistrationBloc());
+    gh.factory<_i360.DashboardBloc>(() => _i360.DashboardBloc());
     gh.lazySingleton<_i894.LocalPushNotificationHelper>(
         () => _i894.LocalPushNotificationHelper());
+    gh.factory<_i5.TrackingBloc>(() => _i5.TrackingBloc(
+          gh<_i494.StartTrackingUseCase>(),
+          gh<_i494.StopTrackingUseCase>(),
+          gh<_i494.GetLocationStreamUseCase>(),
+          gh<_i494.GetPlannedRouteUseCase>(),
+        ));
+    gh.factory<_i501.ProfileBloc>(
+        () => _i501.ProfileBloc(gh<_i494.LogoutUseCase>()));
+    gh.factory<_i336.HomeBloc>(() => _i336.HomeBloc(
+          gh<_i494.GetStudentsUseCase>(),
+          gh<_i494.UserRoleUseCase>(),
+        ));
     gh.factory<_i948.CommonBloc>(
         () => _i948.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));
     gh.factory<_i203.FirstTimeRouteGuard>(

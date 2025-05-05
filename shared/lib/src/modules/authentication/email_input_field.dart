@@ -11,22 +11,20 @@ class EmailInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = TextEditingController();
+   // final controller = TextEditingController();
     return BlocConsumer<AuthenticationBloc, AuthenticationState>(
       listenWhen: (p, c) => p.showValidationError != c.showValidationError,
       listener: (context, state) {
-        controller.text =
-            state.credentials.emailAddress.value.getOrElse(() => '');
+        // controller.text =
+        //     state.credentials.emailAddress.value.getOrElse(() => '');
       },
       builder: (context, state) {
         return SizedBox(
           width: fieldAuthWidth(context.isDesktop),
           child: TextFormField(
             style: TextStyle(color: context.theme.colorScheme.onSurface),
-            controller: controller,
-            autovalidateMode: state.showValidationError
-                ? AutovalidateMode.always
-                : AutovalidateMode.disabled,
+            //controller: controller,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             decoration: InputDecoration(
                 hintText: S.current.hintUserName,
                 prefixIcon: Icon(Icons.person_outline)),
