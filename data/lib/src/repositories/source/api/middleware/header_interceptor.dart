@@ -35,6 +35,10 @@ class HeaderInterceptor extends BaseInterceptor with LogMixin {
     options.headers[ServerRequestResponseConstants.userAgentKey] =
         userAgentValue;
     options.headers[ServerRequestResponseConstants.allowOriginKey] = "*";
+    options.headers['Access-Control-Allow-Credentials'] = "true";
+    options.headers['Access-Control-Allow-Methods'] = "OPTIONS, GET, POST, PUT, DELETE, PATCH";
+    options.headers['Access-Control-Allow-Headers'] =
+        "Content-Type, Depth, User-Agent, X-File-Size, X-Requested-With, If-Modified-Since, X-File-Name, Cache-Control";
     options.headers.addAll(_headers);
     handler.next(options);
   }
