@@ -10,6 +10,8 @@ import 'package:location/location.dart' as location;
 import 'package:shared/shared.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../helper/google_map_directions.dart';
+
 part 'maps_bloc.freezed.dart';
 
 part 'maps_event.dart';
@@ -42,12 +44,14 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
 
     final startPoint = Marker(
       markerId: MarkerId("School start point"),
-      icon: await BitmapDescriptor.asset(ImageConfiguration(), Assets.icons.schoolBuilding.path, width: 40, height: 40),
+      icon: await BitmapDescriptor.asset(
+          ImageConfiguration(), Assets.icons.schoolBuilding.path,
+          width: 40, height: 40),
       position: event.origin,
       infoWindow: InfoWindow(
         title: 'School start point',
         snippet:
-        'Lat: ${event.origin.latitude}, Lng: ${event.origin.longitude}',
+            'Lat: ${event.origin.latitude}, Lng: ${event.origin.longitude}',
       ),
     );
 
@@ -67,13 +71,8 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
       );
     }
 
-
     await _getRoutePointsBetweenTwoPoints(
-      event.origin,
-      event.destination,
-      markers,
-      emit
-    );
+        event.origin, event.destination, markers, emit);
     if (state.mapController != null) {
       LatLngBounds bounds = _calculateBounds(state.waypoints);
       state.mapController!
@@ -100,54 +99,55 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
 
   // Get route between two points
   Future<void> _getRoutePointsBetweenTwoPoints(
-    LatLng origin,
-    LatLng destination,
-    Set<Marker> markersPositions, Emitter<MapsState> emit
-  ) async {
+      LatLng origin,
+      LatLng destination,
+      Set<Marker> markersPositions,
+      Emitter<MapsState> emit) async {
     print(
         "getRoutePointsBetweenTwoPoints origin $origin destination $destination");
-    if (true) {
-      // Set to true when API key is properly configured
-      try {
-        List<PolylineWayPoint> wayPoints = markersPositions.map((marker) {
-          return PolylineWayPoint(
-            location:
-                "${marker.position.latitude},${marker.position.longitude}",
-          );
-        }).toList();
-        final PolylineRequest request = PolylineRequest(
-          origin: PointLatLng(origin.latitude, origin.longitude),
-          destination: PointLatLng(destination.latitude, destination.longitude),
-          wayPoints: wayPoints,
-          mode: TravelMode.driving,
-          optimizeWaypoints: true,
-        );
-        // Using PolylinePoints to get the route
-        PolylineResult result =
-            await _polylinePoints.getRouteBetweenCoordinates(
-          request: request,
-          googleApiKey: _apiKey,
-        );
-        print("getRoutePointsBetweenTwoPoints result $result");
-        if (result.points.isNotEmpty) {
-          // Convert PointLatLng to LatLng for Polyline
-          List<LatLng> routeCoordinates = result.points
-              .map((point) => LatLng(point.latitude, point.longitude))
-              .toList();
-          print(
-              "getRoutePointsBetweenTwoPoints routeCoordinates $routeCoordinates");
-          // Add polyline to map
-          _addPolyline(routeCoordinates, markersPositions, emit);
-        } else {
-          print("Failed to get route points: ${result.errorMessage}");
-          // Fallback to straight line if we couldn't get the route
-          _addPolyline([origin, destination], markersPositions, emit);
-        }
-      } catch (e) {
-        print("Error getting route: $e");
-        // Fallback to straight line if we couldn't get the route
-        _addPolyline([origin, destination], markersPositions, emit);
-      }
+    // Set to true when API key is properly configured
+    try {
+      // List<PolylineWayPoint> wayPoints = markersPositions.map((marker) {
+      //   return PolylineWayPoint(
+      //     location:
+      //         "${marker.position.latitude},${marker.position.longitude}",
+      //   );
+      // }).toList();
+      // final PolylineRequest request = PolylineRequest(
+      //   origin: PointLatLng(origin.latitude, origin.longitude),
+      //   destination: PointLatLng(destination.latitude, destination.longitude),
+      //   wayPoints: wayPoints,
+      //   mode: TravelMode.driving,
+      //   optimizeWaypoints: true,
+      // );
+      // // Using PolylinePoints to get the route
+      // PolylineResult result =
+      //     await _polylinePoints.getRouteBetweenCoordinates(
+      //   request: request,
+      //   googleApiKey: _apiKey,
+      // );
+      // print("getRoutePointsBetweenTwoPoints result $result");
+      // if (result.points.isNotEmpty) {
+      //   // Convert PointLatLng to LatLng for Polyline
+      //   List<LatLng> routeCoordinates = result.points
+      //       .map((point) => LatLng(point.latitude, point.longitude))
+      //       .toList();
+      //   print(
+      //       "getRoutePointsBetweenTwoPoints routeCoordinates $routeCoordinates");
+
+      List<LatLng> routePoints = await GoogleMapsDirections.getDirections(
+        origin: origin,
+        destination: destination,
+        waypoints: waypoints,
+        optimizeWaypoints: true,
+      );
+
+      // Add polyline to map
+      _addPolyline(routePoints, markersPositions, emit);
+    } catch (e) {
+      print("Error getting route: $e");
+      // Fallback to straight line if we couldn't get the route
+      _addPolyline([origin, destination], markersPositions, emit);
     }
     // Option 2: Fallback route simulation (no API key needed)
     // This creates a slightly curved path to simulate a road route
@@ -155,7 +155,8 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
   }
 
   // Add polyline to the map
-  void _addPolyline(List<LatLng> points, Set<Marker> markersPositions, Emitter<MapsState> emit) {
+  void _addPolyline(List<LatLng> points, Set<Marker> markersPositions,
+      Emitter<MapsState> emit) {
     // final String polylineId = 'polyline_$index';
     print("update Polylines $points");
     final Polyline polyline = Polyline(
@@ -172,7 +173,6 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
       markers: markersPositions,
       polylines: _polylines,
     ));
-
   }
 
   Future<void> _onGetCurrentLocation(
