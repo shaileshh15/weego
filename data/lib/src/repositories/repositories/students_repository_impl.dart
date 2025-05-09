@@ -64,4 +64,11 @@ class StudentsRepositoryImpl with LogMixin implements StudentsRepository {
         totalPages: output.meta?.totalPages,
         totalCount: output.meta?.totalCount);
   }
+
+  @override
+  Future<List<Child>> fetchParentChild(Status status, int page, int perPage) async {
+    final output = await _appApiService.fetchParentChild(status, page, perPage);
+    return output.data ?? [];
+  }
+
 }

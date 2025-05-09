@@ -50,70 +50,74 @@ class AuthenticationPage extends StatelessWidget
                   .image(height: MediaQuery.of(context).size.height)),
         ),
         Expanded(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 80),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 450),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _authenticationSuccessfulWidget(context),
-                    _errorWidget(context),
-                    Text(
-                      S.current.sign_in,
-                      style: const TextStyle().titleFontStyle(context),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Urna arcu tempor et tellus, lobortis interdu.',
-                      style:
-                          TextStyle().descriptionStyle(context, fontSize: 12),
-                    ),
-                    const SizedBox(height: 48),
-                    const EmailInputField(),
-                    const SizedBox(height: 16),
-                    const PasswordInputField(),
-                    const SizedBox(height: 24),
-                    SubmitButton(
-                      buttonTitle: S.current.login,
-                      loadingButtonTitle: S.current.signInButtonLoadingLabel,
-                    ),
-                    const SizedBox(height: 24),
-                    _buildForgotPasswordRow(context),
-                    const SizedBox(height: 24),
-                    _buildDivider(context),
-                    const SizedBox(height: 24),
-                    _buildSocialButton(
-                      context,
-                      text: 'Google',
-                      icon: 'assets/google_icon.png',
-                      onPressed: () {},
-                    ),
-                    const SizedBox(height: 16),
-                    _buildSocialButton(
-                      context,
-                      text: 'Facebook',
-                      icon: 'assets/facebook_icon.png',
-                      onPressed: () {},
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          child: buildSingleChildScrollView(context),
         ),
       ],
     );
   }
 
+  Widget buildSingleChildScrollView(BuildContext context) {
+    return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 80),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 450),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _authenticationSuccessfulWidget(context),
+                  _errorWidget(context),
+                  Text(
+                    S.current.sign_in,
+                    style: const TextStyle().titleFontStyle(context),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Urna arcu tempor et tellus, lobortis interdu.',
+                    style:
+                        TextStyle().descriptionStyle(context, fontSize: 12),
+                  ),
+                  const SizedBox(height: 48),
+                  const EmailInputField(),
+                  const SizedBox(height: 16),
+                  const PasswordInputField(),
+                  const SizedBox(height: 24),
+                  SubmitButton(
+                    buttonTitle: S.current.login,
+                    loadingButtonTitle: S.current.signInButtonLoadingLabel,
+                  ),
+                  const SizedBox(height: 24),
+                  _buildForgotPasswordRow(context),
+                  const SizedBox(height: 24),
+                  _buildDivider(context),
+                  const SizedBox(height: 24),
+                  _buildSocialButton(
+                    context,
+                    text: 'Google',
+                    icon: 'assets/google_icon.png',
+                    onPressed: () {},
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSocialButton(
+                    context,
+                    text: 'Facebook',
+                    icon: 'assets/facebook_icon.png',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+  }
+
   Widget buildMobile(BuildContext context) {
-    return Placeholder();
+    return Center(child: buildSingleChildScrollView(context));
   }
 
   Widget buildTablet(BuildContext context) {
-    return Placeholder();
+    return Center(child: buildSingleChildScrollView(context));
   }
 
   Widget _errorWidget(BuildContext context) {

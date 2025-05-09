@@ -5,6 +5,7 @@ import '../students/student_info.dart';
 import 'location.dart';
 
 part 'stop.g.dart';
+
 part 'stop.freezed.dart';
 
 @freezed
@@ -18,7 +19,6 @@ class Stop with _$Stop {
     DateTime? actualArrival,
     DateTime? confirmed,
     @Default(false) bool isCompleted,
-
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'latitude') @Default('0.0') String latitude,
     @JsonKey(name: 'longitude') @Default('0.0') String longitude,
@@ -34,4 +34,11 @@ class Stop with _$Stop {
   }) = _Stop;
 
   factory Stop.fromJson(Map<String, dynamic> json) => _$StopFromJson(json);
+}
+
+extension StopExtension on Stop {
+  // check the student Id in the studentId adn define it is pickUp
+  bool isPickUp(int studentId) {
+    return studentIds?.contains(studentId) ?? false;
+  }
 }

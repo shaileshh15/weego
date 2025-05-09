@@ -114,7 +114,13 @@ class _RideBottomSheetState extends State<RideBottomSheet>
           child: TabBarView(
             controller: _tabController,
             children: [
-              StopTabWidget(scrollController: scrollController, rideId: ride.id,stops: ride.stops, students: ride.students),
+              StopTabWidget(
+                scrollController: scrollController,
+                rideId: ride.id,
+                stops: ride.stops,
+                students: ride.students,
+                rideDetail: ride,
+              ),
               // _buildStudentsTab(scrollController),
               _buildRideLogTab(scrollController),
             ],
@@ -206,8 +212,7 @@ class _RideBottomSheetState extends State<RideBottomSheet>
                           CircleAvatar(
                             radius: 70,
                             backgroundColor: Colors.transparent,
-                            backgroundImage:
-                                Assets.images.bus.image().image,
+                            backgroundImage: Assets.images.bus.image().image,
                           ),
                           const SizedBox(width: 12),
                           Text(
@@ -227,8 +232,7 @@ class _RideBottomSheetState extends State<RideBottomSheet>
                           CircleAvatar(
                             radius: 70,
                             backgroundColor: Colors.transparent,
-                            backgroundImage:
-                            Assets.images.bus.image().image,
+                            backgroundImage: Assets.images.bus.image().image,
                           ),
                           const SizedBox(width: 12),
                           Text(

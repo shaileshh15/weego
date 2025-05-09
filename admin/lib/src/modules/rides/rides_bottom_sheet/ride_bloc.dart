@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
@@ -33,6 +34,21 @@ class RideBloc extends Bloc<RideEvent, RideState> with LogMixin {
     return await runBlocCatching(action: () async {
       final response =
           await _getRideUseCase.execute(GetRideInput(rideId: event.rideId));
+      // final originStop = Stop(
+      //   id: 0,
+      //   name: "Start Location",
+      //   latitude: response.ride.startLatitude ?? "",
+      //   longitude: response.ride.startLongitude ?? "",
+      // );
+      // final destinationStop = Stop(
+      //   id: 0,
+      //   name: "End Location",
+      //   latitude: response.ride.endLatitude ?? "",
+      //   longitude: response.ride.endLongitude ?? "",
+      // );
+      // response.ride.stops.insert(0, originStop);
+      // response.ride.stops.add(destinationStop);
+     // final ridedetails = response.ride.copyWith(stops: response.ride.stops, students: response.students);
       emit(RideState.loaded(ride: response.ride));
     }, doOnError: (e) async {
       logE("Error : - ${exceptionMessageMapper.map(e)}");

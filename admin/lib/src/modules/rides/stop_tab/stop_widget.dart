@@ -4,6 +4,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:timelines_plus/timelines_plus.dart';
 
 import '../../map/map_widget.dart';
@@ -14,11 +15,13 @@ class StopTabWidget extends StatelessWidget {
       required this.scrollController,
       required this.rideId,
       required this.stops,
-      required this.students});
+      required this.students,
+      required this.rideDetail});
 
   final ScrollController scrollController;
   final int rideId;
   final List<Stop> stops;
+  final RideDetail rideDetail;
 
   final List<RideStudent> students;
 
@@ -125,6 +128,10 @@ class StopTabWidget extends StatelessWidget {
         Expanded(
             child: MapWithRoutesWidget(
           stops: stops,
+          origin: LatLng(double.parse(rideDetail.startLatitude ?? "0.0"),
+              double.parse(rideDetail.startLongitude ?? "0.0")),
+          destination: LatLng(double.parse(rideDetail.endLatitude ?? "0.0"),
+              double.parse(rideDetail.endLongitude ?? "0.0")),
         ))
       ],
     );

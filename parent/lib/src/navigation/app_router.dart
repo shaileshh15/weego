@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:domain/domain.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 
@@ -45,6 +46,10 @@ class AppRootRouter extends _$AppRootRouter {
                   AutoRoute(
                     path: "liveTracking",
                     page: TrackingMapRoute.page,
+                  ),
+                  AutoRoute(
+                    path: "tripDetails",
+                    page: TripDetailsRoute.page,
                   ),
                 ],
               ),

@@ -23,10 +23,12 @@ import 'package:parent/src/modules/live_tracking/tracking_bloc.dart' as _i793;
 import 'package:parent/src/modules/profile/profile_bloc.dart' as _i648;
 import 'package:parent/src/modules/rides/rides_bloc.dart' as _i423;
 import 'package:parent/src/modules/splash/splash_page_bloc.dart' as _i24;
+import 'package:parent/src/modules/trip/trip_bloc.dart' as _i297;
 import 'package:parent/src/navigation/app_router.dart' as _i766;
 import 'package:parent/src/navigation/middleware/first_route_guard.dart'
     as _i721;
 import 'package:parent/src/navigation/middleware/route_guard.dart' as _i288;
+import 'package:shared/shared.dart' as _i811;
 
 extension GetItInjectableX on _i174.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -52,16 +54,22 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.GetLocationStreamUseCase>(),
           gh<_i494.GetPlannedRouteUseCase>(),
         ));
+    gh.factory<_i240.HomeBloc>(() => _i240.HomeBloc(
+          gh<_i494.GetParentChildrenUseCase>(),
+          gh<_i494.UserRoleUseCase>(),
+          gh<_i494.GetStudentsUseCase>(),
+          gh<_i811.ExceptionMessageMapper>(),
+        ));
     gh.factory<_i648.ProfileBloc>(
         () => _i648.ProfileBloc(gh<_i494.LogoutUseCase>()));
-    gh.factory<_i240.HomeBloc>(() => _i240.HomeBloc(
-          gh<_i494.GetStudentsUseCase>(),
-          gh<_i494.UserRoleUseCase>(),
-        ));
     gh.factory<_i861.CommonBloc>(
         () => _i861.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));
     gh.factory<_i721.FirstTimeRouteGuard>(
         () => _i721.FirstTimeRouteGuard(gh<_i494.IsFirstTimeLaunchUseCase>()));
+    gh.factory<_i297.TripBloc>(() => _i297.TripBloc(
+          gh<_i494.GetRideUseCase>(),
+          gh<_i494.GetParentChildrenUseCase>(),
+        ));
     gh.lazySingleton<_i130.AppBloc>(() => _i130.AppBloc(
           gh<_i494.GetInitialAppDataUseCase>(),
           gh<_i494.SaveIsDarkModeUseCase>(),

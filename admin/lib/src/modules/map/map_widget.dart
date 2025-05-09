@@ -7,16 +7,18 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../map/maps_bloc.dart';
 
 class MapWithRoutesWidget extends StatelessWidget {
-  const MapWithRoutesWidget({super.key, required this.stops});
+  const MapWithRoutesWidget({super.key, required this.stops, required this.origin, required this.destination});
 
   final List<Stop> stops;
   final bool withCurrentLocation = false;
+  final LatLng origin;
+  final LatLng destination;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          GetIt.instance.get<MapsBloc>()..add(MapsEvent.initialize(withCurrentLocation, stops)),
+          GetIt.instance.get<MapsBloc>()..add(MapsEvent.initialize(withCurrentLocation, stops, origin, destination)),
       child: BlocBuilder<MapsBloc, MapsState>(
         builder: (context, state) {
           return Scaffold(

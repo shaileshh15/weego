@@ -384,11 +384,17 @@ class AuthenticationPage extends StatelessWidget
               .read<AuthenticationBloc>()
               .add(AuthenticationEvent.navigated());
           context.router.navigate(OtpVerificationRoute(
-              phoneNumber: state.credentials.phoneNumber.value.fold(
-            (failure) => '',
-            // Handle the failure case - return empty string or some default
-            (validValue) => validValue, // Extract the actual string value
-          )));
+            phoneNumber:
+            state.authenticationMedium == AuthenticationMedium.phone
+                ? state.credentials.phoneNumber.value.fold(
+                  (failure) => '',
+                  (validValue) => validValue,
+            )
+                : state.credentials.emailAddress.value.fold(
+                  (failure) => '',
+                  (validValue) => validValue,
+            ),
+          ));
         }
       },
       child: SizedBox.shrink(),

@@ -7,6 +7,8 @@ import 'package:phone_form_field/phone_form_field.dart';
 import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
+import '../../../navigation/app_router.dart';
+
 @RoutePage()
 class AuthenticationPage extends StatelessWidget implements AutoRouteWrapper {
   const AuthenticationPage({super.key});
@@ -105,6 +107,8 @@ class AuthenticationPage extends StatelessWidget implements AutoRouteWrapper {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  _authenticationSuccessfulWidget(context),
+                  _errorWidget(context),
                   SizedBox(
                     height: 16,
                   ),
@@ -355,6 +359,44 @@ class AuthenticationPage extends StatelessWidget implements AutoRouteWrapper {
           Text(text, style: TextStyle().buttonLabelStyle(context)),
         ],
       ),
+    );
+  }
+
+  Widget _errorWidget(BuildContext context) {
+    return BlocListener<AuthenticationBloc, AuthenticationState>(
+      listener: (context, state) {
+        if (state.errorMessage != null) {
+          errorToast(context,
+              errorTitle: state.errorMessage, errorDescription: null);
+        }
+      },
+      child: SizedBox.shrink(),
+    );
+  }
+
+  Widget _authenticationSuccessfulWidget(BuildContext context) {
+    return BlocListener<AuthenticationBloc, AuthenticationState>(
+      listener: (context, state) {
+        if (state.successfulAuthenticated != null &&
+            state.successfulAuthenticated == true) {
+          context
+              .read<AuthenticationBloc>()
+              .add(AuthenticationEvent.navigated());
+          context.router.navigate(OtpVerificationRoute(
+            phoneNumber:
+                state.authenticationMedium == AuthenticationMedium.phone
+                    ? state.credentials.phoneNumber.value.fold(
+                        (failure) => '',
+                        (validValue) => validValue,
+                      )
+                    : state.credentials.emailAddress.value.fold(
+                        (failure) => '',
+                        (validValue) => validValue,
+                      ),
+          ));
+        }
+      },
+      child: SizedBox.shrink(),
     );
   }
 

@@ -20,8 +20,8 @@ class RideDetail with _$RideDetail {
    // @JsonKey(name: 'driver_name') @Default('') String driverName,
     //@JsonKey(name: 'attendee_name') @Default('') String attendeeName,
    // @JsonKey(name: 'vehicle_name') @Default('') String vehicleName,
-    @JsonKey(name: 'start_latitude') @Default('') String? startLatitude,
-    @JsonKey(name: 'start_longitude') @Default('') String? startLongitude,
+    @JsonKey(name: 'start_latitude') @Default('0.0') String? startLatitude,
+    @JsonKey(name: 'start_longitude') @Default('0.0') String? startLongitude,
     @JsonKey(name: 'end_latitude') @Default('') String? endLatitude,
     @JsonKey(name: 'end_longitude') @Default('') String? endLongitude,
     @JsonKey(name: 'vehicle') @Default(null) Vehicle? vehicle,
@@ -29,12 +29,29 @@ class RideDetail with _$RideDetail {
     @JsonKey(name: 'driver') @Default(null) Driver? driver,
     @JsonKey(name: 'attendee') @Default(null) Attendee? attendee,
     @JsonKey(name: 'trip_stops') @Default([]) List<Stop> stops,
-
     @JsonKey(name: 'trip_students') @Default([]) List<RideStudent> students,
     @JsonKey(name: 'trip_locations') @Default([]) List<Location> locations,
   }) = _RideDetail;
 
   factory RideDetail.fromJson(Map<String, Object?> json) => _$RideDetailFromJson(json);
+}
+
+extension RideDetailExtension on RideDetail {
+  // get the current parent student pick up and  dropped_off_at list of Trip Student
+  List<RideStudent> getCurrentParentStudent(int studentId) {
+    return students
+        .where((element) => element.student?.id == studentId)
+        .toList();
+  }
+
+  // Custom toJson with condition
+  Map<String, dynamic> toFilteredJson({bool ignoreId = false}) {
+    final data = toJson();
+    if (ignoreId) {
+      data.remove('id'); // Remove sensitive field based on condition
+    }
+    return data;
+  }
 }
 //
 // @freezed

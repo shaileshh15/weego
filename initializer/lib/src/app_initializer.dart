@@ -15,5 +15,6 @@ class AppInitializer {
      await DataConfig.getInstance().init();
      await DomainConfig.getInstance().init();
      await _applicationConfig.init();
+
   }
 }

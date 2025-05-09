@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'ride.freezed.dart';
+
 part 'ride.g.dart';
 
 @freezed
@@ -23,3 +24,70 @@ class Ride with _$Ride {
 
   factory Ride.fromJson(Map<String, Object?> json) => _$RideFromJson(json);
 }
+
+extension RideInfoExtension on Ride {
+
+  // Custom toJson with condition
+  Map<String, dynamic> toFilteredJson({bool ignoreId = false}) {
+    final data = toJson();
+    if (ignoreId) {
+      data.remove('id'); // Remove sensitive field based on condition
+    }
+    return data;
+  }
+}
+//
+// // trip stop object
+// @freezed
+// class TripStops with _$TripStops {
+//   const factory TripStops({
+//     @JsonKey(name: 'id') @Default(0) int id,
+//     @JsonKey(name: 'latitude') @Default('') String latitude,
+//     @JsonKey(name: 'longitude') @Default('') String longitude,
+//     @JsonKey(name: 'skip') @Default(false) bool skip,
+//     @JsonKey(name: 'reached_at') @Default('') String reachedAt,
+//     @JsonKey(name: 'student_ids') List<int>? studentIds,
+//     @JsonKey(name: 'students_count') @Default(0) int studentsCount,
+//   }) = _TripStops;
+//
+//   factory TripStops.fromJson(Map<String, Object?> json) =>
+//       _$TripStopsFromJson(json);
+// }
+//
+// extension TripStopsExtension on TripStops {
+//   // check the student Id in the studentId adn define it is pickUp
+//   bool isPickUp(int studentId) {
+//     return studentIds?.contains(studentId) ?? false;
+//   }
+// }
+//
+// @freezed
+// class TripLocation with _$TripLocation {
+//   const factory TripLocation({
+//     @JsonKey(name: 'id') @Default(0) int id,
+//     @JsonKey(name: 'latitude') @Default('') String latitude,
+//     @JsonKey(name: 'longitude') @Default('') String longitude,
+//     @JsonKey(name: 'speed') String? speed,
+//     @JsonKey(name: 'location_type') String? locationType,
+//     @JsonKey(name: 'recorded_at') String? recordedAt,
+//   }) = _TripLocation;
+//
+//   factory TripLocation.fromJson(Map<String, Object?> json) =>
+//       _$TripLocationFromJson(json);
+// }
+//
+// @freezed
+// class TripStudent with _$TripStudent {
+//   const factory TripStudent({
+//     @JsonKey(name: 'status') @Default('') String status,
+//     @JsonKey(name: 'boarded_at') @Default('') String boardedAt,
+//     @JsonKey(name: 'dropped_off_at') @Default('') String droppedOffAt,
+//     @JsonKey(name: 'latitude') @Default('') String latitude,
+//     @JsonKey(name: 'longitude') @Default('') String longitude,
+//     @JsonKey(name: 'trip_stop_id') @Default(0) int tripStopId,
+//     @JsonKey(name: 'student') @Default(null) StudentInfo? student,
+//   }) = _TripStudent;
+//
+//   factory TripStudent.fromJson(Map<String, Object?> json) =>
+//       _$TripStudentFromJson(json);
+// }

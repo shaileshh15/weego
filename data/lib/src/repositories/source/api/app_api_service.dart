@@ -175,13 +175,29 @@ class AppApiService {
       queryParameters: removeNullValues({
         "school_id": schoolId,
         "search": search,
-        "without_route": true,
+        //"without_route": true,
         "page": page,
         "per_page": perPage
       }),
       successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: StudentInfo.fromJson,
+    );
+  }
+
+  Future<DataListResponse<Child>> fetchParentChild(
+      Status status, int page, int perPage) async {
+    return _authAppServerApiClient.request(
+      method: RestMethod.get,
+      path: '/students/me/trips',
+      queryParameters: removeNullValues({
+        "status": status,
+        "page": page,
+        "per_page": perPage
+      }),
+      successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
+      errorResponseMapperType: ErrorResponseMapperType.jsonObject,
+      decoder: Child.fromJson,
     );
   }
 

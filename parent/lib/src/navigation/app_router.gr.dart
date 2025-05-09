@@ -102,11 +102,22 @@ abstract class _$AppRootRouter extends RootStackRouter {
       final args = routeData.argsAs<TrackingMapRouteArgs>();
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: TrackingMapPage(
+        child: WrappedRoute(
+            child: TrackingMapPage(
           key: args.key,
           vehicleId: args.vehicleId,
-          initialCameraPosition: args.initialCameraPosition,
-        ),
+        )),
+      );
+    },
+    TripDetailsRoute.name: (routeData) {
+      final args = routeData.argsAs<TripDetailsRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: WrappedRoute(
+            child: TripDetailsPage(
+          key: args.key,
+          studentId: args.studentId,
+        )),
       );
     },
   };
@@ -324,15 +335,12 @@ class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
   TrackingMapRoute({
     Key? key,
     required int vehicleId,
-    CameraPosition initialCameraPosition = const CameraPosition(
-        target: LatLng(37.42796133580664, -122.085749655962), zoom: 14.4746),
     List<PageRouteInfo>? children,
   }) : super(
           TrackingMapRoute.name,
           args: TrackingMapRouteArgs(
             key: key,
             vehicleId: vehicleId,
-            initialCameraPosition: initialCameraPosition,
           ),
           initialChildren: children,
         );
@@ -347,18 +355,52 @@ class TrackingMapRouteArgs {
   const TrackingMapRouteArgs({
     this.key,
     required this.vehicleId,
-    this.initialCameraPosition = const CameraPosition(
-        target: LatLng(37.42796133580664, -122.085749655962), zoom: 14.4746),
   });
 
   final Key? key;
 
   final int vehicleId;
 
-  final CameraPosition initialCameraPosition;
+  @override
+  String toString() {
+    return 'TrackingMapRouteArgs{key: $key, vehicleId: $vehicleId}';
+  }
+}
+
+/// generated route for
+/// [TripDetailsPage]
+class TripDetailsRoute extends PageRouteInfo<TripDetailsRouteArgs> {
+  TripDetailsRoute({
+    Key? key,
+    required int studentId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          TripDetailsRoute.name,
+          args: TripDetailsRouteArgs(
+            key: key,
+            studentId: studentId,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'TripDetailsRoute';
+
+  static const PageInfo<TripDetailsRouteArgs> page =
+      PageInfo<TripDetailsRouteArgs>(name);
+}
+
+class TripDetailsRouteArgs {
+  const TripDetailsRouteArgs({
+    this.key,
+    required this.studentId,
+  });
+
+  final Key? key;
+
+  final int studentId;
 
   @override
   String toString() {
-    return 'TrackingMapRouteArgs{key: $key, vehicleId: $vehicleId, initialCameraPosition: $initialCameraPosition}';
+    return 'TripDetailsRouteArgs{key: $key, studentId: $studentId}';
   }
 }

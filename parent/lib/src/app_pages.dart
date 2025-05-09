@@ -14,4 +14,5 @@ export 'package:parent/src/modules/rides/rides_tab.dart';
 export 'package:parent/src/modules/chat/chat_page.dart';
 export 'package:parent/src/modules/chat/chat_tab.dart';
 export 'package:parent/src/modules/live_tracking/tracking_map_page.dart';
+export 'package:parent/src/modules/trip/trip_details_page.dart';
 

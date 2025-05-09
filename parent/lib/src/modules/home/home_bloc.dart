@@ -15,7 +15,7 @@ part 'home_bloc.freezed.dart';
 
 @Injectable()
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
-  HomeBloc(this._getStudentsUseCase, this._roleUseCase)
+  HomeBloc(this._getParentChildrenUseCase, this._roleUseCase, this._getStudentsUseCase, this.exceptionMessageMapper)
       : super(const HomeState.initial()) {
     on<_LoadBusData>(_onLoadBusData);
     on<_LoadChildren>(_onLoadChildren);
@@ -23,6 +23,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   final GetStudentsUseCase _getStudentsUseCase;
+  final GetParentChildrenUseCase _getParentChildrenUseCase;
   final UserRoleUseCase _roleUseCase;
   late final ExceptionMessageMapper exceptionMessageMapper;
   Iterable<StudentInfo> query = [];
@@ -35,31 +36,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       // Delhi coordinates for demonstration
       estimatedArrivalTime: 25,
     );
-    // final children = [
-    //   const Child(
-    //     id: '1',
-    //     name: 'Alka Chandea',
-    //     school: 'Delhi Public School',
-    //     className: '1A',
-    //     busNumber: '1489',
-    //     status: BusStatus.running,
-    //     imageUrl: 'assets/images/girl_avatar.png',
-    //   ),
-    //   const Child(
-    //     id: '2',
-    //     name: 'Mangesh Chandea',
-    //     school: 'Delhi Public School',
-    //     className: '2B',
-    //     busNumber: '1488',
-    //     status: BusStatus.inSchool,
-    //     imageUrl: 'assets/images/boy_avatar.png',
-    //   ),
-    // ];
 
     await Future.delayed(const Duration(seconds: 2));
     emit(HomeState.loaded(
         busLocation: busLocation,
-        children: await _fetchAllStudents(),
+        children: await _fetchStudents(),
         totalTrips: 68,
         arrivalTime: 25));
   }
@@ -81,12 +62,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           children: children ?? [],
           totalTrips: 68,
           arrivalTime: 25));
-      // emit(HomeState.loaded(
-      //   busLocation: busLocation,
-      //   children: children,
-      //   totalTrips: 68,
-      //   arrivalTime: 25,
-      // ));
     } catch (e) {
       emit(HomeState.error(e.toString()));
     }
@@ -125,7 +100,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 estimatedArrivalTime: 0),
         children: (state as _Loaded).children.isNotEmpty
             ? (state as _Loaded).children
-            : await _fetchAllStudents(),
+            : await _fetchStudents(),
         totalTrips: state.mapOrNull(loaded: (state) => state.totalTrips) ?? 68,
         arrivalTime:
             state.mapOrNull(loaded: (state) => state.arrivalTime) ?? 25,
@@ -135,7 +110,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  Future<List<StudentInfo>> _fetchAllStudents() async {
+  Future<List<StudentInfo>> _fetchStudents() async {
     final response = await _getStudentsUseCase.execute(GetStudentsInput(
         schoolId: getSchoolId(_roleUseCase),
         search: null,
@@ -143,4 +118,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         perPage: 100));
     return response.students;
   }
+  //
+  // Future<List<Child>> _fetchParentChilds() async {
+  //   final response = await _getParentChildrenUseCase.execute(GetParentChildrenInput(
+  //       status: Status.scheduled,
+  //       page: 1,
+  //       perPage: 100));
+  //   return response.children;
+  // }
 }

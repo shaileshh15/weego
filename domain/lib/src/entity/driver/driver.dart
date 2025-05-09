@@ -27,6 +27,8 @@ class Driver with _$Driver {
     @JsonKey(name: 'address') Address? address,
     @JsonKey(name: 'routes') @Default([]) List<Routes> routes,
     @JsonKey(name: 'status') @Default('') String status,
+    @JsonKey(name: 'profile_image') @Default(null) String? profileImage,
+    @JsonKey(name: 'is_verified') @Default(false) bool isVerified,
     @JsonKey(name: 'emergency_contact_number') @Default('') String emergencyContactNumber,
   }) = _Driver;
 

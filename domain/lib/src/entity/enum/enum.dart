@@ -127,3 +127,15 @@ enum BooleanEnum {
 }
 
 enum UploadStatus { idle, uploading, completed, error }
+
+enum Status {
+  scheduled("scheduled"),
+  started("started"),
+  ended("ended"),
+  cancelled("cancelled"),
+  none("");
+
+  const Status(this.sererValue);
+
+  final String sererValue;
+}

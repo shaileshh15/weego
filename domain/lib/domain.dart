@@ -59,6 +59,7 @@ export 'src/usecase/tracking/get_planned_route_use_case.dart';
 export 'src/usecase/tracking/start_tracking_use_case.dart';
 export 'src/usecase/tracking/stop_tracking_use_case.dart';
 export 'src/usecase/tracking/get_location_stream_use_case.dart';
+export 'src/usecase/students/get_parent_children_use_case.dart';
 
 export 'src/entity/base/paged_list.dart';
 export 'src/entity/user.dart';
@@ -76,6 +77,7 @@ export 'src/entity/upload_file/upload_file_model.dart';
 export 'src/entity/upload_file/upload_state.dart';
 export 'src/entity/upload_file/upload_item.dart';
 export 'src/entity/upload_file/file_upload_failure.dart';
+export 'src/entity/students/child.dart';
 
 export 'src/repository/repository.dart';
 export 'src/repository/students_repository.dart';

@@ -15,4 +15,6 @@ abstract class StudentsRepository {
 
   Future<PagedList<Grade>> fetchGrades(
       int? schoolId, String? scheduleId, int page, int perPage);
+
+  Future<List<Child>> fetchParentChild(Status status, int page, int perPage);
 }

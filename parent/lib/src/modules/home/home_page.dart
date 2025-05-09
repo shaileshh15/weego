@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:parent/src/modules/trip/trip_details_page.dart';
 import 'package:parent/src/navigation/app_router.dart';
 import 'package:shared/shared.dart';
 import 'home_bloc.dart';
@@ -254,7 +255,7 @@ class HomePage extends StatelessWidget
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    child.fullName,
+                    child.fullName ?? "",
                     style: const TextStyle().styleProximaNova(
                       context,
                       fontSize: 16,
@@ -263,7 +264,7 @@ class HomePage extends StatelessWidget
                     ),
                   ),
                   Text(
-                    "School",//child.school
+                    "School", //child.school
                     style: const TextStyle(color: Colors.blue),
                   ),
                   Text(
@@ -271,7 +272,7 @@ class HomePage extends StatelessWidget
                     style: const TextStyle(color: Colors.grey),
                   ),
                   Text(
-                    'Today\'s bus: ',//${child.busNumber}
+                    'Today\'s bus: ', //${child.busNumber}
                     style: const TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 16),
@@ -289,10 +290,10 @@ class HomePage extends StatelessWidget
                       Text(
                         // child.status == BusStatus.running
                         //     ? 'Bus is running'
-                            //:
-                      'In School',
+                        //:
+                        'In School',
                         style: TextStyle(
-                          color:  Colors.grey,
+                          color: Colors.grey,
                         ),
                       ),
                     ],
@@ -301,7 +302,9 @@ class HomePage extends StatelessWidget
               ),
             ),
             ElevatedButton(
-              onPressed: null,
+              onPressed: () {
+                context.router.navigate(TripDetailsRoute(studentId: child.id));
+              },
               style: ButtonStyle().elevatedButtonStyleSecondarySm(context),
               child: const Text('Track Bus'),
             )
@@ -332,9 +335,15 @@ class HomePage extends StatelessWidget
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10), // For demo purposes
                 child: MapScreen(stops: [
-                  Stop(name: "stop 1", latitude:"28.6139", longitude:"77.2090"),
+                  Stop(
+                      name: "stop 1",
+                      latitude: "28.6139",
+                      longitude: "77.2090"),
                   // Stop(name: "stop 2", latitude:"28.6120", longitude:"77.2050"),
-                  Stop(name: "stop 3", latitude:"28.6100", longitude:"77.2000"),
+                  Stop(
+                      name: "stop 3",
+                      latitude: "28.6100",
+                      longitude: "77.2000"),
                 ]),
               ),
             );
