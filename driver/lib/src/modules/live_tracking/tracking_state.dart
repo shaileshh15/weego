@@ -10,7 +10,7 @@ class TrackingState with _$TrackingState {
     @Default({}) Set<Polyline> polylines,
     @Default(0.0) double progress,
     @Default(null) String? error,
-    @Default([]) List<Location> plannedRoute,
+    // @Default([]) List<Location> plannedRoute,
     GoogleMapController? mapController,
   }) = _TrackingState;
 }

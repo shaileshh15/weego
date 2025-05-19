@@ -35,3 +35,5 @@ export 'package:admin/src/modules/attendee/attendee_wrapper.dart';
 export 'package:admin/src/modules/attendee/add_attendee/add_attendee_page.dart';
 export 'package:admin/src/modules/common/phone_number/phone_number_text_field.dart';
 export 'package:admin/src/modules/drivers/add_driver/add_driver_page.dart';
+export 'package:admin/src/modules/rides/rides_bottom_sheet/ride_detail_page.dart';
+export 'package:admin/src/modules/routes/route_detail/route_detail_page.dart';

@@ -32,5 +32,5 @@ class StartTrackingInput extends BaseInput with _$StartTrackingInput {
 class StartTrackingOutput extends BaseOutput with _$StartTrackingOutput {
   const StartTrackingOutput._();
 
-  const factory StartTrackingOutput() = _StartTrackingOutput;
+  const factory StartTrackingOutput({@Default(false) bool success}) = _StartTrackingOutput;
 }

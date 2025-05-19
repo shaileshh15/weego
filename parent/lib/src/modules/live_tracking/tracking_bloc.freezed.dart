@@ -22,7 +22,8 @@ mixin _$TrackingEvent {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
@@ -34,7 +35,7 @@ mixin _$TrackingEvent {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) =>
@@ -45,7 +46,7 @@ mixin _$TrackingEvent {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),
@@ -174,7 +175,8 @@ class _$StartTrackingImpl implements _StartTracking {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
@@ -189,7 +191,7 @@ class _$StartTrackingImpl implements _StartTracking {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) {
@@ -203,7 +205,7 @@ class _$StartTrackingImpl implements _StartTracking {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),
@@ -312,7 +314,8 @@ class _$StopTrackingImpl implements _StopTracking {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
@@ -327,7 +330,7 @@ class _$StopTrackingImpl implements _StopTracking {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) {
@@ -341,7 +344,7 @@ class _$StopTrackingImpl implements _StopTracking {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),
@@ -483,7 +486,8 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
@@ -498,7 +502,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) {
@@ -512,7 +516,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),
@@ -650,7 +654,8 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
@@ -665,7 +670,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) {
@@ -679,7 +684,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),
@@ -752,7 +757,7 @@ abstract class _$$PlannedRouteLoadedImplCopyWith<$Res> {
           $Res Function(_$PlannedRouteLoadedImpl) then) =
       __$$PlannedRouteLoadedImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({List<Location> route});
+  $Res call({List<Location> route, int vehicleId});
 }
 
 /// @nodoc
@@ -767,12 +772,17 @@ class __$$PlannedRouteLoadedImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? route = null,
+    Object? vehicleId = null,
   }) {
     return _then(_$PlannedRouteLoadedImpl(
       null == route
           ? _value._route
           : route // ignore: cast_nullable_to_non_nullable
               as List<Location>,
+      null == vehicleId
+          ? _value.vehicleId
+          : vehicleId // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -780,7 +790,8 @@ class __$$PlannedRouteLoadedImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
-  const _$PlannedRouteLoadedImpl(final List<Location> route) : _route = route;
+  const _$PlannedRouteLoadedImpl(final List<Location> route, this.vehicleId)
+      : _route = route;
 
   final List<Location> _route;
   @override
@@ -791,8 +802,11 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   }
 
   @override
+  final int vehicleId;
+
+  @override
   String toString() {
-    return 'TrackingEvent.plannedRouteLoaded(route: $route)';
+    return 'TrackingEvent.plannedRouteLoaded(route: $route, vehicleId: $vehicleId)';
   }
 
   @override
@@ -800,12 +814,14 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$PlannedRouteLoadedImpl &&
-            const DeepCollectionEquality().equals(other._route, _route));
+            const DeepCollectionEquality().equals(other._route, _route) &&
+            (identical(other.vehicleId, vehicleId) ||
+                other.vehicleId == vehicleId));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(_route));
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(_route), vehicleId);
 
   @JsonKey(ignore: true)
   @override
@@ -821,12 +837,13 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
   }) {
-    return plannedRouteLoaded(route);
+    return plannedRouteLoaded(route, vehicleId);
   }
 
   @override
@@ -836,11 +853,11 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) {
-    return plannedRouteLoaded?.call(route);
+    return plannedRouteLoaded?.call(route, vehicleId);
   }
 
   @override
@@ -850,13 +867,13 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),
   }) {
     if (plannedRouteLoaded != null) {
-      return plannedRouteLoaded(route);
+      return plannedRouteLoaded(route, vehicleId);
     }
     return orElse();
   }
@@ -909,10 +926,12 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
 }
 
 abstract class _PlannedRouteLoaded implements TrackingEvent {
-  const factory _PlannedRouteLoaded(final List<Location> route) =
+  const factory _PlannedRouteLoaded(
+          final List<Location> route, final int vehicleId) =
       _$PlannedRouteLoadedImpl;
 
   List<Location> get route;
+  int get vehicleId;
   @JsonKey(ignore: true)
   _$$PlannedRouteLoadedImplCopyWith<_$PlannedRouteLoadedImpl> get copyWith =>
       throw _privateConstructorUsedError;
@@ -986,7 +1005,8 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
@@ -1001,7 +1021,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) {
@@ -1015,7 +1035,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),
@@ -1153,7 +1173,8 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
     required TResult Function() stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
+    required TResult Function(List<Location> route, int vehicleId)
+        plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
     required TResult Function(GoogleMapController controller)
         mapControllerCreated,
@@ -1168,7 +1189,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
     TResult? Function()? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
     TResult? Function(GoogleMapController controller)? mapControllerCreated,
   }) {
@@ -1182,7 +1203,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
     TResult Function()? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
     TResult Function(GoogleMapController controller)? mapControllerCreated,
     required TResult orElse(),

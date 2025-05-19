@@ -31,6 +31,8 @@ export 'src/usecase/auth/get_user_token_use_case.dart';
 export 'src/usecase/grades/get_grades_use_case.dart';
 export 'src/usecase/students/add_student_use_case.dart';
 export 'src/usecase/students/delete_student_use_case.dart';
+export 'src/usecase/drivers/get_current_driver_trip_use_case.dart';
+export 'src/usecase/routes/get_route_use_case.dart';
 
 // export 'src/usecase/students/update_student_use_case.dart';
 // export 'src/usecase/students/delete_student_use_case.dart';
@@ -60,6 +62,7 @@ export 'src/usecase/tracking/start_tracking_use_case.dart';
 export 'src/usecase/tracking/stop_tracking_use_case.dart';
 export 'src/usecase/tracking/get_location_stream_use_case.dart';
 export 'src/usecase/students/get_parent_children_use_case.dart';
+export 'src/usecase/auth/get_user_info_use_case.dart';
 
 export 'src/entity/base/paged_list.dart';
 export 'src/entity/user.dart';
@@ -78,6 +81,7 @@ export 'src/entity/upload_file/upload_state.dart';
 export 'src/entity/upload_file/upload_item.dart';
 export 'src/entity/upload_file/file_upload_failure.dart';
 export 'src/entity/students/child.dart';
+export 'src/entity/grades/schedule.dart';
 
 export 'src/repository/repository.dart';
 export 'src/repository/students_repository.dart';

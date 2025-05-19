@@ -135,7 +135,7 @@ enum Status {
   cancelled("cancelled"),
   none("");
 
-  const Status(this.sererValue);
+  const Status(this.serverValue);
 
-  final String sererValue;
+  final String serverValue;
 }

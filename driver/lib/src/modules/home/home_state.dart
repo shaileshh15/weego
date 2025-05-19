@@ -5,10 +5,12 @@ class HomeState with _$HomeState {
   const factory HomeState.initial() = _Initial;
   const factory HomeState.loading() = _Loading;
   const factory HomeState.loaded({
-    required BusLocation busLocation,
-    required List<StudentInfo> children,
-    required int totalTrips,
-    required int arrivalTime,
+    required String driverName,
+    required String busId,
+    required int completedTrips,
+    required double rating,
+    Ride? todayRide,
+    Ride? upcomingRide,
   }) = _Loaded;
-  const factory HomeState.error(String message) = _Error;
+  const factory HomeState.error({required String message}) = _Error;
 }

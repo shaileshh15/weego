@@ -7,7 +7,7 @@ import '../../../../../data.dart';
 import '../../model/file/bulk_upload_response.dart';
 
 @LazySingleton()
-class AppApiService {
+class AppApiService with LogMixin {
   AppApiService(
     this._noneAuthAppServerApiClient,
     this._authAppServerApiClient,
@@ -358,6 +358,7 @@ class AppApiService {
   }
 
   Future<DataResponse<RideDetail>> fetchRide(String rideId) async {
+    logD("rideId: $rideId");
     return _authAppServerApiClient.request(
       method: RestMethod.get,
       path: '/trips/$rideId',
@@ -438,16 +439,15 @@ class AppApiService {
     );
   }
 
-  Future<DataListResponse<Driver>> fetchCurrentDriverTrips(
-      int? schoolId, String? search, int page, int perPage) async {
+  Future<DataListResponse<Ride>> fetchCurrentDriverTrips(Status? filterStatus, int page, int perPage) async {
     return _authAppServerApiClient.request(
       method: RestMethod.get,
       path: '/drivers/me/trips',
       queryParameters: removeNullValues(
-          {"status": schoolId, "page": page, "per_page": perPage}),
+          {"status": filterStatus?.serverValue, "page": page, "per_page": perPage}),
       successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
-      decoder: Driver.fromJson,
+      decoder: Ride.fromJson,
     );
   }
 

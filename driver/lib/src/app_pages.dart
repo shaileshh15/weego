@@ -14,3 +14,4 @@ export 'package:driver/src/modules/rides/rides_tab.dart';
 export 'package:driver/src/modules/chat/chat_page.dart';
 export 'package:driver/src/modules/chat/chat_tab.dart';
 export 'package:driver/src/modules/live_tracking/tracking_map_page.dart';
+export 'package:driver/src/modules/trips/trip_summary_page.dart';

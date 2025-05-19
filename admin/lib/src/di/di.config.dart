@@ -35,6 +35,8 @@ import 'package:admin/src/modules/rides/rides_bloc.dart' as _i907;
 import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_bloc.dart'
     as _i355;
 import 'package:admin/src/modules/rides/stop_tab/stop_bloc.dart' as _i1019;
+import 'package:admin/src/modules/routes/route_detail/route_detail_page.dart'
+    as _i449;
 import 'package:admin/src/modules/routes/routes_list/routes_bloc.dart' as _i69;
 import 'package:admin/src/modules/splash/splash_page_bloc.dart' as _i157;
 import 'package:admin/src/modules/students/add_student/add_student_form_bloc.dart'
@@ -101,6 +103,8 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i607.PlaceBloc>(
         () => _i607.PlaceBloc(gh<_i494.GoogleAddressUseCase>()));
+    gh.factory<_i449.RouteDetailBloc>(
+        () => _i449.RouteDetailBloc(gh<_i494.GetRouteUseCase>()));
     gh.factory<_i463.AttendeeBloc>(() => _i463.AttendeeBloc(
           gh<_i494.GetAttendeesUseCase>(),
           gh<_i494.UserRoleUseCase>(),

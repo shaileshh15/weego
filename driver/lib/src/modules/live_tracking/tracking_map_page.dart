@@ -7,13 +7,13 @@ import 'tracking_bloc.dart';
 import 'tracking_progress_indicator.dart';
 
 @RoutePage()
-class TrackingMapPage extends StatelessWidget {
-  final int vehicleId;
+class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
+  final int rideId;
   final CameraPosition initialCameraPosition;
 
   const TrackingMapPage({
     super.key,
-    required this.vehicleId,
+    required this.rideId,
     this.initialCameraPosition = const CameraPosition(
       target: LatLng(37.42796133580664, -122.085749655962),
       zoom: 14.4746,
@@ -21,72 +21,78 @@ class TrackingMapPage extends StatelessWidget {
   });
 
   @override
+  Widget wrappedRoute(BuildContext context) {
+    return BlocProvider(
+        create: (context) =>
+            getIt<TrackingBloc>()..add(TrackingEvent.fetchTripDetail(rideId)),
+        child: this);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider<TrackingBloc>(
-      create: (context) =>
-          getIt<TrackingBloc>()..add(TrackingEvent.startTracking(vehicleId)),
-      child: BlocConsumer<TrackingBloc, TrackingState>(
-        listenWhen: (previous, current) =>
-            previous.error != current.error && current.error != null,
-        listener: (context, state) {
-          if (state.error != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.error!)),
-            );
-          }
-        },
-        buildWhen: (previous, current) {
-          return previous.markers != current.markers ||
-              previous.polylines != current.polylines ||
-              previous.isLoading != current.isLoading ||
-              previous.progress != current.progress;
-        },
-        builder: (context, state) {
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text('Live Vehicle Tracking'),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.stop),
-                  onPressed: () {
-                    context.read<TrackingBloc>().add(
-                          const TrackingEvent.stopTracking(),
-                        );
-                  },
-                ),
-              ],
-            ),
-            body: Stack(
-              children: [
-                GoogleMap(
-                  initialCameraPosition: _getCameraPosition(state),
-                  markers: state.markers,
-                  polylines: state.polylines,
-                  mapType: MapType.normal,
-                  myLocationEnabled: true,
-                  myLocationButtonEnabled: true,
-                  zoomControlsEnabled: true,
-                  onMapCreated: (controller) {
-                    // Can store controller if needed for later use
-                    context.read<TrackingBloc>().add(TrackingEvent.mapControllerCreated(controller));
-                  },
-                ),
-                if (state.isLoading)
-                  const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                if (state.progress > 0)
-                  Positioned(
-                    bottom: 16,
-                    left: 16,
-                    right: 16,
-                    child: TrackingProgressIndicator(progress: state.progress),
-                  ),
-              ],
-            ),
+    return BlocConsumer<TrackingBloc, TrackingState>(
+      listenWhen: (previous, current) =>
+          previous.error != current.error && current.error != null,
+      listener: (context, state) {
+        if (state.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.error!)),
           );
-        },
-      ),
+        }
+      },
+      buildWhen: (previous, current) {
+        return previous.markers != current.markers ||
+            previous.polylines != current.polylines ||
+            previous.isLoading != current.isLoading ||
+            previous.progress != current.progress;
+      },
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Live Vehicle Tracking'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.stop),
+                onPressed: () {
+                  context.read<TrackingBloc>().add(
+                        const TrackingEvent.stopTracking(),
+                      );
+                },
+              ),
+            ],
+          ),
+          body: Stack(
+            children: [
+              GoogleMap(
+                initialCameraPosition: _getCameraPosition(state),
+                markers: state.markers,
+                polylines: state.polylines,
+                mapType: MapType.normal,
+                myLocationEnabled: true,
+                myLocationButtonEnabled: true,
+                zoomControlsEnabled: true,
+                onMapCreated: (controller) {
+                  // Can store controller if needed for later use
+                  context
+                      .read<TrackingBloc>()
+                      .add(TrackingEvent.mapControllerCreated(controller));
+                },
+              ),
+              if (state.isLoading)
+                const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              if (state.progress > 0)
+                Positioned(
+                  bottom: 16,
+                  left: 16,
+                  right: 16,
+                  child: TrackingProgressIndicator(progress: state.progress),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 

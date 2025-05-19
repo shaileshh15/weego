@@ -41,11 +41,19 @@ class AppRootRouter extends _$AppRootRouter {
                   path: '',
                   page: VehicleTrackingRoute.page,
                 ),
+                AutoRoute(
+                  path: 'routesDetails',
+                  page: RideDetailRoute.page,
+                ),
               ]),
           AutoRoute(path: 'routes', page: RoutesWrapperRoute.page, children: [
             AutoRoute(
               path: '',
               page: RoutesRoute.page,
+            ),
+            AutoRoute(
+              path: 'routesDetails',
+              page: RouteDetailRoute.page,
             ),
           ]),
           AutoRoute(path: 'drivers', page: DriversWrapperRoute.page, children: [
@@ -136,6 +144,10 @@ class AppRootRouter extends _$AppRootRouter {
             AutoRoute(
               path: '',
               page: RidesRoute.page,
+            ),
+            AutoRoute(
+              path: 'routesDetails',
+              page: RideDetailRoute.page,
             ),
           ]),
         ]),

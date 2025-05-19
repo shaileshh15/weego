@@ -21,6 +21,7 @@ import 'package:driver/src/modules/live_tracking/tracking_bloc.dart' as _i5;
 import 'package:driver/src/modules/profile/profile_bloc.dart' as _i501;
 import 'package:driver/src/modules/rides/rides_bloc.dart' as _i1003;
 import 'package:driver/src/modules/splash/splash_page_bloc.dart' as _i106;
+import 'package:driver/src/modules/trips/trip_summary_bloc.dart' as _i380;
 import 'package:driver/src/navigation/app_router.dart' as _i758;
 import 'package:driver/src/navigation/middleware/first_route_guard.dart'
     as _i203;
@@ -46,18 +47,22 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i360.DashboardBloc>(() => _i360.DashboardBloc());
     gh.lazySingleton<_i894.LocalPushNotificationHelper>(
         () => _i894.LocalPushNotificationHelper());
+    gh.factory<_i336.HomeBloc>(() => _i336.HomeBloc(
+          gh<_i494.GetCurrentDriverTripUseCase>(),
+          gh<_i494.GetUserInfoUseCase>(),
+        ));
+    gh.factory<_i380.TripSummaryBloc>(
+        () => _i380.TripSummaryBloc(gh<_i494.GetCurrentDriverTripUseCase>()));
     gh.factory<_i5.TrackingBloc>(() => _i5.TrackingBloc(
           gh<_i494.StartTrackingUseCase>(),
           gh<_i494.StopTrackingUseCase>(),
           gh<_i494.GetLocationStreamUseCase>(),
           gh<_i494.GetPlannedRouteUseCase>(),
+          gh<_i494.GetRideUseCase>(),
+          gh<_i494.GetStopsUseCase>(),
         ));
     gh.factory<_i501.ProfileBloc>(
         () => _i501.ProfileBloc(gh<_i494.LogoutUseCase>()));
-    gh.factory<_i336.HomeBloc>(() => _i336.HomeBloc(
-          gh<_i494.GetStudentsUseCase>(),
-          gh<_i494.UserRoleUseCase>(),
-        ));
     gh.factory<_i948.CommonBloc>(
         () => _i948.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));
     gh.factory<_i203.FirstTimeRouteGuard>(

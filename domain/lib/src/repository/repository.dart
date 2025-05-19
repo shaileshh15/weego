@@ -92,6 +92,7 @@ abstract class Repository {
   // Future<User> updateUserProfileInfo({
   //   required User user
   // });
+  User currentUserInfo();
 
   Future<bool> saveIdToken(String idToken);
 

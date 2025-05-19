@@ -40,7 +40,7 @@ class UrlConstants {
   static String get appApiWebSocketBaseUrl {
     switch (EnvConstants.flavor) {
       case Flavor.develop:
-        return 'wss://api.weego.in/cable/cable';
+        return 'wss://api.weego.in/cable';
       case Flavor.qa:
         return 'https://dev-api-gateway-c7s5zzga.uc.gateway.dev/api';
       case Flavor.staging:

@@ -1,6 +1,7 @@
 import 'dart:math';
 
-import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_bottom_sheet.dart';
+import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_detail_page.dart';
+import 'package:admin/src/navigation/app_router.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -221,7 +222,8 @@ class RoutesPage extends StatelessWidget
                               onTap: () {
                                 logD(
                                     "Tap on Driver Name ${item.driver?.fullName ?? ""}");
-                                openCustomSettings(context, item.id);
+                                context.router.navigate(RouteDetailRoute(routeId: item.id));
+                                //openCustomSettings(context, item.id);
                               },
                               child: Text(item.name.toString()),
                             ),
@@ -438,6 +440,12 @@ class RoutesPage extends StatelessWidget
                               icon: const Icon(Icons.more_vert_outlined),
                               itemBuilder: (context) => <PopupMenuEntry>[
                                 PopupMenuItem(
+                                  child: const Text("View"),
+                                  onTap: () {
+                                    context.router.navigate(RideDetailRoute(rideId: item.id));
+                                  },
+                                ),
+                                PopupMenuItem(
                                   child: const Text("Edit"),
                                   onTap: () {
                                     // debugPrint(tableController.selectedRows.toString());
@@ -492,7 +500,7 @@ class RoutesPage extends StatelessWidget
       context: context,
       isScrollControlled: true,
       builder: (context) {
-        return RideBottomSheet(
+        return RideDetailPage(
           rideId: rideId,
         );
       },

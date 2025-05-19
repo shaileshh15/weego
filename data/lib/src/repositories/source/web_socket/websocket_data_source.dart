@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:data/data.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:injectable/injectable.dart';
@@ -16,14 +17,19 @@ abstract class WebSocketDataSource {
 class WebSocketDataSourceImpl with LogMixin implements WebSocketDataSource {
   WebSocketChannel? _channel;
   Timer? _mockTimer; // For testing with dummy data
+  final AppPreferences _appPreferences;
+
+  WebSocketDataSourceImpl(this._appPreferences);
 
   @override
   Future<void> closeWebSocket() async {
+    logD("closeWebSocket channel: ${_channel != null}");
+
     if (_channel != null) {
       await _channel!.sink.close();
       _channel = null;
     }
-
+    logD("WebSocket closed channel: ${_channel != null}");
     if (_mockTimer != null) {
       logD("Canceling timer that was active: ${_mockTimer!.isActive}");
       _mockTimer!.cancel();
@@ -42,20 +48,27 @@ class WebSocketDataSourceImpl with LogMixin implements WebSocketDataSource {
   Future<void> connectWebSocket(
       Function(Location location) onLocationReceived) async {
     // In a real implementation, connect to an actual WebSocket
-    try {
-      logD("connectWebSocket");
-      // For testing, we'll use dummy data instead of a real WebSocket
-      _setupMockLocationUpdates("1", onLocationReceived);
-    } catch (e) {
-      throw Exception('WebSocket connection failed: $e');
-    }
-    // _channel = WebSocketChannel.connect(
-    //     Uri.parse(UrlConstants.appApiWebSocketBaseUrl));
-    // _channel!.stream.listen((message) {
-    //   final List<String> splited = message.toString().split(',');
-    //   var loc = Location(latitude: splited[0], longitude: splited[1]);
-    //   onLocationReceived(loc);
-    // });
+    // try {
+    //   logD("connectWebSocket");
+    //   // For testing, we'll use dummy data instead of a real WebSocket
+    //   //_setupMockLocationUpdates("1", onLocationReceived);
+    // } catch (e) {
+    //   throw Exception('WebSocket connection failed: $e');
+    // }
+    Uri url = Uri.parse(UrlConstants.appApiWebSocketBaseUrl).replace(
+      queryParameters: {
+        "token": _appPreferences.token, // Replace with the actual token
+      },
+    );
+    logD("connectWebSocket with url: ${url}");
+    _channel = WebSocketChannel.connect(url);
+    logD("connectWebSocket _channel: ${_channel != null}");
+    _channel!.stream.listen((message) {
+      final List<String> splited = message.toString().split(',');
+      logD("Received message: $message");
+      var loc = Location(latitude: splited[0], longitude: splited[1]);
+      onLocationReceived(loc);
+    });
   }
 
   Location processMessage(String message) {

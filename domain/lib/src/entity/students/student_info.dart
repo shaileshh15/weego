@@ -107,7 +107,7 @@ class Address with _$Address {
     @JsonKey(name: 'landmark') @Default('') String landmark,
     @JsonKey(name: 'city') @Default('') String city,
     @JsonKey(name: 'pin_code') @Default('') String pinCode,
-    @JsonKey(name: 'id') @Default('') String id,
+    @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'full_address') @Default('') String fullAddress,
   }) = _Address;
 

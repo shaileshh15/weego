@@ -10,7 +10,7 @@ import 'package:paged_datatable/paged_datatable.dart';
 import 'package:shared/shared.dart';
 
 import '../../common/file_upload/file_upload_component.dart';
-import '../../rides/rides_bottom_sheet/ride_bottom_sheet.dart';
+import '../../rides/rides_bottom_sheet/ride_detail_page.dart';
 import 'attendee_bloc.dart';
 
 @RoutePage()
@@ -315,7 +315,7 @@ class AttendeePage extends StatelessWidget
       context: context,
       isScrollControlled: true,
       builder: (context) {
-        return RideBottomSheet(
+        return RideDetailPage(
           rideId: rideId,
         );
       },

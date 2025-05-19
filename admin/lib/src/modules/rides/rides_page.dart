@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:admin/src/modules/common/dropdown/custom_dropdown.dart';
 import 'package:admin/src/modules/rides/rides_bloc.dart';
-import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_bottom_sheet.dart';
+import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_detail_page.dart';
 import 'package:admin/src/resource/generated/assets.gen.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:domain/domain.dart';
@@ -12,6 +12,7 @@ import 'package:get_it/get_it.dart';
 import 'package:paged_datatable/paged_datatable.dart';
 import 'package:shared/shared.dart';
 
+import '../../navigation/app_router.dart';
 import '../common/date_range_picker/date_range_picker_widget.dart';
 
 @RoutePage()
@@ -193,7 +194,8 @@ class RidesPage extends StatelessWidget
                 title: const Text("ID"),
                 cellBuilder: (context, item, index) => GestureDetector(
                   onTap: () {
-                    openCustomSettings(context, item.id);
+                    context.router.navigate(RideDetailRoute(rideId: item.id));
+                    // openCustomSettings(context, item.id);
                   },
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,6 +321,12 @@ class RidesPage extends StatelessWidget
                   icon: const Icon(Icons.more_vert_outlined),
                   itemBuilder: (context) => <PopupMenuEntry>[
                     PopupMenuItem(
+                      child: const Text("View"),
+                      onTap: () {
+                        context.router.navigate(RideDetailRoute(rideId: item.id));
+                      },
+                    ),
+                    PopupMenuItem(
                       child: const Text("Edit"),
                       onTap: () {
                         // debugPrint(tableController.selectedRows.toString());
@@ -365,7 +373,7 @@ void openCustomSettings(BuildContext context, int rideId) {
     context: context,
     isScrollControlled: true,
     builder: (context) {
-      return RideBottomSheet(
+      return RideDetailPage(
         rideId: rideId,
       );
     },

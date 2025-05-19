@@ -1,0 +1,41 @@
+import 'package:domain/domain.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:injectable/injectable.dart';
+
+part 'get_current_driver_trip_use_case.freezed.dart';
+
+@Injectable()
+class GetCurrentDriverTripUseCase
+    extends BaseFutureUseCase<GetCurrentDriverTripInput, GetCurrentDriverTripOutput> {
+  const GetCurrentDriverTripUseCase(this._repository);
+
+  final DriversRepository _repository;
+
+  @protected
+  @override
+  Future<GetCurrentDriverTripOutput> buildUseCase(GetCurrentDriverTripInput input) async {
+    final output = await _repository.fetchCurrentDriverTrips(
+         input.status, input.page, input.perPage);
+    return GetCurrentDriverTripOutput(
+        rides: output.data, nextPageToken: output.nextPage?.toString());
+  }
+}
+
+@freezed
+class GetCurrentDriverTripInput extends BaseInput with _$GetCurrentDriverTripInput {
+  factory GetCurrentDriverTripInput({
+    required Status? status,
+    required int page,
+    required int perPage,
+  }) = _GetCurrentDriverTripInput;
+}
+
+@freezed
+class GetCurrentDriverTripOutput extends BaseOutput with _$GetCurrentDriverTripOutput {
+  const GetCurrentDriverTripOutput._();
+
+  const factory GetCurrentDriverTripOutput({
+    @Default([]) List<Ride> rides,
+    String? nextPageToken,
+  }) = _GetCurrentDriverTripOutput;
+}

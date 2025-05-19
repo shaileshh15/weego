@@ -66,13 +66,13 @@ class AppPreferences with LogMixin {
     return token.isNotEmpty;
   }
 
-  PreferenceUserData? get currentUser {
+  AuthResponseData? get currentUser {
     final user = _sharedPreference.getString(SharedPreferenceKeys.currentUser);
     if (user == null) {
       return null;
     }
 
-    return PreferenceUserData.fromJson(json.decode(user));
+    return AuthResponseData.fromJson(json.decode(user));
   }
 
   Future<bool> saveLanguageCode(String languageCode) {
@@ -109,10 +109,10 @@ class AppPreferences with LogMixin {
     return success;
   }
 
-  Future<bool> saveCurrentUser(PreferenceUserData preferenceUserData) {
+  Future<bool> saveCurrentUser({required AuthResponseData userData}) {
     return _sharedPreference.setString(
       SharedPreferenceKeys.currentUser,
-      json.encode(preferenceUserData),
+      json.encode(userData),
     );
   }
 
@@ -145,6 +145,8 @@ class AppPreferences with LogMixin {
         _sharedPreference.remove(SharedPreferenceKeys.currentUserRole),
         _sharedPreference.remove(SharedPreferenceKeys.accessToken),
         _sharedPreference.remove(SharedPreferenceKeys.refreshToken),
+        _sharedPreference.remove(SharedPreferenceKeys.currentUserRole),
+        _sharedPreference.remove(SharedPreferenceKeys.jwtToken),
       ],
     );
   }

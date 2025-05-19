@@ -37,7 +37,7 @@ class StopTabWidget extends StatelessWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (message) => Center(child: Text('Error: $message')),
             loaded: (ride) {
-              return _buildTimelineView(ride, scrollController);
+              return _buildTimelineView(scrollController, ride);
             },
           );
         },
@@ -45,8 +45,8 @@ class StopTabWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTimelineView(
-      RideRoutes ride, ScrollController scrollController) {
+  Widget _buildTimelineView(ScrollController scrollController,
+      RideRoutes ride) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [

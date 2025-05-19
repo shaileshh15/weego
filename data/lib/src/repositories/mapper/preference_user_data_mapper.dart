@@ -10,7 +10,7 @@ class PreferenceUserDataMapper extends BaseDataMapper<PreferenceUserData, User>
   @override
   User mapToEntity(PreferenceUserData? data) {
     return User(
-      uid: data?.uid ?? '',
+      //uid: data?.uid ?? 0,
       email: data?.email ?? '',
       displayName: data?.displayName ?? '',
       photoUrl: data?.photoUrl ?? '',
@@ -21,7 +21,7 @@ class PreferenceUserDataMapper extends BaseDataMapper<PreferenceUserData, User>
   @override
   PreferenceUserData mapToData(User entity) {
     return PreferenceUserData(
-        uid: entity.uid,
+        uid: "",
         email: entity.email,
         displayName: entity.displayName,
         photoUrl: entity.photoUrl,

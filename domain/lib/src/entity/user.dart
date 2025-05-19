@@ -6,7 +6,7 @@ part 'user.freezed.dart';
 @freezed
 class User with _$User {
   const factory User({
-    @Default('') String uid,
+    @Default(0) int uid,
     @Default('') String email,
     @Default('') String displayName,
     @Default('') String firstName,

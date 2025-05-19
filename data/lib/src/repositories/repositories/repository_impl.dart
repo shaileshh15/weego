@@ -6,6 +6,7 @@ import 'package:shared/shared.dart';
 
 import '../../../data.dart';
 import '../mapper/preference_user_data_mapper.dart';
+import '../mapper/user/user_data_mapper.dart';
 
 @LazySingleton(as: Repository)
 class RepositoryImpl with LogMixin implements Repository {
@@ -15,7 +16,7 @@ class RepositoryImpl with LogMixin implements Repository {
     // this._firebaseService,
     // this._profileDataMapper,
     this._preferenceUserDataMapper,
-    // this._userDataMapper,
+    this._userDataMapper,
     this._languageCodeDataMapper,
   );
 
@@ -25,7 +26,7 @@ class RepositoryImpl with LogMixin implements Repository {
   //final FirebaseService _firebaseService;
   final PreferenceUserDataMapper _preferenceUserDataMapper;
 
-  //final UserDataMapper _userDataMapper;
+  final UserDataMapper _userDataMapper;
 
   // final ProfileInfoDataMapper _profileDataMapper;
   final LanguageCodeDataMapper _languageCodeDataMapper;
@@ -96,10 +97,13 @@ class RepositoryImpl with LogMixin implements Repository {
 
   @override
   Future<void> verificationCode(String phoneNumber, String otpCode) async {
-     final output = await _appApiService.verificationCode(phoneNumber, otpCode);
-     if (output.data != null) {
-       await _saveUserRole(output.data?.role);
-     }
+    final output = await _appApiService.verificationCode(phoneNumber, otpCode);
+    if (output.data != null) {
+      await _appPreferences.saveCurrentUser(userData: output.data!);
+    }
+    if (output.data != null) {
+      await _saveUserRole(output.data?.role);
+    }
   }
 
   @override
@@ -119,102 +123,19 @@ class RepositoryImpl with LogMixin implements Repository {
     }
 
     // TODO: Based on the above API response, update the user data in the storage and UI accordingly
-    _appPreferences.saveCurrentUser(profileData).then((value) {
-      print('User saved: $value');
-    });
+    // _appPreferences.saveCurrentUser(profileData).then((value) {
+    //   print('User saved: $value');
+    // });
 
     // bool isSaved = false;
     // return isSaved;
   }
-
-  //
-  // @override
-  // Future<String> getIdToken() {
-  //   return _firebaseService.getUserIdToken();
-  // }
 
   @override
   Future<void> logout() async {
     await _appApiService.logout();
     await _appPreferences.clearCurrentUserData();
   }
-
-  //
-  // @override
-  // Future<void> resetPassword({
-  //   required String token,
-  //   required String email,
-  //   required String password,
-  //   required String confirmPassword,
-  // }) =>
-  //     _appApiService.resetPassword(
-  //       token: token,
-  //       email: email,
-  //       password: password,
-  //     );
-
-  // @override
-  // Future<void> forgotPassword(String email) =>
-  // //     _appApiService.forgotPassword(email);
-  //
-  // @override
-  // Future<SignUpStep> register({
-  //   required String name,
-  //   required String email,
-  //   required String password,
-  // }) async {
-  //   final result = await Amplify.Auth.signUp(
-  //     username: email,
-  //     password: password,
-  //   );
-  //   switch (result.nextStep.signUpStep) {
-  //     case AuthSignUpStep.confirmSignUp:
-  //       return SignUpStep.confirmSignUp;
-  //     case AuthSignUpStep.done:
-  //       return SignUpStep.done;
-  //   }
-  // }
-
-  // @override
-  // Future<void> sendEmailVerification() async {
-  //   await _firebaseService.sendEmailVerification();
-  // }
-  //
-  // @override
-  // bool checkEmailAddressIsVerified() {
-  //   return _firebaseService.checkEmailAddressIsVerified();
-  // }
-
-  // Future<firebase.UserCredential?> reAuthenticateUser(firebase.AuthCredential authCredential) async {
-  //    final userCredential = await _firebaseService.reAuthenticateUser(authCredential);
-  //    await _saveTokenAndUser(userCredential);
-  //    return userCredential;
-  // }
-  // @override
-  // Future<DataResponse> sendOtpToPhoneNumber(String phoneNumber) async {
-  //   return await _appApiService.sendOTP(phoneNumber); //_firebaseService.sendOtpToPhoneNumber(phoneNumber);
-  // }
-  //
-  // @override
-  // Future<DataResponse> verifyPhoneNumberWithOTP({required String smsCode, required String number}) async {
-  //   return await _appApiService.verifyOTP(phoneNumber: number, code: smsCode);
-  // }
-  //
-  // @override
-  // User getUserPreference() =>
-  //     _preferenceUserDataMapper.mapToEntity(_appPreferences.currentUser);
-  //
-  // @override
-  // Future<DataResponse<List<dynamic>>> fetchAllForms() {
-  //   print('......repo impl .....');
-  //   return _appApiService.fetchAllForms();
-  // }
-  //
-  // @override
-  // Future<Map<String, dynamic>> fetchForm(String id) async {
-  //   var response = await _appApiService.fetchForm(id);
-  //   return await Future(() => response.FormContent ?? {});
-  // }
 
   @override
   User getUserPreference() {
@@ -237,9 +158,9 @@ class RepositoryImpl with LogMixin implements Repository {
       photoUrl: '',
     );
 
-    _appPreferences.saveCurrentUser(profileData).then((value) {
-      print('User updated: $value');
-    });
+    // _appPreferences.saveCurrentUser(profileData).then((value) {
+    //   print('User updated: $value');
+    // });
 
     return _preferenceUserDataMapper.mapToEntity(profileData);
   }
@@ -254,25 +175,6 @@ class RepositoryImpl with LogMixin implements Repository {
   Future<bool> saveDeviceToken(String deviceToken) =>
       _appPreferences.saveDeviceToken(deviceToken);
 
-  // @override
-  // Future<PagedList<User>> getUsers({
-  //   required int page,
-  //   required int? limit,
-  // }) async {
-  //   final response = await _appApiService.getUsers(page: page, limit: limit);
-  //
-  //   return PagedList(data: _userDataMapper.mapToListEntity(response.results));
-  // }
-
-  // @override
-  // Future<User> updateUserProfileInfo({
-  //   required User user
-  // }) async {
-  //   _firebaseService.updateUserInfo(user);
-  //   final response = await _appApiService.updateProfile(_profileDataMapper.mapToData(user));
-  //   return _profileDataMapper.mapToEntity(response.data);
-  // }
-
   @override
   Future<bool> saveLanguageCode(LanguageCode languageCode) {
     return _appPreferences
@@ -282,48 +184,6 @@ class RepositoryImpl with LogMixin implements Repository {
   @override
   Future<bool> saveIsDarkMode(AppThemeType mode) =>
       _appPreferences.saveIsDarkMode(mode);
-
-  // @override
-  // Future<User> getMe() async {
-  //   final response = await _firebaseService.getMe();
-  //
-  //   return _userDataMapper.mapToEntity(response);
-  // }
-
-  // @override
-  // int deleteAllUsersAndImageUrls() {
-  //   return _appDatabase.deleteAllUsersAndImageUrls();
-  // }
-  //
-  // @override
-  // bool deleteImageUrl(int id) {
-  //   return _appDatabase.deleteImageUrl(id);
-  // }
-  //
-  // @override
-  // User? getLocalUser(int id) {
-  //   return _localUserDataMapper.mapToEntity(_appDatabase.getUser(id));
-  // }
-  //
-  // @override
-  // List<User> getLocalUsers() {
-  //   return _localUserDataMapper.mapToListEntity(_appDatabase.getUsers());
-  // }
-  //
-  // @override
-  // Stream<List<User>> getLocalUsersStream() {
-  //   return _appDatabase
-  //       .getUsersStream()
-  //       .map((event) => _localUserDataMapper.mapToListEntity(event));
-  // }
-  //
-  // @override
-  // int putLocalUser(User user) {
-  //   final userData = _localUserDataMapper.mapToData(user);
-  //
-  //   return _appDatabase.putUser(userData);
-  // }
-  //
 
   Future<void> extractUserSession() async {
     // final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
@@ -335,12 +195,6 @@ class RepositoryImpl with LogMixin implements Repository {
     // await _appPreferences.saveCurrentUser(userModel);
     // return await _appPreferences
     //     .saveAccessToken(authResult.value.idToken.raw);
-  }
-
-  Future<void> _saveTokenAndUser(String idToken, UserRole? role) async {
-    Future.wait([
-      if (idToken.isNotEmpty) _appPreferences.saveAccessToken(idToken),
-    ]);
   }
 
   @override
@@ -378,9 +232,9 @@ class RepositoryImpl with LogMixin implements Repository {
       if (role != null) _appPreferences.saveCurrentUserRole(role),
     ]);
   }
-//
-// @override
-// User currentUserInfo() {
-//   return _userDataMapper.mapToEntity(_firebaseService.getMe());
-// }
+
+  @override
+  User currentUserInfo() {
+    return _userDataMapper.mapToEntity(_appPreferences.currentUser);
+  }
 }

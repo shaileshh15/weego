@@ -25,7 +25,7 @@ class VehicleTrackingRepositoryImpl
 
   @override
   Stream<Location> getLocationStream() {
-    logD("locationStream  ${_locationController.stream.isEmpty}");
+    //logD("locationStream  ${_locationController.stream.isEmpty}");
     if (_locationController.isClosed) {
       return Stream.empty();
     }

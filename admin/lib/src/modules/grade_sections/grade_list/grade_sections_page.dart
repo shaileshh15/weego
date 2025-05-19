@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:admin/src/modules/grade_sections/grade_list/grade_section_bloc.dart';
-import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_bottom_sheet.dart';
+import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_detail_page.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -298,7 +298,7 @@ class GradeSectionsPage extends StatelessWidget
       context: context,
       isScrollControlled: true,
       builder: (context) {
-        return RideBottomSheet(
+        return RideDetailPage(
           rideId: rideId,
         );
       },

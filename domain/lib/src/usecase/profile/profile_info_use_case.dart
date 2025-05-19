@@ -28,6 +28,6 @@ class ProfileInfoInput extends BaseInput with _$ProfileInfoInput {
 class ProfileInfoOutput extends BaseOutput with _$ProfileInfoOutput {
   const ProfileInfoOutput._();
 
-  const factory ProfileInfoOutput({@Default(User()) User userInfo}) =
+  const factory ProfileInfoOutput({@Default(User(uid: 0)) User userInfo}) =
       _ProfileInfoOutput;
 }

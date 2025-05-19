@@ -28,7 +28,7 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
   }
 
   final location.Location _location = location.Location();
-
+  Map<PolylineId, Polyline> polylines = {};
   bool withCurrentLocation = false;
   late List<LatLng> waypoints;
 
@@ -144,6 +144,7 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
 
       // Add polyline to map
       _addPolyline(routePoints, markersPositions, emit);
+     // drawPolyLine(routePoints, markersPositions, emit);
     } catch (e) {
       print("Error getting route: $e");
       // Fallback to straight line if we couldn't get the route
@@ -163,7 +164,8 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
       polylineId: PolylineId(Uuid().v4()),
       color: Colors.blue,
       width: 5,
-      points: points,
+      points: points,jointType: JointType.round,
+
     );
     final Set<Polyline> _polylines = {};
     print("update Polylines $polyline");
@@ -174,6 +176,62 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
       polylines: _polylines,
     ));
   }
+
+  Future<void> drawPolyLine(List<LatLng> polylineCoordinates, Set<Marker> markersPositions,
+  Emitter<MapsState> emit) async {
+    // Clear existing polylines first
+    polylines.clear();
+
+    if (polylineCoordinates.isEmpty) return;
+
+    final String polylineId = 'route_${DateTime.now().millisecondsSinceEpoch}';
+
+    Polyline polyline = Polyline(
+      polylineId: PolylineId(polylineId),
+      color: Colors.blue,
+      points: polylineCoordinates,
+      width: 5,
+      geodesic: true,
+      jointType: JointType.round,
+      startCap: Cap.roundCap,
+      endCap: Cap.roundCap,
+    );
+
+    // setState(() {
+      polylines[PolylineId(polylineId)] = polyline;
+    // });
+
+    // Create a set from the polylines map values
+    final Set<Polyline> polylineSet = Set<Polyline>.of(polylines.values);
+
+    emit(state.copyWith(
+      waypoints: waypoints,
+      markers: markersPositions,
+      polylines: polylineSet,
+    ));
+    // Zoom to fit route on the map
+    if (polylineCoordinates.isNotEmpty && state.mapController != null) {
+      LatLngBounds bounds = boundsFromLatLngList(polylineCoordinates);
+      state.mapController!.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
+    }
+  }
+
+  LatLngBounds boundsFromLatLngList(List<LatLng> list) {
+    double? x0, x1, y0, y1;
+
+    for (LatLng latLng in list) {
+      if (x0 == null || latLng.latitude < x0) x0 = latLng.latitude;
+      if (x1 == null || latLng.latitude > x1) x1 = latLng.latitude;
+      if (y0 == null || latLng.longitude < y0) y0 = latLng.longitude;
+      if (y1 == null || latLng.longitude > y1) y1 = latLng.longitude;
+    }
+
+    return LatLngBounds(
+      northeast: LatLng(x1!, y1!),
+      southwest: LatLng(x0!, y0!),
+    );
+  }
+
 
   Future<void> _onGetCurrentLocation(
       _GetCurrentLocation event, Emitter<MapsState> emit) async {

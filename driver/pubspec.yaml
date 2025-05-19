@@ -58,7 +58,9 @@ dependencies:
   connectivity_plus: ^6.1.4
   pinput: ^2.2.31
   google_maps_flutter: ^2.5.0
+  geolocator: ^10.1.0
   jwt_decoder: ^2.0.1
+  skeletonizer: ^1.4.3
 
 dev_dependencies:
   flutter_test:

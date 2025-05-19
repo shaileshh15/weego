@@ -7,6 +7,7 @@ import 'middleware/route_guard.dart';
 import 'package:driver/src/app_pages.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:domain/domain.dart';
 
 part 'app_router.gr.dart';
 
@@ -94,6 +95,14 @@ class AppRootRouter extends _$AppRootRouter {
     AutoRoute(
       path: '/otpVerification',
       page: OtpVerificationRoute.page,
+    ),
+    AutoRoute(
+      path: '/tripSummary',
+      page: TripSummaryRoute.page,
+    ),
+    AutoRoute(
+      path: '/liveTracking',
+      page: TrackingMapRoute.page,
     ),
         // AutoRoute(
         //   path: '/onBoarding',

@@ -13,6 +13,8 @@ class Location with _$Location {
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'latitude') @Default('') String latitude,
     @JsonKey(name: 'longitude') @Default('') String longitude,
+    @JsonKey(name: 'heading') @Default('') String heading,
+    @JsonKey(name: 'timestamp') @Default('') String timestamp,
     @JsonKey(name: 'speed') @Default('') String speed,
     @JsonKey(name: 'location_type') @Default('') String locationType,
     @JsonKey(name: 'recorded_at') @Default('') String recordedAt,

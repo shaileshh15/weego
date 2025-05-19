@@ -7,7 +7,7 @@ import 'tracking_bloc.dart';
 import 'tracking_progress_indicator.dart';
 
 @RoutePage()
-class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
+class TrackingMapPage extends StatelessWidget with LogMixin implements AutoRouteWrapper {
   final int vehicleId;
 
   //final CameraPosition initialCameraPosition;
@@ -30,26 +30,32 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
         }
       },
       buildWhen: (previous, current) {
+        // logD("buildWhen current: $current previous $previous");
         return previous.markers != current.markers ||
             previous.polylines != current.polylines ||
             previous.isLoading != current.isLoading ||
             previous.progress != current.progress;
       },
       builder: (context, state) {
+        if (state.isLoading) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
         return Scaffold(
-          // appBar: AppBar(
-          //   title: const Text('Live Vehicle Tracking'),
-          //   actions: [
-          //     IconButton(
-          //       icon: const Icon(Icons.stop),
-          //       onPressed: () {
-          //         context.read<TrackingBloc>().add(
-          //               const TrackingEvent.stopTracking(),
-          //             );
-          //       },
-          //     ),
-          //   ],
-          // ),
+          appBar: AppBar(
+            title: const Text('Live Vehicle Tracking'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.stop),
+                onPressed: () {
+                  context.read<TrackingBloc>().add(
+                        const TrackingEvent.stopTracking(),
+                      );
+                },
+              ),
+            ],
+          ),
           body: Stack(
             children: [
               GoogleMap(
@@ -86,28 +92,29 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
   }
 
   CameraPosition _getCameraPosition(TrackingState state) {
-    return CameraPosition(
-      target: LatLng(double.parse(state.plannedRoute.first.latitude),
-          double.parse(state.plannedRoute.first.longitude)),
-      zoom: 16,
-    );
-    // if (state.currentLocation != null) {
-    //   return CameraPosition(
-    //     target: LatLng(
-    //       double.parse(state.currentLocation!.latitude),
-    //       double.parse(state.currentLocation!.longitude),
-    //     ),
-    //     zoom: 16.0,
-    //   );
-    // }
-    // return initialCameraPosition;
+    // logD("State $state");
+    if (state.plannedRoute.isNotEmpty) {
+      return CameraPosition(
+        target: LatLng(double.parse(state.plannedRoute.first.latitude),
+            double.parse(state.plannedRoute.first.longitude)),
+        zoom: 16,
+      );
+    } else {
+      return CameraPosition(
+        target: LatLng(
+          state.polylines.first.points.first.latitude,
+          state.polylines.first.points.first.longitude,
+        ),
+        zoom: 16.0,
+      );
+    }
   }
 
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          getIt<TrackingBloc>()..add(TrackingEvent.startTracking(vehicleId)),
+          getIt<TrackingBloc>()..add(TrackingEvent.plannedRouteLoaded([], vehicleId)),
       child: this,
     );
   }

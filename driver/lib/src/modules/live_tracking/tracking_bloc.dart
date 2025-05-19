@@ -5,7 +5,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as google;
 import 'package:injectable/injectable.dart';
 import 'package:driver/src/helper/polyline_extension.dart';
 import 'package:shared/shared.dart';
@@ -22,23 +24,35 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   final StopTrackingUseCase _stopTrackingUseCase;
   final GetLocationStreamUseCase _getLocationStreamUseCase;
   final GetPlannedRouteUseCase _getPlannedRouteUseCase;
+  final GetRideUseCase _getTripUseCase;
+  final GetStopsUseCase _getStopsUseCase;
 
   StreamSubscription<Location>? _locationSubscription;
+  StreamSubscription<Position>? _positionStreamSubscription;
 
   //GoogleMapController? _mapController;
   PolylinePoints polylinePoints = PolylinePoints();
+  final LocationSettings _locationSettings = LocationSettings(
+    accuracy: LocationAccuracy.high,
+    distanceFilter: 10,
+  );
+
+  //Location currentLocation = LocationData.fromMap({});
 
   TrackingBloc(
     this._startTrackingUseCase,
     this._stopTrackingUseCase,
     this._getLocationStreamUseCase,
     this._getPlannedRouteUseCase,
+    this._getTripUseCase,
+    this._getStopsUseCase,
   ) : super(const TrackingState()) {
     on<_StartTracking>(_onStartTracking);
     on<_StopTracking>(_onStopTracking);
     on<_LocationUpdated>(_onLocationUpdated);
     on<_ProgressUpdated>(_onProgressUpdated);
-    on<_PlannedRouteLoaded>(_onPlannedRouteLoaded);
+    on<_FetchTripDetail>(_fetchTripDetails);
+    // on<_PlannedRouteLoaded>(_onPlannedRouteLoaded);
     on<_ErrorOccurred>(_onErrorOccurred);
     on<_MapControllerCreated>(_onMapControllerCreated);
   }
@@ -51,6 +65,156 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     emit(state.copyWith(mapController: event.controller));
   }
 
+  _fetchTripDetails(
+    _FetchTripDetail event,
+    Emitter<TrackingState> emit,
+  ) async {
+    try {
+      //final tripDetails = await _getTripUseCase.execute(GetRideInput(rideId: event.tripId));
+      final routes =
+          await _getStopsUseCase.execute(GetStopsInput(rideId: event.tripId));
+      // Calculate the bounds to fit all waypoints
+      List<LatLng> waypoints = routes.rideRoutes.stops.map((loc) {
+        return LatLng(
+          double.parse(loc.latitude),
+          double.parse(loc.longitude),
+        );
+      }).toList();
+      waypoints.insert(
+          0,
+          LatLng(double.parse(routes.rideRoutes.startLatitude),
+              double.parse(routes.rideRoutes.startLongitude)));
+      waypoints.add(LatLng(double.parse(routes.rideRoutes.endLatitude),
+          double.parse(routes.rideRoutes.endLongitude)));
+      Location currentLocation = await _getCurrentLocation();
+
+      Map<PolylineId, Polyline> polyline = await getPolyline(waypoints);
+
+      if (state.mapController != null) {
+        LatLngBounds bounds = _calculateBounds(waypoints);
+        state.mapController!
+            .animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
+      }
+      logD("bounds ");
+      Set<Marker> markers = getMarkers(routes.rideRoutes);
+      markers.add(Marker(
+        markerId: const MarkerId('vehicle'),
+        position: LatLng(
+          double.parse(currentLocation.latitude),
+          double.parse(currentLocation.longitude),
+        ),
+        flat: true,
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+        anchor: const Offset(0.5, 0.5),
+      ));
+
+      polyline.values.map((e) => logD(" latlong ${e.points.toString()}"));
+      emit(state.copyWith(
+          markers: markers, polylines: Set<Polyline>.of(polyline.values)));
+      await _positionStreamSubscription?.cancel();
+
+      // Start location stream
+      _positionStreamSubscription =
+          Geolocator.getPositionStream(locationSettings: _locationSettings)
+              .listen((position) {
+            // Handle position updates
+            final updatedLocation = Location(
+              latitude: position.latitude.toString(),
+              longitude: position.longitude.toString(),
+              heading: position.heading.toString(),
+              speed: position.speed.toString(),
+              timestamp: DateTime.now().toIso8601String(),
+            );
+            add(TrackingEvent.locationUpdated(updatedLocation));
+          }, onError: (error) {
+            // Handle error
+            logE("Error in position stream: $error");
+            add(TrackingEvent.errorOccurred('Location error: $error'));
+          });
+
+
+    } catch (e) {
+      emit(state.copyWith(error: e.toString()));
+    }
+  }
+
+  Future<Location> _getCurrentLocation() async {
+    // Request permission first
+    // LocationPermission permission = await Geolocator.checkPermission();
+    // if (permission == LocationPermission.denied) {
+    //   permission = await Geolocator.requestPermission();
+    //   if (permission == LocationPermission.denied) {
+    //     throw Exception('Location permissions are denied');
+    //   }
+    // }
+    //
+    // if (permission == LocationPermission.deniedForever) {
+    //   throw Exception('Location permissions are permanently denied');
+    // }
+
+    // Get the current position
+    Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high);
+
+    return Location(
+      latitude: position.latitude.toString(),
+      longitude: position.longitude.toString(),
+      heading: position.heading.toString(),
+      speed: position.speed.toString(),
+      timestamp: DateTime.now().toIso8601String(),
+    );
+  }
+
+  Set<Marker> getMarkers(RideRoutes routes) {
+    final Set<Marker> markers = {};
+    // add start and end markers
+    markers.add(
+      Marker(
+        markerId: const MarkerId('start'),
+        position: LatLng(
+          double.parse(routes.startLatitude),
+          double.parse(routes.startLongitude),
+        ),
+        infoWindow: const InfoWindow(title: 'Start Point'),
+      ),
+    );
+    for (var stop in routes.stops) {
+      markers.add(
+        Marker(
+          markerId: MarkerId(stop.id.toString()),
+          position: LatLng(
+            double.parse(stop.latitude),
+            double.parse(stop.longitude),
+          ),
+          infoWindow: InfoWindow(
+            title: 'Stop ${stop.id}',
+            snippet: 'Students Count: ${stop.studentsCount}',
+          ),
+        ),
+      );
+    }
+    markers.add(
+      Marker(
+        markerId: const MarkerId('end'),
+        position: LatLng(
+          double.parse(routes.endLatitude),
+          double.parse(routes.endLongitude),
+        ),
+        infoWindow: const InfoWindow(title: 'End Point'),
+      ),
+    );
+    return markers;
+  }
+
+  Future<Map<PolylineId, Polyline>> getPolyline(List<LatLng> waypoints) async {
+    return await PolylineUtils(polylinePoints).getPolylineWithWaypoints(
+      apiKey: GoogleConstant.googleApiKey2,
+      wayPoints: waypoints,
+      color: const Color(0xFF9C0505),
+      width: 5,
+    );
+  }
+
   Future<void> _onStartTracking(
       _StartTracking event, Emitter<TrackingState> emit) async {
     emit(state.copyWith(isLoading: true));
@@ -61,12 +225,12 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
           .execute(StartTrackingInput(vehicleId: event.vehicleId));
 
       // Get the planned route
-      final plannedRoute = await _getPlannedRouteUseCase
-          .execute(GetPlannedRouteInput(vehicleId: event.vehicleId));
-      add(TrackingEvent.plannedRouteLoaded(plannedRoute.plannedRoute));
+      final plannedRoute =
+          await _getTripUseCase.execute(GetRideInput(rideId: event.vehicleId));
+      // add(TrackingEvent.plannedRouteLoaded(plannedRoute.ride));
       logD(" locationSteam  started");
       // Calculate the bounds to fit all waypoints
-      List<LatLng> waypoints = plannedRoute.plannedRoute.map((loc) {
+      List<LatLng> waypoints = plannedRoute.ride.stops.map((loc) {
         return LatLng(
           double.parse(loc.latitude),
           double.parse(loc.longitude),
@@ -98,9 +262,9 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   Future<void> _onStopTracking(
       _StopTracking event, Emitter<TrackingState> emit) async {
     try {
-      await _stopTrackingUseCase.execute(StopTrackingInput(vehicleId: 0));
-      await _locationSubscription?.cancel();
-      _locationSubscription = null;
+      //await _stopTrackingUseCase.execute(StopTrackingInput(vehicleId: 0));
+      //await _locationSubscription?.cancel();
+      //_locationSubscription = null;
     } catch (e) {
       add(TrackingEvent.errorOccurred(
           'Error stopping tracking: ${e.toString()}'));
@@ -108,94 +272,132 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   }
 
   void _onLocationUpdated(_LocationUpdated event, Emitter<TrackingState> emit) {
-    logD("location update event");
-    final updatedLocationHistory = [...state.locationHistory, event.location];
+    try {
+      // Parse location coordinates
+      final latitude = double.parse(event.location.latitude);
+      final longitude = double.parse(event.location.longitude);
 
-    // Calculate progress if we have a planned route
-    double progress = 0.0;
-    if (state.plannedRoute.isNotEmpty && updatedLocationHistory.isNotEmpty) {
-      progress = _calculateProgress(
-        updatedLocationHistory.last,
-        state.plannedRoute,
+      // Calculate heading/bearing for marker rotation
+      double heading = 0;
+      if (event.location.heading.isNotEmpty) {
+        heading = double.tryParse(event.location.heading) ?? 0;
+      }
+
+      // Create a new set of markers based on existing ones
+      final existingMarkers = Set<Marker>.from(state.markers);
+
+      // Remove the old vehicle marker
+      existingMarkers.removeWhere(
+            (marker) => marker.markerId.value == 'vehicle',
       );
-    }
 
-    // Parse location coordinates
-    final latitude = double.parse(event.location.latitude);
-    final longitude = double.parse(event.location.longitude);
-
-    // Move the camera to follow the vehicle
-    state.mapController?.animateCamera(
-      CameraUpdate.newLatLng(LatLng(latitude, longitude)),
-    );
-    // Update marker position with rotation for vehicle direction
-    final markers = <Marker>{
-      Marker(
+      // Add the new vehicle marker with rotation
+      existingMarkers.add(Marker(
         markerId: const MarkerId('vehicle'),
         position: LatLng(latitude, longitude),
         flat: true,
-        icon: BitmapDescriptor.defaultMarker,
+        rotation: heading, // Rotate marker according to heading
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
         anchor: const Offset(0.5, 0.5),
-      ),
-    };
-    // Create a new set of polylines
-    final polylines = <Polyline>{};
+        // Add smooth animation
+        consumeTapEvents: true,
+      ));
 
-    // Add the planned route polyline if it exists
-    if (state.polylines.isNotEmpty) {
-      final plannedRoutePolyline = state.polylines.firstWhereOrNull(
-        (polyline) => polyline.polylineId.value == 'plannedRoute',
-      );
-      if (plannedRoutePolyline != null) {
-        polylines.add(plannedRoutePolyline);
+      // Animate camera to follow the vehicle
+      if (state.mapController != null) {
+        state.mapController!.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(
+              target: LatLng(latitude, longitude),
+              zoom: 17.0, // Good zoom level for tracking
+              bearing: heading, // Rotate map to match vehicle direction
+            ),
+          ),
+        );
       }
+
+      // Update actual path polyline if needed
+      final Set<Polyline> updatedPolylines = Set<Polyline>.from(state.polylines);
+
+      // Add the location to the history
+      final updatedLocationHistory = [...state.locationHistory, event.location];
+
+      // Create the actual path polyline if there are enough points
+      if (updatedLocationHistory.length > 1) {
+        // Check if actual path already exists
+        Polyline? actualPathPolyline;
+        for (var polyline in updatedPolylines) {
+          if (polyline.polylineId.value == 'actualPath') {
+            actualPathPolyline = polyline;
+            break;
+          }
+        }
+
+        // Remove existing actual path polyline
+        if (actualPathPolyline != null) {
+          updatedPolylines.remove(actualPathPolyline);
+        }
+
+        // Add updated actual path polyline
+        updatedPolylines.add(
+          Polyline(
+            polylineId: const PolylineId('actualPath'),
+            color: const Color(0xFF00A3FF), // Blue color for actual path
+            width: 5,
+            points: updatedLocationHistory
+                .map((loc) => LatLng(
+                double.parse(loc.latitude),
+                double.parse(loc.longitude)))
+                .toList(),
+          ),
+        );
+      }
+
+      // Calculate progress if needed
+      // double progress = state.progress;
+      // if (state.polylines.isNotEmpty && updatedLocationHistory.isNotEmpty) {
+      //   progress = _calculateProgress(
+      //     event.location,
+      //     state.plannedRoute,
+      //   );
+      // }
+
+      // Update the state
+      emit(state.copyWith(
+        currentLocation: event.location,
+        locationHistory: updatedLocationHistory,
+        markers: existingMarkers,
+        polylines: updatedPolylines,
+        // progress: progress,
+        isLoading: false,
+      ));
+
+      logD('Location updated: $latitude, $longitude, heading: $heading');
+    } catch (e) {
+      logE('Error updating location on UI: $e');
+      add(TrackingEvent.errorOccurred('Error updating location: ${e.toString()}'));
     }
-
-    // Add the actual path polyline
-    polylines.add(
-      Polyline(
-        polylineId: const PolylineId('actualPath'),
-        color: const Color(0xFF0000FF),
-        width: 5,
-        points: updatedLocationHistory
-            .map((loc) =>
-                LatLng(double.parse(loc.latitude), double.parse(loc.longitude)))
-            .toList(),
-      ),
-    );
-
-    emit(state.copyWith(
-      isLoading: false,
-      currentLocation: event.location,
-      locationHistory: updatedLocationHistory,
-      markers: markers,
-      polylines: polylines,
-      progress: progress,
-    ));
-
-    // Update the progress
-    add(TrackingEvent.progressUpdated(progress));
   }
 
-  void _onPlannedRouteLoaded(
-    _PlannedRouteLoaded event,
-    Emitter<TrackingState> emit,
-  ) async {
-    Map<PolylineId, Polyline> polyline =
-        await PolylineUtils(polylinePoints).getPolylineWithWaypoints(
-      apiKey: GoogleConstant.googleApiKey2,
-      wayPoints: event.route
-          .map((loc) =>
-              LatLng(double.parse(loc.latitude), double.parse(loc.longitude)))
-          .toList(),
-      color: const Color(0xFF9C0505),
-      width: 5,
-    );
-    emit(state.copyWith(
-      plannedRoute: event.route,
-      polylines: Set<Polyline>.of(polyline.values),
-    ));
-  }
+  // void _onPlannedRouteLoaded(
+  //   _PlannedRouteLoaded event,
+  //   Emitter<TrackingState> emit,
+  // ) async {
+  //   Map<PolylineId, Polyline> polyline =
+  //       await PolylineUtils(polylinePoints).getPolylineWithWaypoints(
+  //     apiKey: GoogleConstant.googleApiKey2,
+  //     wayPoints: event.route
+  //         .map((loc) =>
+  //             LatLng(double.parse(loc.latitude), double.parse(loc.longitude)))
+  //         .toList(),
+  //     color: const Color(0xFF9C0505),
+  //     width: 5,
+  //   );
+  //   emit(state.copyWith(
+  //     // plannedRoute: event.route,
+  //     polylines: Set<Polyline>.of(polyline.values),
+  //   ));
+  // }
 
   void _onProgressUpdated(
     _ProgressUpdated event,
@@ -248,6 +450,8 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   @override
   Future<void> close() {
     _locationSubscription?.cancel();
+    _positionStreamSubscription?.cancel();
+    _positionStreamSubscription = null;
     _stopTrackingUseCase.execute(StopTrackingInput(vehicleId: 0));
     return super.close();
   }
