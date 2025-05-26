@@ -11,8 +11,9 @@ class RoutesRepositoryImpl with LogMixin implements RoutesRepository {
   RoutesRepositoryImpl(this._appApiService);
 
   @override
-  Future<void> autoAssignStudents(int? schoolId) async {
-    await _appApiService.autAssignRoutesToStudents(schoolId);
+  Future<String> autoAssignStudents(int? schoolId) async {
+    final response = await _appApiService.autAssignRoutesToStudents(schoolId);
+    return response.message ?? "";
   }
 
   @override

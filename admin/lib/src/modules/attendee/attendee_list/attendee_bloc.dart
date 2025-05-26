@@ -32,8 +32,9 @@ class AttendeeBloc extends Bloc<AttendeeEvent, AttendeeState> with LogMixin {
 
   _fetchAllAttendees(e, Emitter<AttendeeState> emit) {
     return runBlocCatching(action: () async {
+      final schoolId = getSchoolId(_roleUseCase);
       final response = await _getAttendeesUseCase.execute(GetAttendeesInput(
-          schoolId: getSchoolId(_roleUseCase),
+          schoolId: schoolId,
           search: e.searchQuery,
           withoutVehicle: bool.parse(e.withoutVehicle.toLowerCase()),
           page: int.tryParse(e.pageToken ?? "1") ?? 1,
@@ -42,7 +43,7 @@ class AttendeeBloc extends Bloc<AttendeeEvent, AttendeeState> with LogMixin {
       var resultSet = query.take(e.pageSize + 1).toList();
       if (resultSet.isNotEmpty) {
         emit(_Loaded(PaginatedList(
-            items: resultSet, nextPageToken: response.nextPageToken)));
+            items: resultSet, nextPageToken: response.nextPageToken),schoolId));
       } else {
         emit(AttendeeState.empty(getSchoolId(_roleUseCase)));
       }

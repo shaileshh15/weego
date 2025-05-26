@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:data/data.dart';
 import 'package:domain/domain.dart';
@@ -8,146 +9,122 @@ import 'package:shared/shared.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 abstract class WebSocketDataSource {
-  Future<void> connectWebSocket(Function(Location location) onLocationReceived);
+  Future<void> connectWebSocket();
 
   Future<void> closeWebSocket();
+
+  Future<void> subscribeChannel(int tripId);
+
+  Future<void> unSubscribeChannel(int tripId);
+
+  Stream<dynamic> get stream;
 }
 
-@Injectable(as: WebSocketDataSource)
+@LazySingleton(as: WebSocketDataSource)
 class WebSocketDataSourceImpl with LogMixin implements WebSocketDataSource {
-  WebSocketChannel? _channel;
-  Timer? _mockTimer; // For testing with dummy data
+  late WebSocketChannel? _channel;
+  StreamController<dynamic>? _streamController;
+  StreamSubscription<dynamic>? _channelSubscription;
   final AppPreferences _appPreferences;
 
   WebSocketDataSourceImpl(this._appPreferences);
 
   @override
   Future<void> closeWebSocket() async {
-    logD("closeWebSocket channel: ${_channel != null}");
+    // logD("closeWebSocket channel: ready ${ _channel?.ready} isNull :-  ${_channel != null}");
+    // Cancel the subscription to the channel stream
+    await _channelSubscription?.cancel();
+    _channelSubscription = null;
+    // Close the stream controller
+    await _streamController?.close();
+    _streamController = null;
 
+    // Close the WebSocket channel
     if (_channel != null) {
-      await _channel!.sink.close();
+      await _channel?.sink.close();
       _channel = null;
     }
-    logD("WebSocket closed channel: ${_channel != null}");
-    if (_mockTimer != null) {
-      logD("Canceling timer that was active: ${_mockTimer!.isActive}");
-      _mockTimer!.cancel();
 
-      // Verify the timer was canceled
-      logD("Timer canceled, is now active: ${_mockTimer!.isActive}");
-
-      _mockTimer = null;
-      logD("Timer set to null");
-    } else {
-      logD("_mockTimer was already null when closing");
-    }
+    logD("WebSocket closed successfully");
   }
 
   @override
-  Future<void> connectWebSocket(
-      Function(Location location) onLocationReceived) async {
-    // In a real implementation, connect to an actual WebSocket
-    // try {
-    //   logD("connectWebSocket");
-    //   // For testing, we'll use dummy data instead of a real WebSocket
-    //   //_setupMockLocationUpdates("1", onLocationReceived);
-    // } catch (e) {
-    //   throw Exception('WebSocket connection failed: $e');
-    // }
+  Future<void> connectWebSocket() async {
+    final token = _appPreferences.token.replaceAll('Bearer ', '');
     Uri url = Uri.parse(UrlConstants.appApiWebSocketBaseUrl).replace(
       queryParameters: {
-        "token": _appPreferences.token, // Replace with the actual token
+        "token": token, // Replace with the actual token
       },
     );
-    logD("connectWebSocket with url: ${url}");
+    logD("url $url");
     _channel = WebSocketChannel.connect(url);
-    logD("connectWebSocket _channel: ${_channel != null}");
-    _channel!.stream.listen((message) {
-      final List<String> splited = message.toString().split(',');
-      logD("Received message: $message");
-      var loc = Location(latitude: splited[0], longitude: splited[1]);
-      onLocationReceived(loc);
-    });
+    logD(
+        "connectWebSocket _channel: ready ${_channel?.ready}  is notNUll: -  ${_channel != null}");
+    // Create a broadcast stream controller to allow multiple listeners
+    _streamController = StreamController<dynamic>.broadcast();
+    // Subscribe to the channel stream and forward messages to our controller
+    _channelSubscription = _channel!.stream.listen(
+          (data) {
+        if (_streamController?.isClosed == false) {
+          _streamController?.add(data);
+        }
+      },
+      onError: (error) {
+        logE("WebSocket error: $error");
+        if (_streamController?.isClosed == false) {
+          _streamController?.addError(error);
+        }
+      },
+      onDone: () {
+        logD("WebSocket connection closed");
+        closeWebSocket();
+      },
+    );
+    logD("WebSocket connection established");
   }
 
-  Location processMessage(String message) {
-    late String latitude;
-    late String longitude;
-    final List<String> locationParts = message.split(',');
-    if (locationParts.length == 2) {
-      // latitude = double.tryParse(locationParts[0]) ?? 0;
-      // longitude = double.tryParse(locationParts[1]) ?? 0;
-      latitude = locationParts[0];
-      longitude = locationParts[1];
+  // function to subscribe the channel on the websocket
+  @override
+  Future<void> subscribeChannel(int tripId) async {
+
+    if (_channel != null) {
+      await _channel!.ready;
+      logD("Subscribing to channel for vehicle ID: $tripId");
+      final msg = {
+        'command': 'subscribe',
+        'identifier':
+        json.encode({'channel': 'TripLocationUpdateChannel', 'trip_id': tripId})
+      };
+      _channel?.sink.add(json.encode(msg));
+    } else {
+      logD("WebSocket channel is not connected.");
     }
-    return Location(latitude: latitude, longitude: longitude);
   }
 
-  // Mock WebSocket data for testing
-  void _setupMockLocationUpdates(
-      String vehicleId, Function(Location) onLocationReceived) {
-    // Create dummy route data
-    logD("_setupMockLocationUpdates");
-    final List<Location> dummyRoute = _createDummyRoute();
-    int currentIndex = 0;
-
-    // Make sure any existing timer is canceled first
-    _mockTimer?.cancel();
-    _mockTimer = null;
-
-    logD("Creating new timer");
-    _mockTimer = Timer.periodic(const Duration(milliseconds: 1000), (timer) {
-      // First check if we should still be running
-      if (timer != _mockTimer) {
-        logD("Timer mismatch, canceling this timer");
-        timer.cancel();
-        return;
-      }
-
-      if (currentIndex < dummyRoute.length) {
-        logD("Sending mock location ${currentIndex + 1}/${dummyRoute.length}");
-        onLocationReceived(dummyRoute[currentIndex]);
-        currentIndex++;
-      } else {
-        // Loop back to beginning with slight variations
-        logD("Route completed, resetting index");
-        currentIndex = 0;
-        // Optionally recreate the route for variation
-      }
-    });
-
-    logD("Mock timer setup complete, timer active: ${_mockTimer?.isActive}");
-  }
-
-  List<Location> _createDummyRoute() {
-    // Create a route with waypoints in a realistic path
-    // This will simulate a vehicle moving along a route
-    final List<Location> route = [];
-
-    // Starting point
-    double lat = 37.7749;
-    double lng = -122.4194;
-
-    // Create 50 waypoints with realistic movement
-    for (int i = 0; i < 50; i++) {
-      // Add small random movement to simulate real GPS data
-      lat += 0.0002 * (i % 2 == 0 ? 1 : -1) + (0.00005 * (2 * _random() - 1));
-      lng += 0.0003 * (i % 3 == 0 ? 1 : -1) + (0.00005 * (2 * _random() - 1));
-
-      // Calculate heading based on movement direction
-      double heading = (i % 4) * 90.0;
-
-      route.add(Location(
-        latitude: lat.toString(),
-        longitude: lng.toString(),
-        speed: (30 + (10 * _random())).toString(),
-      ));
+  // function to unsubscribe the channel on the websocket
+  @override
+  Future<void> unSubscribeChannel(int tripId) async {
+    if (_channel != null) {
+      await _channel?.ready;
+      logD("UnSubscribing to channel for Trip ID: $tripId");
+      final msg = {
+        'command': 'unsubscribe',
+        'identifier':
+        json.encode({'channel': 'TripLocationUpdateChannel', 'trip_id': tripId})
+      };
+      _channel?.sink.add(json.encode(msg));
+    } else {
+      logD("WebSocket channel is not connected.");
     }
-
-    return route;
   }
 
-  double _random() =>
-      DateTime.now().millisecondsSinceEpoch.remainder(100) / 100;
+  // function return the Stream of the websocket
+  @override
+  Stream<dynamic> get stream {
+    if (_streamController != null) {
+      return _streamController!.stream;
+    } else {
+      throw Exception('WebSocket channel is not connected.');
+    }
+  }
 }

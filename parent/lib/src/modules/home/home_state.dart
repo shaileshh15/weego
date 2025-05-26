@@ -6,7 +6,7 @@ class HomeState with _$HomeState {
   const factory HomeState.loading() = _Loading;
   const factory HomeState.loaded({
     required BusLocation busLocation,
-    required List<StudentInfo> children,
+    required List<Child> children,
     required int totalTrips,
     required int arrivalTime,
   }) = _Loaded;

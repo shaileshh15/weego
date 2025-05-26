@@ -33,6 +33,7 @@ export 'src/usecase/students/add_student_use_case.dart';
 export 'src/usecase/students/delete_student_use_case.dart';
 export 'src/usecase/drivers/get_current_driver_trip_use_case.dart';
 export 'src/usecase/routes/get_route_use_case.dart';
+export 'src/usecase/routes/auto_assign_students_use_case.dart';
 
 // export 'src/usecase/students/update_student_use_case.dart';
 // export 'src/usecase/students/delete_student_use_case.dart';

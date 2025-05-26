@@ -11,7 +11,8 @@ part 'grade_section_state.dart';
 part 'grade_section_bloc.freezed.dart';
 
 @Injectable()
-class GradeSectionBloc extends Bloc<GradeSectionEvent, GradeSectionState> with LogMixin{
+class GradeSectionBloc extends Bloc<GradeSectionEvent, GradeSectionState>
+    with LogMixin {
   GradeSectionBloc(this._getGradesUseCase, this._roleUseCase)
       : super(const GradeSectionState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
@@ -27,27 +28,30 @@ class GradeSectionBloc extends Bloc<GradeSectionEvent, GradeSectionState> with L
   Iterable<Grade> query = [];
   late final ExceptionMessageMapper exceptionMessageMapper;
 
-   _initial(e, Emitter<GradeSectionState> emit) {}
+  _initial(e, Emitter<GradeSectionState> emit) {}
 
-   _fetchAllGrade(e, Emitter<GradeSectionState> emit) {
-     return runBlocCatching(action: () async {
-       final response = await _getGradesUseCase.execute(GetGradesInput(
-           schoolId: getSchoolId(_roleUseCase),
-           scheduleId: e.searchQuery,
-           page: int.tryParse(e.pageToken ?? "1") ?? 1,
-           perPage: e.pageSize));
-       query = response.grades;
-       var resultSet = query.take(e.pageSize + 1).toList();
-       logD("resultSet : - ${response.nextPageToken}");
-       if (resultSet.isNotEmpty) {
-         emit(_Loaded(PaginatedList(
-             items: resultSet, nextPageToken: response.nextPageToken)));
-       } else {
-         emit(GradeSectionState.empty(getSchoolId(_roleUseCase)));
-       }
-     }, doOnError: (e) async {
-       logE("Error : - ${exceptionMessageMapper.map(e)}");
-       emit(GradeSectionState.error(exceptionMessageMapper.map(e)));
-     });
-   }
+  _fetchAllGrade(e, Emitter<GradeSectionState> emit) {
+    return runBlocCatching(action: () async {
+      final schoolId = getSchoolId(_roleUseCase);
+      final response = await _getGradesUseCase.execute(GetGradesInput(
+          schoolId: schoolId,
+          scheduleId: e.searchQuery,
+          page: int.tryParse(e.pageToken ?? "1") ?? 1,
+          perPage: e.pageSize));
+      query = response.grades;
+      var resultSet = query.take(e.pageSize + 1).toList();
+      logD("resultSet : - ${response.nextPageToken}");
+      if (resultSet.isNotEmpty) {
+        emit(_Loaded(
+            PaginatedList(
+                items: resultSet, nextPageToken: response.nextPageToken),
+            schoolId));
+      } else {
+        emit(GradeSectionState.empty(getSchoolId(_roleUseCase)));
+      }
+    }, doOnError: (e) async {
+      logE("Error : - ${exceptionMessageMapper.map(e)}");
+      emit(GradeSectionState.error(exceptionMessageMapper.map(e)));
+    });
+  }
 }

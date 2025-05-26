@@ -15,8 +15,9 @@ part 'students_state.dart';
 part 'students_bloc.freezed.dart';
 
 @Injectable()
-class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
-  StudentsBloc(this._getStudentsUseCase, this._roleUseCase, this._deleteStudentUseCase)
+class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
+  StudentsBloc(
+      this._getStudentsUseCase, this._roleUseCase, this._deleteStudentUseCase)
       : super(const StudentsState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<StudentsEvent>((event, emit) async {
@@ -71,8 +72,11 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
     query = response.students;
     var resultSet = query.take(e.pageSize + 1).toList();
     if (resultSet.isNotEmpty) {
-      emit(_Loaded(PaginatedList(
-          items: resultSet, nextPageToken: response.nextPageToken)));
+      logD(resultSet.toString());
+      emit(_Loaded(
+          PaginatedList(
+              items: resultSet, nextPageToken: response.nextPageToken),
+          getSchoolId(_roleUseCase)));
     } else {
       emit(StudentsState.empty(getSchoolId(_roleUseCase)));
     }
@@ -82,8 +86,8 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
 
   _deleteStudent(_DeleteStudents e, Emitter<StudentsState> emit) async {
     return runBlocCatching(action: () async {
-      await _deleteStudentUseCase.execute(
-          DeleteStudentInput(schoolId: getSchoolId(_roleUseCase), studentId: e.studentId));
+      await _deleteStudentUseCase.execute(DeleteStudentInput(
+          schoolId: getSchoolId(_roleUseCase), studentId: e.studentId));
     }, doOnError: (e) async {
       emit(StudentsState.error(exceptionMessageMapper.map(e)));
     });

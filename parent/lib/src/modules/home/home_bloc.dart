@@ -40,7 +40,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     await Future.delayed(const Duration(seconds: 2));
     emit(HomeState.loaded(
         busLocation: busLocation,
-        children: await _fetchStudents(),
+        children: await _fetchParentChild(),
         totalTrips: 68,
         arrivalTime: 25));
   }
@@ -100,7 +100,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 estimatedArrivalTime: 0),
         children: (state as _Loaded).children.isNotEmpty
             ? (state as _Loaded).children
-            : await _fetchStudents(),
+            : await _fetchParentChild(),
         totalTrips: state.mapOrNull(loaded: (state) => state.totalTrips) ?? 68,
         arrivalTime:
             state.mapOrNull(loaded: (state) => state.arrivalTime) ?? 25,
@@ -117,6 +117,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         page: 1,
         perPage: 100));
     return response.students;
+  }
+  Future<List<Child>> _fetchParentChild() async {
+    final response = await _getParentChildrenUseCase.execute(GetParentChildrenInput(
+        status: Status.scheduled,
+        page: 1,
+        perPage: 100));
+    return response.children.distinctBy((child) => child.student?.id);
   }
   //
   // Future<List<Child>> _fetchParentChilds() async {

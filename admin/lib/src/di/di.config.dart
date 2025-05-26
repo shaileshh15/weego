@@ -46,6 +46,8 @@ import 'package:admin/src/modules/students/parent/parent_bloc_repository.dart'
     as _i1009;
 import 'package:admin/src/modules/students/student_details/student_details_bloc.dart'
     as _i861;
+import 'package:admin/src/modules/students/student_details/tabs/routes/student_routes_bloc.dart'
+    as _i207;
 import 'package:admin/src/modules/students/student_list/students_bloc.dart'
     as _i291;
 import 'package:admin/src/modules/vehicle/add_vehicle/add_vehicle_bloc.dart'
@@ -81,10 +83,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i631.MapsBloc>(() => _i631.MapsBloc());
     gh.lazySingleton<_i429.LocalPushNotificationHelper>(
         () => _i429.LocalPushNotificationHelper());
-    gh.factory<_i69.RoutesBloc>(() => _i69.RoutesBloc(
-          gh<_i494.GetRoutesUseCase>(),
-          gh<_i494.UserRoleUseCase>(),
-        ));
     gh.factory<_i809.AddAttendeeBloc>(() => _i809.AddAttendeeBloc(
           gh<_i494.UserRoleUseCase>(),
           gh<_i494.AddAttendeeUseCase>(),
@@ -105,6 +103,8 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i607.PlaceBloc(gh<_i494.GoogleAddressUseCase>()));
     gh.factory<_i449.RouteDetailBloc>(
         () => _i449.RouteDetailBloc(gh<_i494.GetRouteUseCase>()));
+    gh.factory<_i207.StudentRoutesBloc>(
+        () => _i207.StudentRoutesBloc(gh<_i494.GetRouteUseCase>()));
     gh.factory<_i463.AttendeeBloc>(() => _i463.AttendeeBloc(
           gh<_i494.GetAttendeesUseCase>(),
           gh<_i494.UserRoleUseCase>(),
@@ -117,6 +117,11 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.UserRoleUseCase>(),
           gh<_i494.GetRidesUseCase>(),
           gh<_i494.GetGradesUseCase>(),
+        ));
+    gh.factory<_i69.RoutesBloc>(() => _i69.RoutesBloc(
+          gh<_i494.GetRoutesUseCase>(),
+          gh<_i494.UserRoleUseCase>(),
+          gh<_i494.AutoAssignStudentsUseCase>(),
         ));
     gh.factory<_i730.CommonBloc>(
         () => _i730.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));

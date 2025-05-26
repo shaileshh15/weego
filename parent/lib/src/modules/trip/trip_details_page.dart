@@ -192,7 +192,7 @@ class TripDetailsPage extends StatelessWidget implements AutoRouteWrapper {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TrackingMapPage(vehicleId: 0),
+        TrackingMapPage(tripId: 0),
         // TripMapWidget(
         //   trip: trip,
         //   currentLocation: currentLocation,

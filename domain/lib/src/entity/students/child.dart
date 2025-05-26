@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'child.freezed.dart';
@@ -9,7 +10,7 @@ class Child with _$Child {
     @JsonKey(name: 'status') @Default('') String status,
     @JsonKey(name: 'boarded_at') @Default('') String boardedAt,
     @JsonKey(name: 'dropped_off_at') @Default('') String droppedOffAt,
-    @JsonKey(name: 'student') Student? student,
+    @JsonKey(name: 'student') StudentInfo? student,
     @JsonKey(name: 'trip') Trip? trip,
     @JsonKey(name: 'trip_stop') TripStop? tripStop,
   }) = _Child;
@@ -45,22 +46,22 @@ class Trip with _$Trip {
 
   factory Trip.fromJson(Map<String, Object?> json) => _$TripFromJson(json);
 }
-
-@freezed
-class Student with _$Student {
-  const factory Student({
-    @JsonKey(name: 'id') @Default(0) int id,
-    @JsonKey(name: 'full_name') @Default('') String fullName,
-    @JsonKey(name: 'date_of_birth') @Default('') String dateOfBirth,
-    @JsonKey(name: 'age') @Default(0) int age,
-    @JsonKey(name: 'roll_number') @Default('') String rollNumber,
-    @JsonKey(name: 'gender') @Default('') String gender,
-    @JsonKey(name: 'latitude') @Default('') String latitude,
-    @JsonKey(name: 'longitude') @Default('') String longitude,
-    @JsonKey(name: 'grade_section_label') @Default('') String gradeSectionLabel,
-    @JsonKey(name: 'stop_id') @Default(0) int stopId,
-  }) = _Student;
-
-  factory Student.fromJson(Map<String, Object?> json) => _$StudentFromJson(json);
-}
-
+//
+// @freezed
+// class Student with _$Student {
+//   const factory Student({
+//     @JsonKey(name: 'id') @Default(0) int id,
+//     @JsonKey(name: 'full_name') @Default('') String fullName,
+//     @JsonKey(name: 'date_of_birth') @Default('') String dateOfBirth,
+//     @JsonKey(name: 'age') @Default(0) int age,
+//     @JsonKey(name: 'roll_number') @Default('') String rollNumber,
+//     @JsonKey(name: 'gender') @Default('') String gender,
+//     @JsonKey(name: 'latitude') @Default('') String latitude,
+//     @JsonKey(name: 'longitude') @Default('') String longitude,
+//     @JsonKey(name: 'grade_section_label') @Default('') String gradeSectionLabel,
+//     @JsonKey(name: 'stop_id') @Default(0) int stopId,
+//   }) = _Student;
+//
+//   factory Student.fromJson(Map<String, Object?> json) => _$StudentFromJson(json);
+// }
+//

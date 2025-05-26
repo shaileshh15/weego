@@ -90,7 +90,7 @@ class RidesPage extends StatelessWidget
                       isRequired: false,
                       itemLabelGenerator: (item) => item.toTitleCase,
                       // prefixIcon: const Icon(Icons.category),
-                     // isSearchable: true,
+                      // isSearchable: true,
                       onChanged: (selectedItem) {
                         if (selectedItem != null) {
                           tableController.setFilter(
@@ -207,7 +207,7 @@ class RidesPage extends StatelessWidget
                 ),
                 sortable: true,
                 id: "Student_Name",
-                size: const FractionalColumnSize(.05),
+                size: const RemainingColumnSize(),
 
                 //size: const FractionalColumnSize(.3),
               ),
@@ -230,38 +230,39 @@ class RidesPage extends StatelessWidget
               TableColumn(
                 sortable: true,
                 format: AlignColumnFormat(alignment: Alignment.centerLeft),
-                title: const Text("Start"),
-                cellBuilder: (context, item, index) => Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+                title: const Text("Start/End"),
+                cellBuilder: (context, item, index) => Column(
+                  spacing: 4,
                   children: [
-                    Assets.icons.rides.svg(
-                        width: 16,
-                        height: 16,
-                        colorFilter:
-                            ColorFilter.mode(Colors.green, BlendMode.srcIn)),
-                    Text(item.startedAt?.format("hh:mm a") ?? ""),
+                    Flexible(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Assets.icons.rides.svg(
+                              width: 16,
+                              height: 16,
+                              colorFilter: ColorFilter.mode(
+                                  Colors.green, BlendMode.srcIn)),
+                          Text(item.startedAt?.format("hh:mm a") ?? ""),
+                        ],
+                      ),
+                    ),
+                    Flexible(
+                      child: Row(
+                        children: [
+                          Assets.icons.rides.svg(
+                              width: 16,
+                              height: 16,
+                              colorFilter:
+                                  ColorFilter.mode(Colors.red, BlendMode.srcIn)),
+                          Text(item.endedAt?.format("hh:mm a") ?? ""),
+                        ],
+                      ),
+                    )
                   ],
                 ),
                 id: "startAt",
-                size: const RemainingColumnSize(),
-                // size: const RemainingColumnSize()
-              ),
-              TableColumn(
-                sortable: true,
-                format: AlignColumnFormat(alignment: Alignment.centerLeft),
-                title: const Text("End"),
-                cellBuilder: (context, item, index) => Row(
-                  children: [
-                    Assets.icons.rides.svg(
-                        width: 16,
-                        height: 16,
-                        colorFilter:
-                            ColorFilter.mode(Colors.red, BlendMode.srcIn)),
-                    Text(item.endedAt?.format("hh:mm a") ?? ""),
-                  ],
-                ),
-                id: "end",
-                size: const RemainingColumnSize(),
+                size: const FractionalColumnSize(.15),
                 // size: const RemainingColumnSize()
               ),
               TableColumn(
@@ -271,7 +272,7 @@ class RidesPage extends StatelessWidget
                 cellBuilder: (context, item, index) =>
                     Text(item.status.toTitleCase),
                 id: "status",
-                size: const RemainingColumnSize(),
+                size: const FractionalColumnSize(.1),
                 // size: const RemainingColumnSize()
               ),
               TableColumn(
@@ -296,7 +297,7 @@ class RidesPage extends StatelessWidget
                   ],
                 ),
                 id: "duration",
-                size: const RemainingColumnSize(),
+                size: const FractionalColumnSize(.1),
                 // size: const RemainingColumnSize()
               ),
               TableColumn(
@@ -311,7 +312,7 @@ class RidesPage extends StatelessWidget
                   ],
                 ),
                 id: "stops",
-                size: const RemainingColumnSize(),
+                size: const FractionalColumnSize(.1),
                 // size: const RemainingColumnSize()
               ),
               TableColumn(
@@ -323,7 +324,8 @@ class RidesPage extends StatelessWidget
                     PopupMenuItem(
                       child: const Text("View"),
                       onTap: () {
-                        context.router.navigate(RideDetailRoute(rideId: item.id));
+                        context.router
+                            .navigate(RideDetailRoute(rideId: item.id));
                       },
                     ),
                     PopupMenuItem(

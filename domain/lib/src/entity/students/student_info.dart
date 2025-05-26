@@ -183,6 +183,11 @@ class StudentRoute with _$StudentRoute {
   const factory StudentRoute({
     @JsonKey(name: 'name') @Default('') String name,
     @JsonKey(name: 'id') @Default(0) int id,
+    @JsonKey(name: 'total_duration_text') @Default('') String totalDurationText,
+    @JsonKey(name: 'total_distance_text') @Default('') String totalDistanceText,
+    @JsonKey(name: 'depot_latitude') @Default('0.0') String routeStartLatitude,
+    @JsonKey(name: 'depot_longitude') @Default('0.0') String routeStartLongitude,
+
   }) = _StudentRoute;
 
   factory StudentRoute.fromJson(Map<String, Object?> json) =>

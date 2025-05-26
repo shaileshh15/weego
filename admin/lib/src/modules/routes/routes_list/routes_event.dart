@@ -9,4 +9,6 @@ class RoutesEvent with _$RoutesEvent {
       String? searchQuery,
       String? sortBy,
       bool sortDescending) = _GetRoutes;
+  // assign auto route event
+  const factory RoutesEvent.assignAutoRoute() = _AssignAutoRoute;
 }

@@ -66,7 +66,7 @@ class HeaderInterceptor extends BaseInterceptor with LogMixin {
   Future<void> _saveTokenAndUser(Headers headers) async {
     final String idToken =
         headers.value(ServerRequestResponseConstants.basicAuthorization) ?? '';
-    logD("Access Token $idToken");
+    logD("Response Header Access Token $idToken");
     if (idToken.isNotEmpty)  {
        await _appPreferences.saveAccessToken(idToken);
     }

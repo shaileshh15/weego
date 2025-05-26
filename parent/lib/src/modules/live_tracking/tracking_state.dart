@@ -12,5 +12,6 @@ class TrackingState with _$TrackingState {
     @Default(null) String? error,
     @Default([]) List<Location> plannedRoute,
     GoogleMapController? mapController,
+    @Default(WebSocketStatus.disconnected) WebSocketStatus socketStatus,
   }) = _TrackingState;
 }

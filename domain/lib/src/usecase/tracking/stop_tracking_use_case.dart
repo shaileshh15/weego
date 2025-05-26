@@ -18,7 +18,7 @@ class StopTrackingUseCase extends BaseFutureUseCase<StopTrackingInput, StopTrack
   @protected
   @override
   Future<StopTrackingOutput> buildUseCase(StopTrackingInput input) async {
-    final _ = await _repository.stopTracking();
+    final _ = await _repository.stopTracking(input.tripId);
     return StopTrackingOutput();
   }
 }
@@ -26,7 +26,7 @@ class StopTrackingUseCase extends BaseFutureUseCase<StopTrackingInput, StopTrack
 @freezed
 class StopTrackingInput extends BaseInput with _$StopTrackingInput {
   factory StopTrackingInput({
-    required int vehicleId,
+    required int tripId,
   }) = _StopTrackingInput;
 }
 

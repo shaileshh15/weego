@@ -103,14 +103,13 @@ class HomePage extends StatelessWidget
                   const Spacer(),
                   TextButton(
                     onPressed: () {
-                      context.router.navigate(TrackingMapRoute(vehicleId: 1));
                     },
                     child: const Text('See all'),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              _buildMapSection(),
+              // _buildMapSection(),
             ],
           ),
         ),
@@ -224,7 +223,7 @@ class HomePage extends StatelessWidget
     );
   }
 
-  Widget _buildChildCard(BuildContext context, StudentInfo child) {
+  Widget _buildChildCard(BuildContext context, Child child) {
     // final isSelected = child.name == 'Mangesh Chandea'; // For demo purposes
 
     return Card(
@@ -255,7 +254,7 @@ class HomePage extends StatelessWidget
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    child.fullName ?? "",
+                    child.student?.fullName ?? "",
                     style: const TextStyle().styleProximaNova(
                       context,
                       fontSize: 16,
@@ -268,7 +267,7 @@ class HomePage extends StatelessWidget
                     style: const TextStyle(color: Colors.blue),
                   ),
                   Text(
-                    'Class: ${child.gradeSection?.label ?? ""}',
+                    'Class: ${child.student?.gradeSection?.label ?? ""}',
                     style: const TextStyle(color: Colors.grey),
                   ),
                   Text(
@@ -303,7 +302,8 @@ class HomePage extends StatelessWidget
             ),
             ElevatedButton(
               onPressed: () {
-                context.router.navigate(TripDetailsRoute(studentId: child.id));
+                // context.router.navigate(TrackingMapRoute(tripId: child.trip?.id ?? 32));
+                context.router.navigate(TripDetailsRoute(studentId: child.student?.id ?? 0));
               },
               style: ButtonStyle().elevatedButtonStyleSecondarySm(context),
               child: const Text('Track Bus'),

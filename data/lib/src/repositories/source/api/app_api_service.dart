@@ -40,7 +40,7 @@ class AppApiService with LogMixin {
     return _noneAuthAppServerApiClient.request(
       method: RestMethod.post,
       path: '/auth/send_otp',
-      body: {"email": emailOrPhone},
+      body: {"phone_number_or_email": emailOrPhone},
       decoder: AuthResponseData.fromJson,
     );
   }
@@ -50,7 +50,7 @@ class AppApiService with LogMixin {
     return _noneAuthAppServerApiClient.request(
       method: RestMethod.post,
       path: '/auth/send_otp',
-      body: {"phone_number": phoneNumber},
+      body: {"phone_number_or_email": phoneNumber},
       decoder: AuthResponseData.fromJson,
     );
   }
@@ -69,9 +69,10 @@ class AppApiService with LogMixin {
       method: RestMethod.post,
       path: '/auth/verify_otp',
       body: {
-        'phone_number': phoneNumber,
+        'phone_number_or_email': phoneNumber,
         'otp': otpCode
       },
+
       successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: AuthResponseData.fromJson,
@@ -191,7 +192,23 @@ class AppApiService with LogMixin {
       method: RestMethod.get,
       path: '/students/me/trips',
       queryParameters: removeNullValues({
-        "status": status,
+        "status": status.serverValue,
+        "page": page,
+        "per_page": perPage
+      }),
+      successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
+      errorResponseMapperType: ErrorResponseMapperType.jsonObject,
+      decoder: Child.fromJson,
+    );
+  }
+
+  Future<DataListResponse<Child>> fetchStudentTrips(
+      int studentId, Status status, int page, int perPage) async {
+    return _authAppServerApiClient.request(
+      method: RestMethod.get,
+      path: '/students/$studentId/trips',
+      queryParameters: removeNullValues({
+        "status": status.serverValue,
         "page": page,
         "per_page": perPage
       }),
@@ -452,12 +469,12 @@ class AppApiService with LogMixin {
   }
 
   Future<DataListResponse<RideDetail>> fetchAllTripForDriver(
-      int? driverId, String? filterStatus, int page, int perPage) async {
+      int? driverId, Status? filterStatus, int page, int perPage) async {
     return _authAppServerApiClient.request(
       method: RestMethod.get,
       path: '/drivers/$driverId/trips',
       queryParameters: removeNullValues(
-          {"status": filterStatus, "page": page, "per_page": perPage}),
+          {"status": filterStatus?.serverValue, "page": page, "per_page": perPage}),
       successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: RideDetail.fromJson,
@@ -495,7 +512,7 @@ class AppApiService with LogMixin {
     );
   }
 
-  Future<DataResponse<Routes>> autAssignRoutesToStudents(int? schoolId) async {
+  Future<DataResponse<Map<String, String>>> autAssignRoutesToStudents(int? schoolId) async {
     return _authAppServerApiClient.request(
       method: RestMethod.post,
       path: '/routes/auto_assign_students',
@@ -505,7 +522,6 @@ class AppApiService with LogMixin {
       },
       successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
-      decoder: Routes.fromJson,
     );
   }
 

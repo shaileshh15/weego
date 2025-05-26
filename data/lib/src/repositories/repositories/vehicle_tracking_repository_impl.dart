@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
@@ -9,42 +10,60 @@ class VehicleTrackingRepositoryImpl
     with LogMixin
     implements VehicleTrackingRepository {
   final WebSocketDataSource _webSocketDataSource;
-  late StreamController<Location> _locationController;
 
   VehicleTrackingRepositoryImpl(this._webSocketDataSource);
 
-  // @override
-  // Stream<Location> get locationStream => _locationController.stream;
-
   @override
-  Future<void> startTracking(int vehicleId) async {
-    _locationController = StreamController<Location>.broadcast();
+  Future<void> startTracking(int tripId) async {
     logD("startTracking");
-    await _webSocketDataSource.connectWebSocket(_onLocationReceived);
+    await _webSocketDataSource.connectWebSocket();
+    await _webSocketDataSource.subscribeChannel(tripId);
   }
 
   @override
-  Stream<Location> getLocationStream() {
-    //logD("locationStream  ${_locationController.stream.isEmpty}");
-    if (_locationController.isClosed) {
-      return Stream.empty();
-    }
-    return _locationController.stream;
+  Stream<Location?> getLocationStream() {
+    return _webSocketDataSource.stream.map((data) {
+      // logD("WebSocket data received: $data");
+      if (data is String) {
+        try {
+          Map<String, dynamic> parsedJson = jsonDecode(data);
+          if (parsedJson.containsKey('type')) {
+          } else if (parsedJson.containsKey('message')) {
+            return Location(
+                latitude: parsedJson['message']['latitude'].toString(),
+                longitude: parsedJson['message']['longitude'].toString(),
+                speed: parsedJson['message']['speed'].toString());
+          }
+        } catch (e) {
+          logD("Error parsing JSON string: $e");
+        }
+      } else {
+        return Location(latitude: "0.0", longitude: "0.0", speed: "0.0");
+      }
+    });
   }
 
-  void _onLocationReceived(Location location) {
-    if (!_locationController.isClosed) {
-      logD("location : $location   ${_locationController.isPaused}");
-      _locationController.add(location);
+  Map<String, dynamic> parseWebSocketMessage(String jsonString) {
+    // Parse the outer JSON structure
+    Map<String, dynamic> parsedJson = jsonDecode(jsonString);
+
+    // Parse the nested identifier JSON string
+    if (parsedJson.containsKey('identifier')) {
+      parsedJson['identifier'] = jsonDecode(parsedJson['identifier']);
     }
+
+    // Parse the nested data JSON string
+    if (parsedJson.containsKey('data')) {
+      parsedJson['data'] = jsonDecode(parsedJson['data']);
+    }
+
+    return parsedJson;
   }
 
   @override
-  Future<void> stopTracking() async {
+  Future<void> stopTracking(int tripId) async {
+    await _webSocketDataSource.unSubscribeChannel(tripId);
     await _webSocketDataSource.closeWebSocket();
-    logD("stopTracking");
-    _locationController.close();
-    logD("stopTracking ${_locationController.isClosed}");
   }
 
   @override
@@ -61,9 +80,5 @@ class VehicleTrackingRepositoryImpl
       Location(id: 4, latitude: "37.8013", longitude: "-122.4167"),
       Location(id: 5, latitude: "37.8083", longitude: "-122.4156"),
     ];
-  }
-
-  void dispose() {
-    _locationController.close();
   }
 }

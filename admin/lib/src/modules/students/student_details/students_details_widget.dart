@@ -128,7 +128,7 @@ class _StudentsDetailsWidgetState extends State<StudentsDetailsWidget>
                 controller: _tabController,
                 children: [
                   GeneralTabContent(student: student),
-                  RoutesTabWidget(),
+                  RoutesTabWidget(student: student),
                   RidesTabWidget(),
                   ChangeLogTabWidget(),
                 ],

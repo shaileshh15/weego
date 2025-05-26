@@ -9,14 +9,14 @@ part 'get_location_stream_use_case.freezed.dart';
 
 @Injectable()
 class GetLocationStreamUseCase
-    extends BaseStreamUseCase<GetLocationStreamInput, Location> {
+    extends BaseStreamUseCase<GetLocationStreamInput, Location?> {
   const GetLocationStreamUseCase(this._repository);
 
   final VehicleTrackingRepository _repository;
 
   @protected
   @override
-  Stream<Location> buildUseCase(GetLocationStreamInput input) {
+  Stream<Location?> buildUseCase(GetLocationStreamInput input) {
     return _repository.getLocationStream();
   }
 }

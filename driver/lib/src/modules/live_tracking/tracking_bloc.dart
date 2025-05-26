@@ -27,7 +27,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   final GetRideUseCase _getTripUseCase;
   final GetStopsUseCase _getStopsUseCase;
 
-  StreamSubscription<Location>? _locationSubscription;
+  StreamSubscription<Location?>? _locationSubscription;
   StreamSubscription<Position>? _positionStreamSubscription;
 
   //GoogleMapController? _mapController;
@@ -245,8 +245,9 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
       _locationSubscription =
           _getLocationStreamUseCase.execute(GetLocationStreamInput()).listen(
         (location) {
-          logD("Location update received: $location");
-          add(TrackingEvent.locationUpdated(location));
+          if (location != null) {
+            add(TrackingEvent.locationUpdated(location));
+          }
         },
         onError: (error) => add(TrackingEvent.errorOccurred(error.toString())),
       );
@@ -452,7 +453,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     _locationSubscription?.cancel();
     _positionStreamSubscription?.cancel();
     _positionStreamSubscription = null;
-    _stopTrackingUseCase.execute(StopTrackingInput(vehicleId: 0));
+    _stopTrackingUseCase.execute(StopTrackingInput(tripId: 0));
     return super.close();
   }
 

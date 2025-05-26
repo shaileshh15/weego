@@ -71,4 +71,10 @@ class StudentsRepositoryImpl with LogMixin implements StudentsRepository {
     return output.data ?? [];
   }
 
+  @override
+  Future<List<Child>> fetchStudentTrips(Status status, int page, int perPage) async {
+    final output = await _appApiService.fetchParentChild(status, page, perPage);
+    return output.data ?? [];
+  }
+
 }

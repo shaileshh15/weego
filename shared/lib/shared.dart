@@ -95,6 +95,7 @@ export 'src/style/text_styles_ext.dart';
 export 'src/extensions/widget_ext.dart';
 export 'src/extensions/polyline_utils.dart';
 export 'src/extensions/polyline_web_utils.dart';
+export 'src/extensions/list_ext.dart';
 export 'src/utils/license_plate_formatter.dart';
 
 

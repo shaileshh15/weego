@@ -52,22 +52,26 @@ class FileUploadComponent extends StatelessWidget {
                   padding: const EdgeInsets.all(20.0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 24,
                     children: [
                       Expanded(
-                        child: UploadArea(
-                          title: title,
-                          dragDropText: dragDropText,
-                          orText: orText,
-                          browseButtonText: browseButtonText,
-                          downloadSampleText: downloadSampleText,
-                          allowedExtensions: allowedExtensions,
-                          helpText: helpText,
+                        child: SingleChildScrollView(
+                          child: UploadArea(
+                            title: title,
+                            dragDropText: dragDropText,
+                            orText: orText,
+                            browseButtonText: browseButtonText,
+                            downloadSampleText: downloadSampleText,
+                            allowedExtensions: allowedExtensions,
+                            helpText: helpText,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 24),
                       Expanded(
-                        child: UploadStatusWidget(
-                          title: statusTitle,
+                        child: SingleChildScrollView(
+                          child: UploadStatusWidget(
+                            title: statusTitle,
+                          ),
                         ),
                       ),
                     ],

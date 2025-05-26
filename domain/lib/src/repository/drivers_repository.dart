@@ -18,6 +18,6 @@ abstract class DriversRepository {
       Status? filterStatus, int page, int perPage);
 
   Future<PagedList<RideDetail>> fetchAllTripForDriver(
-      int? driverId, String? filterStatus, int page, int perPage);
+      int? driverId, Status? filterStatus, int page, int perPage);
 
 }

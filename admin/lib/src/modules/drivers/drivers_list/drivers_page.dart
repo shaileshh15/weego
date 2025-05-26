@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:admin/src/modules/common/file_upload/widget_ext.dart';
 import 'package:admin/src/modules/drivers/drivers_list/drivers_bloc.dart';
 import 'package:admin/src/navigation/app_router.dart';
 import 'package:admin/src/resource/generated/assets.gen.dart';
@@ -30,435 +31,25 @@ class DriversPage extends StatelessWidget
         child: BlocBuilder<DriversBloc, DriversState>(
           builder: (context, state) {
             return state.maybeWhen(
-                empty: (schoolId) => FileUploadComponent(
-                      uploadUrl: "drivers",
-                      method: 'drivers',
-                      schoolId: schoolId,
+                empty: (schoolId) => buildFileUploadComponent(schoolId),
+                loaded: (drivers, schoolId) => _buildDriversList(
+                      context,
+                      drivers,
+                      schoolId,
                     ),
-                orElse: () => PagedDataTableTheme(
-                      data: PagedDataTableThemeData(
-                          selectedRow: context.theme.colorScheme.primary
-                              .withValues(alpha: 0.2),
-                          rowHeight: 80
-                          // rowColor: (index) => index.isEven ? Colors.purple[50] : null,
-                          ),
-                      child: PagedDataTable<String, Driver>(
-                        controller: tableController,
-                        initialPageSize: PagingConstants.itemsPerPage,
-                        configuration: const PagedDataTableConfiguration(),
-                        pageSizes: PagingConstants.perPages,
-                        fetcher: (pageSize, sortModel, filterModel,
-                            pageToken) async {
-                          context.read<DriversBloc>().add(
-                                DriversEvent.getDrivers(
-                                  pageSize,
-                                  pageToken ?? "1",
-                                  filterModel["DateRange"]?.start,
-                                  sortModel?.fieldName,
-                                  true,
-                                ),
-                              );
-
-                          final newState = await context
-                              .read<DriversBloc>()
-                              .stream
-                              .firstWhere(
-                                (state) => state.maybeWhen(
-                                    loaded: (_) => true,
-                                    error: (_) => true,
-                                    orElse: () => false),
-                              );
-
-                          return newState.maybeWhen(
-                            loaded: (data) => (data.items, data.nextPageToken),
-                            error: (message) => (List<Driver>.empty(), null),
-                            orElse: () => (List<Driver>.empty(), null),
-                          );
-                        },
-                        filterBarChild: Flexible(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Spacer(),
-                              Flexible(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    context.router.navigate(AddDriverRoute());
-                                  },
-                                  child: Text("+ Add Driver"),
-                                ),
-                              ),
-                              SizedBox(
-                                width: 8,
-                              ),
-                              Flexible(
-                                child: ElevatedButton(
-                                  onPressed: () {},
-                                  child: Text("Upload Drivers Data",
-                                      style:
-                                          TextStyle().buttonLabelStyle(context),
-                                      textAlign: TextAlign.center),
-                                ),
-                              ),
-                              SizedBox(
-                                width: 8,
-                              ),
-                              PopupMenuButton(
-                                icon: const Icon(Icons.more_vert_outlined),
-                                itemBuilder: (context) => <PopupMenuEntry>[
-                                  PopupMenuItem(
-                                    child: const Text("Print selected rows"),
-                                    onTap: () {
-                                      debugPrint(tableController.selectedRows
-                                          .toString());
-                                      debugPrint(tableController.selectedItems
-                                          .toString());
-                                    },
-                                  ),
-                                  PopupMenuItem(
-                                    child: const Text("Select random row"),
-                                    onTap: () {
-                                      final index = Random()
-                                          .nextInt(tableController.totalItems);
-                                      tableController.selectRow(index);
-                                    },
-                                  ),
-                                  PopupMenuItem(
-                                    child: const Text("Select all rows"),
-                                    onTap: () {
-                                      tableController.selectAllRows();
-                                    },
-                                  ),
-                                  PopupMenuItem(
-                                    child: const Text("Unselect all rows"),
-                                    onTap: () {
-                                      tableController.unselectAllRows();
-                                    },
-                                  ),
-                                  const PopupMenuDivider(),
-                                  PopupMenuItem(
-                                    child: const Text("Remove first row"),
-                                    onTap: () {
-                                      tableController.removeRowAt(0);
-                                    },
-                                  ),
-                                  PopupMenuItem(
-                                    child: const Text("Remove last row"),
-                                    onTap: () {
-                                      tableController.removeRowAt(
-                                          tableController.totalItems - 1);
-                                    },
-                                  ),
-                                  PopupMenuItem(
-                                    child: const Text("Remove random row"),
-                                    onTap: () {
-                                      final index = Random()
-                                          .nextInt(tableController.totalItems);
-                                      tableController.removeRowAt(index);
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        filters: [
-                          TextTableFilter(
-                            id: "Driver_Name",
-                            chipFormatter: (value) =>
-                                'Driver Name has "$value"',
-                            name: "Driver Name",
-                          ),
-                          DropdownTableFilter<Gender>(
-                            items: Gender.values
-                                .map((e) => DropdownMenuItem(
-                                    value: e, child: Text(e.name)))
-                                .toList(growable: false),
-                            chipFormatter: (value) =>
-                                'Author is ${value.name.toLowerCase()}',
-                            id: "authorGender",
-                            name: "Author's Gender",
-                          ),
-                          // DateTimePickerTableFilter(
-                          //   id: "1",
-                          //   name: "Date picker",
-                          //   chipFormatter: (date) => "Date is $date",
-                          //   initialValue: DateTime.now(),
-                          //   firstDate:
-                          //       DateTime.now().subtract(const Duration(days: 30)),
-                          //   lastDate: DateTime.now(),
-                          //   dateFormat: DateFormat.yMd(),
-                          // ),
-                          DateRangePickerTableFilter(
-                            id: "2",
-                            name: "DateRange picker",
-                            chipFormatter: (date) => "Date is $date",
-                            initialValue: null,
-                            firstDate: DateTime.now()
-                                .subtract(const Duration(days: 30)),
-                            lastDate: DateTime.now(),
-                            formatter: (range) =>
-                                "${range.start} - ${range.end}",
-                          ),
-                        ],
-                        // fixedColumnCount: 2,
-                        columns: [
-                          RowSelectorColumn(),
-                          TableColumn(
-                            title: const Text("ID"),
-                            cellBuilder: (context, item, index) =>
-                                GestureDetector(
-                              onTap: () {
-                                logD("Tap on Driver Name ${item.fullName}");
-                                // openCustomSettings(context, item);
-                              },
-                              child: Text(item.id.toString()),
-                            ),
-                            sortable: true,
-                            id: "Driver_Name",
-                            // size: const RemainingColumnSize(),
-
-                            size: const FractionalColumnSize(.1),
-                          ),
-                          TableColumn(
-                            title: const Text("Driver Name"),
-                            cellBuilder: (context, item, index) =>
-                                GestureDetector(
-                              onTap: () {
-                                logD("Tap on Driver Name ${item.fullName}");
-                                // openCustomSettings(context, item);
-                              },
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(item.fullName.toString()),
-                                  Text(item.phoneNumber.toString()),
-                                  Text(item.email.toString()),
-                                ],
-                              ),
-                            ),
-                            format: AlignColumnFormat(
-                                alignment: Alignment.centerLeft),
-                            sortable: true,
-                            id: "Driver_Name",
-                            size: const RemainingColumnSize(),
-                            //size: const FractionalColumnSize(.3),
-                          ),
-                          // TableColumn(
-                          //   sortable: true,
-                          //   format: AlignColumnFormat(alignment: Alignment.center),
-                          //   title: const Text("Date"),
-                          //   cellBuilder: (context, item, index) => Column(
-                          //     children: [
-                          //       Text(item.date.format("DDD MMM dd, yyyy")),
-                          //       Text(item.routeNumber),
-                          //     ],
-                          //   ),
-                          //   // size: const FractionalColumnSize(.08),
-                          //   id: "ride_date",
-                          //   size: const RemainingColumnSize(),
-                          //   // size: const FixedColumnSize(120),
-                          // ),
-                          TableColumn(
-                            sortable: true,
-                            format: AlignColumnFormat(
-                                alignment: Alignment.centerLeft),
-                            title: const Text("License Number"),
-                            cellBuilder: (context, item, index) =>
-                                Text(item.licenseNumber),
-                            id: "license_number",
-                            size: const RemainingColumnSize(),
-                            // size: const RemainingColumnSize()
-                          ),
-                          TableColumn(
-                            sortable: true,
-                            format: AlignColumnFormat(
-                                alignment: Alignment.centerLeft),
-                            title: const Text("Vehicle Assigned"),
-                            cellBuilder: (context, item, index) =>
-                                Text(item.vehicle?.numberPlate ?? ""),
-                            id: "vehicle_assigned",
-                            size: const RemainingColumnSize(),
-                            // size: const RemainingColumnSize()
-                          ),
-                          TableColumn(
-                            sortable: true,
-                            format: AlignColumnFormat(
-                                alignment: Alignment.centerLeft),
-                            title: const Text("Number of Trips"),
-                            cellBuilder: (context, item, index) =>
-                                Text(item.completedTripsCount.toString()),
-                            id: "number_trips",
-                            size: const RemainingColumnSize(),
-                            // size: const RemainingColumnSize()
-                          ),
-                          // TableColumn(
-                          //   sortable: true,
-                          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
-                          //   title: const Text("Status"),
-                          //   cellBuilder: (context, item, index) => Row(
-                          //     children: [
-                          //       item.isActive
-                          //           ? Assets.icons.active.svg(
-                          //               color: context.theme.colorScheme.primary,
-                          //               width: 20,
-                          //               height: 20,
-                          //             )
-                          //           : Assets.icons.inactive.svg(
-                          //               color: context.theme.colorScheme.error,
-                          //               width: 20,
-                          //               height: 20,
-                          //             ),
-                          //       Text(item.duration.toString()),
-                          //     ],
-                          //   ),
-                          //   id: "Duration",
-                          //   size: const RemainingColumnSize(),
-                          //   // size: const RemainingColumnSize()
-                          // ),
-                          // TableColumn(
-                          //   sortable: true,
-                          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
-                          //   title: const Text("Duration"),
-                          //   cellBuilder: (context, item, index) => Text(item.routeNumber),
-                          //   id: "d",
-                          //   size: const RemainingColumnSize(),
-                          //   // size: const RemainingColumnSize()
-                          // ),
-                          // TableColumn(
-                          //   sortable: true,
-                          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
-                          //   title: const Text("Stops"),
-                          //   cellBuilder: (context, item, index) => Column(
-                          //     children: [
-                          //       Text('${item.stops.length.toString()} Stops'),
-                          //       Text('${item.totalDrivers.toString()} Drivers'),
-                          //     ],
-                          //   ),
-                          //   id: "stops",
-                          //   size: const RemainingColumnSize(),
-                          //   // size: const RemainingColumnSize()
-                          // ),
-                          // DropdownTableColumn(
-                          //   title: const Text("Grade/Class"),
-                          //   // cellBuilder: (context, item, index) => Text(item.isEnabled ? "Yes" : "No"),
-                          //   items: const <DropdownMenuItem<bool>>[
-                          //     DropdownMenuItem(value: true, child: Text("Yes")),
-                          //     DropdownMenuItem(value: false, child: Text("No")),
-                          //   ],
-                          //   size: const FixedColumnSize(100),
-                          //   getter: (item, index) => item.isEnabled,
-                          //   setter: (item, newValue, index) async {
-                          //     await Future.delayed(const Duration(seconds: 2));
-                          //     item.isEnabled = newValue;
-                          //     return true;
-                          //   },
-                          // ),
-                          // TableColumn(
-                          //   title: const Text("Parent Name"),
-                          //   cellBuilder: (context, item, index) => Text(item.parents
-                          //           .firstOrDefault(defaultValue: Parents())
-                          //           ?.fullName ??
-                          //       ""),
-                          //   sortable: true,
-                          //   id: "parentName",
-                          //   size: const FractionalColumnSize(.15),
-                          // ),
-                          // TextTableColumn(
-                          //   title: const Text("Parent Mobile No"),
-                          //   format: const NumericColumnFormat(),
-                          //   id: "parentMobileNo",
-                          //   size: const RemainingColumnSize(),
-                          //   getter: (item, index) =>
-                          //       item.parents
-                          //           .firstOrDefault(defaultValue: Parents())
-                          //           ?.phoneNumber ??
-                          //       "".toString(),
-                          //   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          //   setter: (item, newValue, index) async {
-                          //     // await Future.delayed(const Duration(seconds: 2));
-                          //     // item.number = int.parse(newValue);
-                          //     return true;
-                          //   },
-                          // getter: (item, index) => item.content,
-                          // fieldLabel: "Parent Mobile No",
-                          // setter: (item, newValue, index) async {
-                          //   await Future.delayed(const Duration(seconds: 2));
-                          //   item.content = newValue;
-                          //   return true;
-                          // },
-                          // ),
-                          // TextTableColumn(
-                          //   title: const Text("Area"),
-                          //   format: const NumericColumnFormat(),
-                          //   // cellBuilder: (context, item, index) => Text(item.number.toString()),
-                          //   // size: const MaxColumnSize(
-                          //   //     FixedColumnSize(100), FractionalColumnSize(.1)),
-                          //   size: const RemainingColumnSize(),
-                          //   getter: (item, index) =>
-                          //       item.parents
-                          //           .firstOrDefault(defaultValue: Parents())
-                          //           ?.phoneNumber ??
-                          //       "".toString(),
-                          //   inputFormatters: [
-                          //     FilteringTextInputFormatter.singleLineFormatter
-                          //   ],
-                          //   setter: (item, newValue, index) async {
-                          //     // await Future.delayed(const Duration(seconds: 2));
-                          //     // item.number = int.parse(newValue);
-                          //     return true;
-                          //   },
-                          // ),
-                          TableColumn(
-                            cellBuilder: (context, item, rowIndex) =>
-                                PopupMenuButton(
-                              color: context.theme.colorScheme.surface,
-                              offset: Offset(-15, 40),
-                              icon: const Icon(Icons.more_vert_outlined),
-                              itemBuilder: (context) => <PopupMenuEntry>[
-                                PopupMenuItem(
-                                  child: const Text("Edit"),
-                                  onTap: () {
-                                    // debugPrint(tableController.selectedRows.toString());
-                                    // debugPrint(tableController.selectedItems.toString());
-                                  },
-                                ),
-                                PopupMenuItem(
-                                  child: Text("Delete",
-                                      style:
-                                          TextStyle().errorLabelStyle(context)),
-                                  onTap: () {
-                                    // final index =
-                                    //     Random().nextInt(tableController.totalItems);
-                                  },
-                                ),
-                              ],
-                            ),
-                            title: Text("Actions"),
-                            size: const FractionalColumnSize(.1),
-                          ),
-                          // LargeTextTableColumn(
-                          //   title: const Text("Actions"),
-                          //   format: const NumericColumnFormat(),
-                          //   // cellBuilder: (context, item, index) => Text(item.number.toString()),
-                          //   size: const RemainingColumnSize(),
-                          //   // size: const MaxColumnSize(
-                          //   //     FixedColumnSize(100), FractionalColumnSize(.1)),
-                          //   getter: (item, index) => item.number.toString(),
-                          //   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          //   setter: (item, newValue, index) async {
-                          //     await Future.delayed(const Duration(seconds: 2));
-                          //     item.number = int.parse(newValue);
-                          //     return true;
-                          //   }, fieldLabel: 'Actions',
-                          // ),
-                        ],
-                      ),
-                    ));
+                orElse: () =>
+                    _buildDriversList(context, PaginatedList(items: []), 0));
           },
         ),
       ),
+    );
+  }
+
+  FileUploadComponent buildFileUploadComponent(int? schoolId) {
+    return FileUploadComponent(
+      uploadUrl: "drivers",
+      method: 'drivers',
+      schoolId: schoolId,
     );
   }
 
@@ -485,6 +76,416 @@ class DriversPage extends StatelessWidget
       create: (context) => GetIt.instance.get<DriversBloc>(param1: null)
         ..add(DriversEvent.started()),
       child: this, // this as the child Important!
+    );
+  }
+
+  Widget _buildDriversList(
+      BuildContext context, PaginatedList<Driver> drivers, int? schoolId) {
+    return PagedDataTableTheme(
+      data: PagedDataTableThemeData(
+          selectedRow: context.theme.colorScheme.primary.withValues(alpha: 0.2),
+          rowHeight: 80
+          // rowColor: (index) => index.isEven ? Colors.purple[50] : null,
+          ),
+      child: PagedDataTable<String, Driver>(
+        controller: tableController,
+        initialPageSize: PagingConstants.itemsPerPage,
+        configuration: const PagedDataTableConfiguration(),
+        pageSizes: PagingConstants.perPages,
+        fetcher: (pageSize, sortModel, filterModel, pageToken) async {
+          context.read<DriversBloc>().add(
+                DriversEvent.getDrivers(
+                  pageSize,
+                  pageToken ?? "1",
+                  filterModel["DateRange"]?.start,
+                  sortModel?.fieldName,
+                  true,
+                ),
+              );
+
+          final newState = await context.read<DriversBloc>().stream.firstWhere(
+                (state) => state.maybeWhen(
+                    loaded: (_, __) => true,
+                    error: (_) => true,
+                    orElse: () => false),
+              );
+
+          return newState.maybeWhen(
+            loaded: (data, schoolId) => (data.items, data.nextPageToken),
+            error: (message) => (List<Driver>.empty(), null),
+            orElse: () => (List<Driver>.empty(), null),
+          );
+        },
+        filterBarChild: Flexible(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Spacer(),
+              Flexible(
+                child: OutlinedButton(
+                  onPressed: () {
+                    context.router.navigate(AddDriverRoute());
+                  },
+                  child: Text("+ Add Driver"),
+                ),
+              ),
+              SizedBox(
+                width: 8,
+              ),
+              Flexible(
+                child: ElevatedButton(
+                  onPressed: () {
+                    openFileUploadDialog(
+                      context,
+                      "drivers",
+                      'drivers',
+                      schoolId ?? 0,
+                    );
+                  },
+                  child: Text("Upload Drivers Data",
+                      style: TextStyle().buttonLabelStyle(context),
+                      textAlign: TextAlign.center),
+                ),
+              ),
+              SizedBox(
+                width: 8,
+              ),
+              PopupMenuButton(
+                icon: const Icon(Icons.more_vert_outlined),
+                itemBuilder: (context) => <PopupMenuEntry>[
+                  PopupMenuItem(
+                    child: const Text("Print selected rows"),
+                    onTap: () {
+                      debugPrint(tableController.selectedRows.toString());
+                      debugPrint(tableController.selectedItems.toString());
+                    },
+                  ),
+                  PopupMenuItem(
+                    child: const Text("Select random row"),
+                    onTap: () {
+                      final index =
+                          Random().nextInt(tableController.totalItems);
+                      tableController.selectRow(index);
+                    },
+                  ),
+                  PopupMenuItem(
+                    child: const Text("Select all rows"),
+                    onTap: () {
+                      tableController.selectAllRows();
+                    },
+                  ),
+                  PopupMenuItem(
+                    child: const Text("Unselect all rows"),
+                    onTap: () {
+                      tableController.unselectAllRows();
+                    },
+                  ),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(
+                    child: const Text("Remove first row"),
+                    onTap: () {
+                      tableController.removeRowAt(0);
+                    },
+                  ),
+                  PopupMenuItem(
+                    child: const Text("Remove last row"),
+                    onTap: () {
+                      tableController
+                          .removeRowAt(tableController.totalItems - 1);
+                    },
+                  ),
+                  PopupMenuItem(
+                    child: const Text("Remove random row"),
+                    onTap: () {
+                      final index =
+                          Random().nextInt(tableController.totalItems);
+                      tableController.removeRowAt(index);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        filters: [
+          TextTableFilter(
+            id: "Driver_Name",
+            chipFormatter: (value) => 'Driver Name has "$value"',
+            name: "Driver Name",
+          ),
+          DropdownTableFilter<Gender>(
+            items: Gender.values
+                .map((e) => DropdownMenuItem(value: e, child: Text(e.name)))
+                .toList(growable: false),
+            chipFormatter: (value) => 'Author is ${value.name.toLowerCase()}',
+            id: "authorGender",
+            name: "Author's Gender",
+          ),
+          // DateTimePickerTableFilter(
+          //   id: "1",
+          //   name: "Date picker",
+          //   chipFormatter: (date) => "Date is $date",
+          //   initialValue: DateTime.now(),
+          //   firstDate:
+          //       DateTime.now().subtract(const Duration(days: 30)),
+          //   lastDate: DateTime.now(),
+          //   dateFormat: DateFormat.yMd(),
+          // ),
+          DateRangePickerTableFilter(
+            id: "2",
+            name: "DateRange picker",
+            chipFormatter: (date) => "Date is $date",
+            initialValue: null,
+            firstDate: DateTime.now().subtract(const Duration(days: 30)),
+            lastDate: DateTime.now(),
+            formatter: (range) => "${range.start} - ${range.end}",
+          ),
+        ],
+        // fixedColumnCount: 2,
+        columns: [
+          RowSelectorColumn(),
+          TableColumn(
+            title: const Text("ID"),
+            cellBuilder: (context, item, index) => GestureDetector(
+              onTap: () {
+                logD("Tap on Driver Name ${item.fullName}");
+                // openCustomSettings(context, item);
+              },
+              child: Text(item.id.toString()),
+            ),
+            sortable: true,
+            id: "Driver_Name",
+            // size: const RemainingColumnSize(),
+
+            size: const FractionalColumnSize(.1),
+          ),
+          TableColumn(
+            title: const Text("Driver Name"),
+            cellBuilder: (context, item, index) => GestureDetector(
+              onTap: () {
+                logD("Tap on Driver Name ${item.fullName}");
+                // openCustomSettings(context, item);
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.fullName.toString()),
+                  Text(item.phoneNumber.toString()),
+                  Text(item.email.toString()),
+                ],
+              ),
+            ),
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            sortable: true,
+            id: "Driver_Name",
+            size: const RemainingColumnSize(),
+            //size: const FractionalColumnSize(.3),
+          ),
+          // TableColumn(
+          //   sortable: true,
+          //   format: AlignColumnFormat(alignment: Alignment.center),
+          //   title: const Text("Date"),
+          //   cellBuilder: (context, item, index) => Column(
+          //     children: [
+          //       Text(item.date.format("DDD MMM dd, yyyy")),
+          //       Text(item.routeNumber),
+          //     ],
+          //   ),
+          //   // size: const FractionalColumnSize(.08),
+          //   id: "ride_date",
+          //   size: const RemainingColumnSize(),
+          //   // size: const FixedColumnSize(120),
+          // ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            title: const Text("License Number"),
+            cellBuilder: (context, item, index) => Text(item.licenseNumber),
+            id: "license_number",
+            size: const RemainingColumnSize(),
+            // size: const RemainingColumnSize()
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            title: const Text("Vehicle Assigned"),
+            cellBuilder: (context, item, index) =>
+                Text(item.vehicle?.numberPlate ?? ""),
+            id: "vehicle_assigned",
+            size: const RemainingColumnSize(),
+            // size: const RemainingColumnSize()
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            title: const Text("Number of Trips"),
+            cellBuilder: (context, item, index) =>
+                Text(item.completedTripsCount.toString()),
+            id: "number_trips",
+            size: const RemainingColumnSize(),
+            // size: const RemainingColumnSize()
+          ),
+          // TableColumn(
+          //   sortable: true,
+          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
+          //   title: const Text("Status"),
+          //   cellBuilder: (context, item, index) => Row(
+          //     children: [
+          //       item.isActive
+          //           ? Assets.icons.active.svg(
+          //               color: context.theme.colorScheme.primary,
+          //               width: 20,
+          //               height: 20,
+          //             )
+          //           : Assets.icons.inactive.svg(
+          //               color: context.theme.colorScheme.error,
+          //               width: 20,
+          //               height: 20,
+          //             ),
+          //       Text(item.duration.toString()),
+          //     ],
+          //   ),
+          //   id: "Duration",
+          //   size: const RemainingColumnSize(),
+          //   // size: const RemainingColumnSize()
+          // ),
+          // TableColumn(
+          //   sortable: true,
+          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
+          //   title: const Text("Duration"),
+          //   cellBuilder: (context, item, index) => Text(item.routeNumber),
+          //   id: "d",
+          //   size: const RemainingColumnSize(),
+          //   // size: const RemainingColumnSize()
+          // ),
+          // TableColumn(
+          //   sortable: true,
+          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
+          //   title: const Text("Stops"),
+          //   cellBuilder: (context, item, index) => Column(
+          //     children: [
+          //       Text('${item.stops.length.toString()} Stops'),
+          //       Text('${item.totalDrivers.toString()} Drivers'),
+          //     ],
+          //   ),
+          //   id: "stops",
+          //   size: const RemainingColumnSize(),
+          //   // size: const RemainingColumnSize()
+          // ),
+          // DropdownTableColumn(
+          //   title: const Text("Grade/Class"),
+          //   // cellBuilder: (context, item, index) => Text(item.isEnabled ? "Yes" : "No"),
+          //   items: const <DropdownMenuItem<bool>>[
+          //     DropdownMenuItem(value: true, child: Text("Yes")),
+          //     DropdownMenuItem(value: false, child: Text("No")),
+          //   ],
+          //   size: const FixedColumnSize(100),
+          //   getter: (item, index) => item.isEnabled,
+          //   setter: (item, newValue, index) async {
+          //     await Future.delayed(const Duration(seconds: 2));
+          //     item.isEnabled = newValue;
+          //     return true;
+          //   },
+          // ),
+          // TableColumn(
+          //   title: const Text("Parent Name"),
+          //   cellBuilder: (context, item, index) => Text(item.parents
+          //           .firstOrDefault(defaultValue: Parents())
+          //           ?.fullName ??
+          //       ""),
+          //   sortable: true,
+          //   id: "parentName",
+          //   size: const FractionalColumnSize(.15),
+          // ),
+          // TextTableColumn(
+          //   title: const Text("Parent Mobile No"),
+          //   format: const NumericColumnFormat(),
+          //   id: "parentMobileNo",
+          //   size: const RemainingColumnSize(),
+          //   getter: (item, index) =>
+          //       item.parents
+          //           .firstOrDefault(defaultValue: Parents())
+          //           ?.phoneNumber ??
+          //       "".toString(),
+          //   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          //   setter: (item, newValue, index) async {
+          //     // await Future.delayed(const Duration(seconds: 2));
+          //     // item.number = int.parse(newValue);
+          //     return true;
+          //   },
+          // getter: (item, index) => item.content,
+          // fieldLabel: "Parent Mobile No",
+          // setter: (item, newValue, index) async {
+          //   await Future.delayed(const Duration(seconds: 2));
+          //   item.content = newValue;
+          //   return true;
+          // },
+          // ),
+          // TextTableColumn(
+          //   title: const Text("Area"),
+          //   format: const NumericColumnFormat(),
+          //   // cellBuilder: (context, item, index) => Text(item.number.toString()),
+          //   // size: const MaxColumnSize(
+          //   //     FixedColumnSize(100), FractionalColumnSize(.1)),
+          //   size: const RemainingColumnSize(),
+          //   getter: (item, index) =>
+          //       item.parents
+          //           .firstOrDefault(defaultValue: Parents())
+          //           ?.phoneNumber ??
+          //       "".toString(),
+          //   inputFormatters: [
+          //     FilteringTextInputFormatter.singleLineFormatter
+          //   ],
+          //   setter: (item, newValue, index) async {
+          //     // await Future.delayed(const Duration(seconds: 2));
+          //     // item.number = int.parse(newValue);
+          //     return true;
+          //   },
+          // ),
+          TableColumn(
+            cellBuilder: (context, item, rowIndex) => PopupMenuButton(
+              color: context.theme.colorScheme.surface,
+              offset: Offset(-15, 40),
+              icon: const Icon(Icons.more_vert_outlined),
+              itemBuilder: (context) => <PopupMenuEntry>[
+                PopupMenuItem(
+                  child: const Text("Edit"),
+                  onTap: () {
+                    // debugPrint(tableController.selectedRows.toString());
+                    // debugPrint(tableController.selectedItems.toString());
+                  },
+                ),
+                PopupMenuItem(
+                  child: Text("Delete",
+                      style: TextStyle().errorLabelStyle(context)),
+                  onTap: () {
+                    // final index =
+                    //     Random().nextInt(tableController.totalItems);
+                  },
+                ),
+              ],
+            ),
+            title: Text("Actions"),
+            size: const FractionalColumnSize(.1),
+          ),
+          // LargeTextTableColumn(
+          //   title: const Text("Actions"),
+          //   format: const NumericColumnFormat(),
+          //   // cellBuilder: (context, item, index) => Text(item.number.toString()),
+          //   size: const RemainingColumnSize(),
+          //   // size: const MaxColumnSize(
+          //   //     FixedColumnSize(100), FractionalColumnSize(.1)),
+          //   getter: (item, index) => item.number.toString(),
+          //   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          //   setter: (item, newValue, index) async {
+          //     await Future.delayed(const Duration(seconds: 2));
+          //     item.number = int.parse(newValue);
+          //     return true;
+          //   }, fieldLabel: 'Actions',
+          // ),
+        ],
+      ),
     );
   }
 }

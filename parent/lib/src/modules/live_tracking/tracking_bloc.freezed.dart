@@ -18,37 +18,42 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$TrackingEvent {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) =>
       throw _privateConstructorUsedError;
@@ -61,6 +66,7 @@ mixin _$TrackingEvent {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
@@ -72,6 +78,7 @@ mixin _$TrackingEvent {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
@@ -83,6 +90,7 @@ mixin _$TrackingEvent {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) =>
       throw _privateConstructorUsedError;
@@ -112,7 +120,7 @@ abstract class _$$StartTrackingImplCopyWith<$Res> {
           _$StartTrackingImpl value, $Res Function(_$StartTrackingImpl) then) =
       __$$StartTrackingImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({int vehicleId});
+  $Res call({int tripId});
 }
 
 /// @nodoc
@@ -126,12 +134,12 @@ class __$$StartTrackingImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? vehicleId = null,
+    Object? tripId = null,
   }) {
     return _then(_$StartTrackingImpl(
-      null == vehicleId
-          ? _value.vehicleId
-          : vehicleId // ignore: cast_nullable_to_non_nullable
+      null == tripId
+          ? _value.tripId
+          : tripId // ignore: cast_nullable_to_non_nullable
               as int,
     ));
   }
@@ -140,14 +148,14 @@ class __$$StartTrackingImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$StartTrackingImpl implements _StartTracking {
-  const _$StartTrackingImpl(this.vehicleId);
+  const _$StartTrackingImpl(this.tripId);
 
   @override
-  final int vehicleId;
+  final int tripId;
 
   @override
   String toString() {
-    return 'TrackingEvent.startTracking(vehicleId: $vehicleId)';
+    return 'TrackingEvent.startTracking(tripId: $tripId)';
   }
 
   @override
@@ -155,12 +163,11 @@ class _$StartTrackingImpl implements _StartTracking {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$StartTrackingImpl &&
-            (identical(other.vehicleId, vehicleId) ||
-                other.vehicleId == vehicleId));
+            (identical(other.tripId, tripId) || other.tripId == tripId));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, vehicleId);
+  int get hashCode => Object.hash(runtimeType, tripId);
 
   @JsonKey(ignore: true)
   @override
@@ -171,47 +178,52 @@ class _$StartTrackingImpl implements _StartTracking {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) {
-    return startTracking(vehicleId);
+    return startTracking(tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) {
-    return startTracking?.call(vehicleId);
+    return startTracking?.call(tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (startTracking != null) {
-      return startTracking(vehicleId);
+      return startTracking(tripId);
     }
     return orElse();
   }
@@ -226,6 +238,7 @@ class _$StartTrackingImpl implements _StartTracking {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) {
     return startTracking(this);
   }
@@ -240,6 +253,7 @@ class _$StartTrackingImpl implements _StartTracking {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) {
     return startTracking?.call(this);
   }
@@ -254,6 +268,7 @@ class _$StartTrackingImpl implements _StartTracking {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (startTracking != null) {
@@ -264,9 +279,9 @@ class _$StartTrackingImpl implements _StartTracking {
 }
 
 abstract class _StartTracking implements TrackingEvent {
-  const factory _StartTracking(final int vehicleId) = _$StartTrackingImpl;
+  const factory _StartTracking(final int tripId) = _$StartTrackingImpl;
 
-  int get vehicleId;
+  int get tripId;
   @JsonKey(ignore: true)
   _$$StartTrackingImplCopyWith<_$StartTrackingImpl> get copyWith =>
       throw _privateConstructorUsedError;
@@ -277,6 +292,8 @@ abstract class _$$StopTrackingImplCopyWith<$Res> {
   factory _$$StopTrackingImplCopyWith(
           _$StopTrackingImpl value, $Res Function(_$StopTrackingImpl) then) =
       __$$StopTrackingImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int tripId});
 }
 
 /// @nodoc
@@ -286,71 +303,100 @@ class __$$StopTrackingImplCopyWithImpl<$Res>
   __$$StopTrackingImplCopyWithImpl(
       _$StopTrackingImpl _value, $Res Function(_$StopTrackingImpl) _then)
       : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? tripId = null,
+  }) {
+    return _then(_$StopTrackingImpl(
+      null == tripId
+          ? _value.tripId
+          : tripId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
 }
 
 /// @nodoc
 
 class _$StopTrackingImpl implements _StopTracking {
-  const _$StopTrackingImpl();
+  const _$StopTrackingImpl(this.tripId);
+
+  @override
+  final int tripId;
 
   @override
   String toString() {
-    return 'TrackingEvent.stopTracking()';
+    return 'TrackingEvent.stopTracking(tripId: $tripId)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$StopTrackingImpl);
+        (other.runtimeType == runtimeType &&
+            other is _$StopTrackingImpl &&
+            (identical(other.tripId, tripId) || other.tripId == tripId));
   }
 
   @override
-  int get hashCode => runtimeType.hashCode;
+  int get hashCode => Object.hash(runtimeType, tripId);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$StopTrackingImplCopyWith<_$StopTrackingImpl> get copyWith =>
+      __$$StopTrackingImplCopyWithImpl<_$StopTrackingImpl>(this, _$identity);
 
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) {
-    return stopTracking();
+    return stopTracking(tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) {
-    return stopTracking?.call();
+    return stopTracking?.call(tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (stopTracking != null) {
-      return stopTracking();
+      return stopTracking(tripId);
     }
     return orElse();
   }
@@ -365,6 +411,7 @@ class _$StopTrackingImpl implements _StopTracking {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) {
     return stopTracking(this);
   }
@@ -379,6 +426,7 @@ class _$StopTrackingImpl implements _StopTracking {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) {
     return stopTracking?.call(this);
   }
@@ -393,6 +441,7 @@ class _$StopTrackingImpl implements _StopTracking {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (stopTracking != null) {
@@ -403,7 +452,12 @@ class _$StopTrackingImpl implements _StopTracking {
 }
 
 abstract class _StopTracking implements TrackingEvent {
-  const factory _StopTracking() = _$StopTrackingImpl;
+  const factory _StopTracking(final int tripId) = _$StopTrackingImpl;
+
+  int get tripId;
+  @JsonKey(ignore: true)
+  _$$StopTrackingImplCopyWith<_$StopTrackingImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
@@ -482,15 +536,16 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) {
     return locationUpdated(location);
   }
@@ -498,13 +553,15 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) {
     return locationUpdated?.call(location);
   }
@@ -512,13 +569,15 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (locationUpdated != null) {
@@ -537,6 +596,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) {
     return locationUpdated(this);
   }
@@ -551,6 +611,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) {
     return locationUpdated?.call(this);
   }
@@ -565,6 +626,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (locationUpdated != null) {
@@ -650,15 +712,16 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) {
     return progressUpdated(progress);
   }
@@ -666,13 +729,15 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) {
     return progressUpdated?.call(progress);
   }
@@ -680,13 +745,15 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (progressUpdated != null) {
@@ -705,6 +772,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) {
     return progressUpdated(this);
   }
@@ -719,6 +787,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) {
     return progressUpdated?.call(this);
   }
@@ -733,6 +802,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (progressUpdated != null) {
@@ -757,7 +827,7 @@ abstract class _$$PlannedRouteLoadedImplCopyWith<$Res> {
           $Res Function(_$PlannedRouteLoadedImpl) then) =
       __$$PlannedRouteLoadedImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({List<Location> route, int vehicleId});
+  $Res call({List<Location> route, int tripId});
 }
 
 /// @nodoc
@@ -772,16 +842,16 @@ class __$$PlannedRouteLoadedImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? route = null,
-    Object? vehicleId = null,
+    Object? tripId = null,
   }) {
     return _then(_$PlannedRouteLoadedImpl(
       null == route
           ? _value._route
           : route // ignore: cast_nullable_to_non_nullable
               as List<Location>,
-      null == vehicleId
-          ? _value.vehicleId
-          : vehicleId // ignore: cast_nullable_to_non_nullable
+      null == tripId
+          ? _value.tripId
+          : tripId // ignore: cast_nullable_to_non_nullable
               as int,
     ));
   }
@@ -790,7 +860,7 @@ class __$$PlannedRouteLoadedImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
-  const _$PlannedRouteLoadedImpl(final List<Location> route, this.vehicleId)
+  const _$PlannedRouteLoadedImpl(final List<Location> route, this.tripId)
       : _route = route;
 
   final List<Location> _route;
@@ -802,11 +872,11 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   }
 
   @override
-  final int vehicleId;
+  final int tripId;
 
   @override
   String toString() {
-    return 'TrackingEvent.plannedRouteLoaded(route: $route, vehicleId: $vehicleId)';
+    return 'TrackingEvent.plannedRouteLoaded(route: $route, tripId: $tripId)';
   }
 
   @override
@@ -815,13 +885,12 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
         (other.runtimeType == runtimeType &&
             other is _$PlannedRouteLoadedImpl &&
             const DeepCollectionEquality().equals(other._route, _route) &&
-            (identical(other.vehicleId, vehicleId) ||
-                other.vehicleId == vehicleId));
+            (identical(other.tripId, tripId) || other.tripId == tripId));
   }
 
   @override
   int get hashCode => Object.hash(
-      runtimeType, const DeepCollectionEquality().hash(_route), vehicleId);
+      runtimeType, const DeepCollectionEquality().hash(_route), tripId);
 
   @JsonKey(ignore: true)
   @override
@@ -833,47 +902,52 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) {
-    return plannedRouteLoaded(route, vehicleId);
+    return plannedRouteLoaded(route, tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) {
-    return plannedRouteLoaded?.call(route, vehicleId);
+    return plannedRouteLoaded?.call(route, tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (plannedRouteLoaded != null) {
-      return plannedRouteLoaded(route, vehicleId);
+      return plannedRouteLoaded(route, tripId);
     }
     return orElse();
   }
@@ -888,6 +962,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) {
     return plannedRouteLoaded(this);
   }
@@ -902,6 +977,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) {
     return plannedRouteLoaded?.call(this);
   }
@@ -916,6 +992,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (plannedRouteLoaded != null) {
@@ -927,11 +1004,10 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
 
 abstract class _PlannedRouteLoaded implements TrackingEvent {
   const factory _PlannedRouteLoaded(
-          final List<Location> route, final int vehicleId) =
-      _$PlannedRouteLoadedImpl;
+      final List<Location> route, final int tripId) = _$PlannedRouteLoadedImpl;
 
   List<Location> get route;
-  int get vehicleId;
+  int get tripId;
   @JsonKey(ignore: true)
   _$$PlannedRouteLoadedImplCopyWith<_$PlannedRouteLoadedImpl> get copyWith =>
       throw _privateConstructorUsedError;
@@ -1001,15 +1077,16 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) {
     return errorOccurred(message);
   }
@@ -1017,13 +1094,15 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) {
     return errorOccurred?.call(message);
   }
@@ -1031,13 +1110,15 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (errorOccurred != null) {
@@ -1056,6 +1137,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) {
     return errorOccurred(this);
   }
@@ -1070,6 +1152,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) {
     return errorOccurred?.call(this);
   }
@@ -1084,6 +1167,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (errorOccurred != null) {
@@ -1108,7 +1192,7 @@ abstract class _$$MapControllerCreatedImplCopyWith<$Res> {
           $Res Function(_$MapControllerCreatedImpl) then) =
       __$$MapControllerCreatedImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({GoogleMapController controller});
+  $Res call({GoogleMapController controller, int tripId});
 }
 
 /// @nodoc
@@ -1123,12 +1207,17 @@ class __$$MapControllerCreatedImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? controller = null,
+    Object? tripId = null,
   }) {
     return _then(_$MapControllerCreatedImpl(
       null == controller
           ? _value.controller
           : controller // ignore: cast_nullable_to_non_nullable
               as GoogleMapController,
+      null == tripId
+          ? _value.tripId
+          : tripId // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -1136,14 +1225,16 @@ class __$$MapControllerCreatedImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$MapControllerCreatedImpl implements _MapControllerCreated {
-  const _$MapControllerCreatedImpl(this.controller);
+  const _$MapControllerCreatedImpl(this.controller, this.tripId);
 
   @override
   final GoogleMapController controller;
+  @override
+  final int tripId;
 
   @override
   String toString() {
-    return 'TrackingEvent.mapControllerCreated(controller: $controller)';
+    return 'TrackingEvent.mapControllerCreated(controller: $controller, tripId: $tripId)';
   }
 
   @override
@@ -1152,11 +1243,12 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
         (other.runtimeType == runtimeType &&
             other is _$MapControllerCreatedImpl &&
             (identical(other.controller, controller) ||
-                other.controller == controller));
+                other.controller == controller) &&
+            (identical(other.tripId, tripId) || other.tripId == tripId));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, controller);
+  int get hashCode => Object.hash(runtimeType, controller, tripId);
 
   @JsonKey(ignore: true)
   @override
@@ -1169,47 +1261,52 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route, int vehicleId)
+    required TResult Function(List<Location> route, int tripId)
         plannedRouteLoaded,
     required TResult Function(String message) errorOccurred,
-    required TResult Function(GoogleMapController controller)
+    required TResult Function(GoogleMapController controller, int tripId)
         mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
   }) {
-    return mapControllerCreated(controller);
+    return mapControllerCreated(controller, tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult? Function(String message)? errorOccurred,
-    TResult? Function(GoogleMapController controller)? mapControllerCreated,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
   }) {
-    return mapControllerCreated?.call(controller);
+    return mapControllerCreated?.call(controller, tripId);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route, int vehicleId)? plannedRouteLoaded,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
     TResult Function(String message)? errorOccurred,
-    TResult Function(GoogleMapController controller)? mapControllerCreated,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (mapControllerCreated != null) {
-      return mapControllerCreated(controller);
+      return mapControllerCreated(controller, tripId);
     }
     return orElse();
   }
@@ -1224,6 +1321,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
     required TResult Function(_ErrorOccurred value) errorOccurred,
     required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
   }) {
     return mapControllerCreated(this);
   }
@@ -1238,6 +1336,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult? Function(_ErrorOccurred value)? errorOccurred,
     TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
   }) {
     return mapControllerCreated?.call(this);
   }
@@ -1252,6 +1351,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
     TResult Function(_ErrorOccurred value)? errorOccurred,
     TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
     required TResult orElse(),
   }) {
     if (mapControllerCreated != null) {
@@ -1262,13 +1362,190 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
 }
 
 abstract class _MapControllerCreated implements TrackingEvent {
-  const factory _MapControllerCreated(final GoogleMapController controller) =
+  const factory _MapControllerCreated(
+          final GoogleMapController controller, final int tripId) =
       _$MapControllerCreatedImpl;
 
   GoogleMapController get controller;
+  int get tripId;
   @JsonKey(ignore: true)
   _$$MapControllerCreatedImplCopyWith<_$MapControllerCreatedImpl>
       get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$SocketStatusChangedImplCopyWith<$Res> {
+  factory _$$SocketStatusChangedImplCopyWith(_$SocketStatusChangedImpl value,
+          $Res Function(_$SocketStatusChangedImpl) then) =
+      __$$SocketStatusChangedImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({WebSocketStatus status});
+}
+
+/// @nodoc
+class __$$SocketStatusChangedImplCopyWithImpl<$Res>
+    extends _$TrackingEventCopyWithImpl<$Res, _$SocketStatusChangedImpl>
+    implements _$$SocketStatusChangedImplCopyWith<$Res> {
+  __$$SocketStatusChangedImplCopyWithImpl(_$SocketStatusChangedImpl _value,
+      $Res Function(_$SocketStatusChangedImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? status = null,
+  }) {
+    return _then(_$SocketStatusChangedImpl(
+      null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as WebSocketStatus,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$SocketStatusChangedImpl implements _SocketStatusChanged {
+  const _$SocketStatusChangedImpl(this.status);
+
+  @override
+  final WebSocketStatus status;
+
+  @override
+  String toString() {
+    return 'TrackingEvent.socketStatusChanged(status: $status)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$SocketStatusChangedImpl &&
+            (identical(other.status, status) || other.status == status));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, status);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$SocketStatusChangedImplCopyWith<_$SocketStatusChangedImpl> get copyWith =>
+      __$$SocketStatusChangedImplCopyWithImpl<_$SocketStatusChangedImpl>(
+          this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
+    required TResult Function(Location location) locationUpdated,
+    required TResult Function(double progress) progressUpdated,
+    required TResult Function(List<Location> route, int tripId)
+        plannedRouteLoaded,
+    required TResult Function(String message) errorOccurred,
+    required TResult Function(GoogleMapController controller, int tripId)
+        mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
+  }) {
+    return socketStatusChanged(status);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
+    TResult? Function(Location location)? locationUpdated,
+    TResult? Function(double progress)? progressUpdated,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
+    TResult? Function(String message)? errorOccurred,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
+  }) {
+    return socketStatusChanged?.call(status);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
+    TResult Function(Location location)? locationUpdated,
+    TResult Function(double progress)? progressUpdated,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
+    TResult Function(String message)? errorOccurred,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
+    required TResult orElse(),
+  }) {
+    if (socketStatusChanged != null) {
+      return socketStatusChanged(status);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(_StartTracking value) startTracking,
+    required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_LocationUpdated value) locationUpdated,
+    required TResult Function(_ProgressUpdated value) progressUpdated,
+    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
+    required TResult Function(_ErrorOccurred value) errorOccurred,
+    required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
+  }) {
+    return socketStatusChanged(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(_StartTracking value)? startTracking,
+    TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_LocationUpdated value)? locationUpdated,
+    TResult? Function(_ProgressUpdated value)? progressUpdated,
+    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
+    TResult? Function(_ErrorOccurred value)? errorOccurred,
+    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
+  }) {
+    return socketStatusChanged?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(_StartTracking value)? startTracking,
+    TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_LocationUpdated value)? locationUpdated,
+    TResult Function(_ProgressUpdated value)? progressUpdated,
+    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
+    TResult Function(_ErrorOccurred value)? errorOccurred,
+    TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
+    required TResult orElse(),
+  }) {
+    if (socketStatusChanged != null) {
+      return socketStatusChanged(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class _SocketStatusChanged implements TrackingEvent {
+  const factory _SocketStatusChanged(final WebSocketStatus status) =
+      _$SocketStatusChangedImpl;
+
+  WebSocketStatus get status;
+  @JsonKey(ignore: true)
+  _$$SocketStatusChangedImplCopyWith<_$SocketStatusChangedImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
@@ -1282,6 +1559,7 @@ mixin _$TrackingState {
   String? get error => throw _privateConstructorUsedError;
   List<Location> get plannedRoute => throw _privateConstructorUsedError;
   GoogleMapController? get mapController => throw _privateConstructorUsedError;
+  WebSocketStatus get socketStatus => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $TrackingStateCopyWith<TrackingState> get copyWith =>
@@ -1303,7 +1581,8 @@ abstract class $TrackingStateCopyWith<$Res> {
       double progress,
       String? error,
       List<Location> plannedRoute,
-      GoogleMapController? mapController});
+      GoogleMapController? mapController,
+      WebSocketStatus socketStatus});
 
   $LocationCopyWith<$Res>? get currentLocation;
 }
@@ -1330,6 +1609,7 @@ class _$TrackingStateCopyWithImpl<$Res, $Val extends TrackingState>
     Object? error = freezed,
     Object? plannedRoute = null,
     Object? mapController = freezed,
+    Object? socketStatus = null,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -1368,6 +1648,10 @@ class _$TrackingStateCopyWithImpl<$Res, $Val extends TrackingState>
           ? _value.mapController
           : mapController // ignore: cast_nullable_to_non_nullable
               as GoogleMapController?,
+      socketStatus: null == socketStatus
+          ? _value.socketStatus
+          : socketStatus // ignore: cast_nullable_to_non_nullable
+              as WebSocketStatus,
     ) as $Val);
   }
 
@@ -1401,7 +1685,8 @@ abstract class _$$TrackingStateImplCopyWith<$Res>
       double progress,
       String? error,
       List<Location> plannedRoute,
-      GoogleMapController? mapController});
+      GoogleMapController? mapController,
+      WebSocketStatus socketStatus});
 
   @override
   $LocationCopyWith<$Res>? get currentLocation;
@@ -1427,6 +1712,7 @@ class __$$TrackingStateImplCopyWithImpl<$Res>
     Object? error = freezed,
     Object? plannedRoute = null,
     Object? mapController = freezed,
+    Object? socketStatus = null,
   }) {
     return _then(_$TrackingStateImpl(
       isLoading: null == isLoading
@@ -1465,6 +1751,10 @@ class __$$TrackingStateImplCopyWithImpl<$Res>
           ? _value.mapController
           : mapController // ignore: cast_nullable_to_non_nullable
               as GoogleMapController?,
+      socketStatus: null == socketStatus
+          ? _value.socketStatus
+          : socketStatus // ignore: cast_nullable_to_non_nullable
+              as WebSocketStatus,
     ));
   }
 }
@@ -1481,7 +1771,8 @@ class _$TrackingStateImpl implements _TrackingState {
       this.progress = 0.0,
       this.error = null,
       final List<Location> plannedRoute = const [],
-      this.mapController})
+      this.mapController,
+      this.socketStatus = WebSocketStatus.disconnected})
       : _locationHistory = locationHistory,
         _markers = markers,
         _polylines = polylines,
@@ -1536,10 +1827,13 @@ class _$TrackingStateImpl implements _TrackingState {
 
   @override
   final GoogleMapController? mapController;
+  @override
+  @JsonKey()
+  final WebSocketStatus socketStatus;
 
   @override
   String toString() {
-    return 'TrackingState(isLoading: $isLoading, locationHistory: $locationHistory, currentLocation: $currentLocation, markers: $markers, polylines: $polylines, progress: $progress, error: $error, plannedRoute: $plannedRoute, mapController: $mapController)';
+    return 'TrackingState(isLoading: $isLoading, locationHistory: $locationHistory, currentLocation: $currentLocation, markers: $markers, polylines: $polylines, progress: $progress, error: $error, plannedRoute: $plannedRoute, mapController: $mapController, socketStatus: $socketStatus)';
   }
 
   @override
@@ -1562,7 +1856,9 @@ class _$TrackingStateImpl implements _TrackingState {
             const DeepCollectionEquality()
                 .equals(other._plannedRoute, _plannedRoute) &&
             (identical(other.mapController, mapController) ||
-                other.mapController == mapController));
+                other.mapController == mapController) &&
+            (identical(other.socketStatus, socketStatus) ||
+                other.socketStatus == socketStatus));
   }
 
   @override
@@ -1576,7 +1872,8 @@ class _$TrackingStateImpl implements _TrackingState {
       progress,
       error,
       const DeepCollectionEquality().hash(_plannedRoute),
-      mapController);
+      mapController,
+      socketStatus);
 
   @JsonKey(ignore: true)
   @override
@@ -1595,7 +1892,8 @@ abstract class _TrackingState implements TrackingState {
       final double progress,
       final String? error,
       final List<Location> plannedRoute,
-      final GoogleMapController? mapController}) = _$TrackingStateImpl;
+      final GoogleMapController? mapController,
+      final WebSocketStatus socketStatus}) = _$TrackingStateImpl;
 
   @override
   bool get isLoading;
@@ -1615,6 +1913,8 @@ abstract class _TrackingState implements TrackingState {
   List<Location> get plannedRoute;
   @override
   GoogleMapController? get mapController;
+  @override
+  WebSocketStatus get socketStatus;
   @override
   @JsonKey(ignore: true)
   _$$TrackingStateImplCopyWith<_$TrackingStateImpl> get copyWith =>

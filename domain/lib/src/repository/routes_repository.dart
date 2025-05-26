@@ -9,7 +9,7 @@ abstract class RoutesRepository {
 
   Future<void> autoGenerate(int? schoolId);
 
-  Future<void> autoAssignStudents(int? schoolId);
+  Future<String> autoAssignStudents(int? schoolId);
 
   Future<Routes> getRoute(int routeId);
 

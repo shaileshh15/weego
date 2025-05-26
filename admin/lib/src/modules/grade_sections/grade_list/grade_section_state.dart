@@ -4,7 +4,7 @@ part of 'grade_section_bloc.dart';
 class GradeSectionState with _$GradeSectionState {
   const factory GradeSectionState.initial() = _Initial;
 
-  const factory GradeSectionState.loaded(PaginatedList<Grade> grades) =
+  const factory GradeSectionState.loaded(PaginatedList<Grade> grades, int? schoolId) =
   _Loaded;
 
   const factory GradeSectionState.error(String message) = _Error;

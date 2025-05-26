@@ -105,7 +105,7 @@ abstract class _$AppRootRouter extends RootStackRouter {
         child: WrappedRoute(
             child: TrackingMapPage(
           key: args.key,
-          vehicleId: args.vehicleId,
+          tripId: args.tripId,
         )),
       );
     },
@@ -334,13 +334,13 @@ class SplashRoute extends PageRouteInfo<void> {
 class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
   TrackingMapRoute({
     Key? key,
-    required int vehicleId,
+    required int tripId,
     List<PageRouteInfo>? children,
   }) : super(
           TrackingMapRoute.name,
           args: TrackingMapRouteArgs(
             key: key,
-            vehicleId: vehicleId,
+            tripId: tripId,
           ),
           initialChildren: children,
         );
@@ -354,16 +354,16 @@ class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
 class TrackingMapRouteArgs {
   const TrackingMapRouteArgs({
     this.key,
-    required this.vehicleId,
+    required this.tripId,
   });
 
   final Key? key;
 
-  final int vehicleId;
+  final int tripId;
 
   @override
   String toString() {
-    return 'TrackingMapRouteArgs{key: $key, vehicleId: $vehicleId}';
+    return 'TrackingMapRouteArgs{key: $key, tripId: $tripId}';
   }
 }
 

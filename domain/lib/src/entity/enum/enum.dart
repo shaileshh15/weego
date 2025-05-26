@@ -139,3 +139,5 @@ enum Status {
 
   final String serverValue;
 }
+
+enum WebSocketStatus { connecting, connected, disconnected }

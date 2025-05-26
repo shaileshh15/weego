@@ -16,6 +16,6 @@ class MapRepositoryImpl implements MapRepository {
   @override
   Future<void> openWebSocket(
       Function(Location location) onLocationReceived) async {
-    await webSocketDataSource.connectWebSocket(onLocationReceived);
+    // await webSocketDataSource.connectWebSocket(onLocationReceived);
   }
 }

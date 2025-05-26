@@ -74,6 +74,10 @@ class $AssetsIconsGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
+  /// File path: assets/images/bus_marker.png
+  AssetGenImage get busMarker =>
+      const AssetGenImage('assets/images/bus_marker.png');
+
   /// File path: assets/images/logo.svg
   SvgGenImage get logo => const SvgGenImage('assets/images/logo.svg');
 
@@ -86,7 +90,7 @@ class $AssetsImagesGen {
       const AssetGenImage('assets/images/students.png');
 
   /// List of all assets
-  List<dynamic> get values => [logo, schoolbus, students];
+  List<dynamic> get values => [busMarker, logo, schoolbus, students];
 }
 
 class Assets {

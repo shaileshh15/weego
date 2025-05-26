@@ -58,8 +58,9 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
     //   //       : query.orderBy((element) => element.authorGender.name);
     //   //   break;
     // }
+    final schoolId = getSchoolId(_roleUseCase);
     final response = await _getVehiclesUseCase.execute(GetVehiclesInput(
-        schoolId: getSchoolId(_roleUseCase),
+        schoolId: schoolId,
         search: e.searchQuery,
         withoutRoute: bool.parse(e.withoutRoute.toLowerCase()),
         withDriverAttendee: bool.parse(e.withDriverAttendee.toLowerCase()),
@@ -68,8 +69,10 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
     query = response.vehicles;
     var resultSet = query.take(e.pageSize + 1).toList();
     if (resultSet.isNotEmpty) {
-      emit(_Loaded(PaginatedList(
-          items: resultSet, nextPageToken: response.nextPageToken)));
+      emit(_Loaded(
+          PaginatedList(
+              items: resultSet, nextPageToken: response.nextPageToken),
+          schoolId));
     } else {
       emit(VehicleState.empty(getSchoolId(_roleUseCase)));
     }
