@@ -12,7 +12,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'driverinfo/driver_info_widget.dart';
 
 @RoutePage()
-class TripDetailsPage extends StatelessWidget implements AutoRouteWrapper {
+class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRouteWrapper {
   final int studentId;
 
   const TripDetailsPage({
@@ -42,45 +42,23 @@ class TripDetailsPage extends StatelessWidget implements AutoRouteWrapper {
           ),
         ],
       ),
-      body: MultiBlocListener(
-        listeners: [
-          BlocListener<TripBloc, TripState>(
-            listener: (context, state) {
-              // if (state is _Loaded) {
-              //   // Start tracking location once trip is loaded
-              //   context.read<TrackingBloc>().add(
-              //         LocationEvent.startLocationTracking(tripId),
-              //       );
-              // }
-            },
-          ),
-        ],
-        child: BlocBuilder<TripBloc, TripState>(
-          builder: (context, tripState) {
-            return BlocBuilder<TrackingBloc, TrackingState>(
-              builder: (context, locationState) {
-                // Determine current location
-                Location? currentLocation = locationState.currentLocation;
-                // Build UI based on trip state
-                return SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildContent(context, tripState, currentLocation),
-                  ),
-                );
-              },
-            );
-          },
-        ),
+      body: BlocBuilder<TripBloc, TripState>(
+        builder: (context, tripState) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: _buildContent(context, tripState ),
+            ),
+          );
+        },
       ),
     );
   }
 
   Widget _buildContent(
-      BuildContext context, TripState tripState, Location? currentLocation) {
-    tripState.maybeWhen(
+      BuildContext context, TripState tripState) {
+    return tripState.maybeWhen(
       initial: () {
-        context.read<TripBloc>().add(TripEvent.fetchTripDetails(studentId));
         return _buildLoadingState();
       },
       loaded: (child, ride, location) {
@@ -126,7 +104,6 @@ class TripDetailsPage extends StatelessWidget implements AutoRouteWrapper {
       ),
       orElse: () => SizedBox(),
     );
-    return SizedBox();
   }
 
   Widget _buildLoadingState() {
@@ -189,10 +166,11 @@ class TripDetailsPage extends StatelessWidget implements AutoRouteWrapper {
 
   Widget _buildLoadedState(
       BuildContext context, RideDetail trip, Location? currentLocation) {
+    logD("_buildLoadedState ${trip.driver}");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TrackingMapPage(tripId: 0),
+        //TrackingMapPage(tripId: 0),
         // TripMapWidget(
         //   trip: trip,
         //   currentLocation: currentLocation,
@@ -205,7 +183,7 @@ class TripDetailsPage extends StatelessWidget implements AutoRouteWrapper {
         const SizedBox(height: 16),
         TripTimelineWidget(
           ride: trip,
-          studentId: 1,
+          studentId: studentId,
         ),
       ],
     );
@@ -213,16 +191,9 @@ class TripDetailsPage extends StatelessWidget implements AutoRouteWrapper {
 
   @override
   Widget wrappedRoute(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<TripBloc>(
-          create: (context) =>
-              getIt<TripBloc>()..add(TripEvent.fetchTripDetails(studentId)),
-        ),
-        BlocProvider<TrackingBloc>(
-          create: (context) => getIt<TrackingBloc>(),
-        ),
-      ],
+    return BlocProvider<TripBloc>(
+      create: (context) =>
+      getIt<TripBloc>()..add(TripEvent.fetchTripDetails(studentId)),
       child: this,
     );
   }

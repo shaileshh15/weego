@@ -153,7 +153,7 @@ class MaterialTheme {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(30)),
+                  borderRadius: BorderRadius.all(Radius.circular(5)),
                   side: BorderSide(
                       color: colorScheme.onSurface.withValues(alpha: 0.5),
                       width: 1),
@@ -172,7 +172,7 @@ class MaterialTheme {
           maximumSize: const Size(400.0, kToolbarHeight),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
           shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
+            borderRadius: BorderRadius.all(Radius.circular(5)),
           ),
         )),
         bottomSheetTheme: BottomSheetThemeData(

@@ -17,7 +17,7 @@ class AutoAssignStudentsUseCase
   @protected
   @override
   Future<AutoAssignStudentsOutput> buildUseCase(AutoAssignStudentsInput input) async {
-    final output = await _repository.autoAssignStudents(input.schoolId ?? 0);
+    final output = await _repository.autoAssignStudents(input.schoolId);
     return AutoAssignStudentsOutput(message: output);
   }
 }

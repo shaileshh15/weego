@@ -13,4 +13,6 @@ class StudentsEvent with _$StudentsEvent {
 
   const factory StudentsEvent.deleteStudent(
      int studentId) = _DeleteStudents;
+
+  const factory StudentsEvent.assignAutoRoute() = _AssignAutoRoute;
 }

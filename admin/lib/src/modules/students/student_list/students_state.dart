@@ -2,13 +2,18 @@ part of 'students_bloc.dart';
 
 @freezed
 class StudentsState with _$StudentsState {
-  const factory StudentsState.initial() = _Initial;
+ const factory StudentsState({
+     @Default(StudentBlocStatus.initial) StudentBlocStatus status,
+      PaginatedList<StudentInfo>? students,
+     int? schoolId,
+     String? errorMessage,
+   }) = _StudentsState;
+ }
 
-  const factory StudentsState.loaded(PaginatedList<StudentInfo> students, int? schoolId) =
-      _Loaded;
-
-  const factory StudentsState.empty(int? schoolId) =
-  _Empty;
-
-  const factory StudentsState.error(String message) = _Error;
-}
+ enum StudentBlocStatus {
+   initial,
+   loading,
+   loaded,
+   empty,
+   error,
+ }

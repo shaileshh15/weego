@@ -16,19 +16,21 @@ part 'students_bloc.freezed.dart';
 
 @Injectable()
 class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
-  StudentsBloc(
-      this._getStudentsUseCase, this._roleUseCase, this._deleteStudentUseCase)
-      : super(const StudentsState.initial()) {
+  StudentsBloc(this._getStudentsUseCase, this._roleUseCase,
+      this._deleteStudentUseCase, this._autoAssignStudentsUseCase)
+      : super(const StudentsState()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<StudentsEvent>((event, emit) async {
       await event.map(
         started: (e) async => _initial(e, emit),
         getStudents: (e) async => _fetchAllStudents(e, emit),
         deleteStudent: (e) async => _deleteStudent(e, emit),
+        assignAutoRoute: (e) async => _assignAutoRoute(e, emit),
       );
     });
   }
 
+  final AutoAssignStudentsUseCase _autoAssignStudentsUseCase;
   final GetStudentsUseCase _getStudentsUseCase;
   final UserRoleUseCase _roleUseCase;
   final DeleteStudentUseCase _deleteStudentUseCase;
@@ -73,12 +75,13 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
     var resultSet = query.take(e.pageSize + 1).toList();
     if (resultSet.isNotEmpty) {
       logD(resultSet.toString());
-      emit(_Loaded(
+      emit(state.copyWith(status: StudentBlocStatus.loaded,
+          students:
           PaginatedList(
               items: resultSet, nextPageToken: response.nextPageToken),
-          getSchoolId(_roleUseCase)));
+          schoolId: getSchoolId(_roleUseCase)));
     } else {
-      emit(StudentsState.empty(getSchoolId(_roleUseCase)));
+      emit(state.copyWith(status: StudentBlocStatus.empty, schoolId: getSchoolId(_roleUseCase)));
     }
   }
 
@@ -89,7 +92,19 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
       await _deleteStudentUseCase.execute(DeleteStudentInput(
           schoolId: getSchoolId(_roleUseCase), studentId: e.studentId));
     }, doOnError: (e) async {
-      emit(StudentsState.error(exceptionMessageMapper.map(e)));
+      emit(state.copyWith(status: StudentBlocStatus.error, errorMessage: exceptionMessageMapper.map(e)));
+    });
+  }
+
+  _assignAutoRoute(e, Emitter<StudentsState> emit) {
+    return runBlocCatching(action: () async {
+      final response =
+          await _autoAssignStudentsUseCase.execute(AutoAssignStudentsInput(
+        schoolId: getSchoolId(_roleUseCase),
+      ));
+    }, doOnError: (e) async {
+      logE("Error : - ${exceptionMessageMapper.map(e)}");
+      emit(state.copyWith(status: StudentBlocStatus.error, errorMessage: exceptionMessageMapper.map(e)));
     });
   }
 }

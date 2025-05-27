@@ -95,6 +95,12 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i355.RideBloc>(
         () => _i355.RideBloc(gh<_i494.GetRideUseCase>()));
+    gh.factory<_i291.StudentsBloc>(() => _i291.StudentsBloc(
+          gh<_i494.GetStudentsUseCase>(),
+          gh<_i494.UserRoleUseCase>(),
+          gh<_i494.DeleteStudentUseCase>(),
+          gh<_i494.AutoAssignStudentsUseCase>(),
+        ));
     gh.factory<_i531.VehicleBloc>(() => _i531.VehicleBloc(
           gh<_i494.GetVehiclesUseCase>(),
           gh<_i494.UserRoleUseCase>(),
@@ -146,11 +152,6 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i669.RouteGuard>(
         () => _i669.RouteGuard(gh<_i494.IsLoggedInUseCase>()));
-    gh.factory<_i291.StudentsBloc>(() => _i291.StudentsBloc(
-          gh<_i494.GetStudentsUseCase>(),
-          gh<_i494.UserRoleUseCase>(),
-          gh<_i494.DeleteStudentUseCase>(),
-        ));
     gh.factory<_i861.StudentDetailsBloc>(() => _i861.StudentDetailsBloc(
           gh<_i494.GetStudentUseCase>(),
           gh<_i494.UserRoleUseCase>(),

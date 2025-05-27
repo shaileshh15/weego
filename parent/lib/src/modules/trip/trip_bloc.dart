@@ -50,7 +50,10 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         final result = await _getRideUseCase
             .execute(GetRideInput(rideId: child.trip?.id ?? 0));
         if (!emit.isDone) {
-          emit(TripState.loaded(child, result.ride, result.ride.locations.first));
+          emit(TripState.loaded(child, result.ride, Location(
+            latitude: result.ride.stops.first.latitude,
+            longitude: result.ride.stops.first.latitude,
+          )));
         }
       }
     } on AppException catch (error, stackTrace) {

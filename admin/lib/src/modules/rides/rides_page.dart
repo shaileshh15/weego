@@ -56,12 +56,14 @@ class RidesPage extends StatelessWidget
                         (state) => state.maybeWhen(
                             loaded: (_) => true,
                             error: (_) => true,
+                            empty: (_)=> true,
                             orElse: () => false),
                       );
 
               return newState.maybeWhen(
                 loaded: (data) => (data.items, data.nextPageToken),
                 error: (message) => (List<Ride>.empty(), null),
+                empty: (_) => (List<Ride>.empty(), null),
                 orElse: () => (List<Ride>.empty(), null),
               );
             },

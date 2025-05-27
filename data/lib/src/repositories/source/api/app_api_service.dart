@@ -503,9 +503,9 @@ class AppApiService with LogMixin {
       method: RestMethod.post,
       path: '/routes/auto_generate',
       //body: student.toFilteredJson(ignoreId: true),
-      queryParameters: {
+      queryParameters: removeNullValues({
         "school_id": schoolId,
-      },
+      }),
       successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: Routes.fromJson,
@@ -517,9 +517,9 @@ class AppApiService with LogMixin {
       method: RestMethod.post,
       path: '/routes/auto_assign_students',
       //body: student.toFilteredJson(ignoreId: true),
-      queryParameters: {
+      queryParameters: removeNullValues({
         "school_id": schoolId,
-      },
+      }),
       successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
     );

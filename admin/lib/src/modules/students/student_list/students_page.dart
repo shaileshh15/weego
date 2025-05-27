@@ -29,15 +29,20 @@ class StudentsPage extends StatelessWidget
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: BlocBuilder<StudentsBloc, StudentsState>(
+        child: BlocConsumer<StudentsBloc, StudentsState>(
+          listener: (context, state) {
+            if (state.status == StudentBlocStatus.error) {
+              errorToast(context,
+                  errorTitle: state.errorMessage, errorDescription: null);
+            }
+          },
           builder: (context, state) {
-            return state.maybeWhen(
-              empty: (schoolId) => buildFileUploadComponent(schoolId),
-              loaded: (data, schoolId) =>
-                  _buildDataTable(context, data, schoolId),
-              orElse: () =>
-                  _buildDataTable(context, PaginatedList(items: []), 0),
-            );
+            if (state.status == StudentBlocStatus.empty) {
+              return buildFileUploadComponent(state.schoolId);
+            } else {
+              return _buildDataTable(context,
+                  state.students ?? PaginatedList(items: []), state.schoolId);
+            }
           },
         ),
       ),
@@ -78,20 +83,33 @@ class StudentsPage extends StatelessWidget
                     true,
                   ),
                 );
-
             final newState =
                 await context.read<StudentsBloc>().stream.firstWhere(
-                      (state) => state.maybeWhen(
-                          loaded: (_, __) => true,
-                          error: (_) => true,
-                          orElse: () => false),
+                      (state) =>
+                          state.status == StudentBlocStatus.loaded ||
+                          state.status == StudentBlocStatus.error,
                     );
 
-            return newState.maybeWhen(
-              loaded: (data, schoolId) => (data.items, data.nextPageToken),
-              error: (message) => (List<StudentInfo>.empty(), null),
-              orElse: () => (List<StudentInfo>.empty(), null),
-            );
+            return switch (newState.status) {
+              StudentBlocStatus.loaded when newState.students != null => (
+                  newState.students!.items,
+                  newState.students!.nextPageToken
+                ),
+              _ => (List<StudentInfo>.empty(), null),
+            };
+            // final newState =
+            //     await context.read<StudentsBloc>().stream.firstWhere(
+            //           (state) => state.maybeWhen(
+            //               loaded: (_, __) => true,
+            //               error: (_) => true,
+            //               orElse: () => false),
+            //         );
+            //
+            // return newState(
+            //   loaded: (data, schoolId) => (data.items, data.nextPageToken),
+            //   error: (message) => (List<StudentInfo>.empty(), null),
+            //   orElse: () => (List<StudentInfo>.empty(), null),
+            // );
           },
           filterBarChild: Flexible(
             child: Row(
@@ -100,6 +118,16 @@ class StudentsPage extends StatelessWidget
               spacing: 8,
               children: [
                 Spacer(),
+                Flexible(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      context
+                          .read<StudentsBloc>()
+                          .add(StudentsEvent.assignAutoRoute());
+                    },
+                    child: Text("Auto Assign Student"),
+                  ),
+                ),
                 Flexible(
                   child: OutlinedButton(
                     onPressed: () {
