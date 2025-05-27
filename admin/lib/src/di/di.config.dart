@@ -76,7 +76,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i157.SplashPageBloc>(() => _i157.SplashPageBloc());
     gh.factory<_i531.AddDriverFormBloc>(() => _i531.AddDriverFormBloc());
     gh.factory<_i906.RegistrationBloc>(() => _i906.RegistrationBloc());
-    gh.factory<_i80.DashboardBloc>(() => _i80.DashboardBloc());
     gh.factory<_i1009.ParentBlocRepository>(
         () => _i1009.ParentBlocRepository());
     gh.factory<_i824.AddressDialogManager>(() => _i824.AddressDialogManager());
@@ -119,6 +118,8 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.GetGradesUseCase>(),
           gh<_i494.UserRoleUseCase>(),
         ));
+    gh.factory<_i80.DashboardBloc>(
+        () => _i80.DashboardBloc(gh<_i494.LogoutUseCase>()));
     gh.factory<_i907.RidesBloc>(() => _i907.RidesBloc(
           gh<_i494.UserRoleUseCase>(),
           gh<_i494.GetRidesUseCase>(),

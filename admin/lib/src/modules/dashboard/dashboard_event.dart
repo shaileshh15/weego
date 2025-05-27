@@ -9,4 +9,6 @@ class DashboardEvent with _$DashboardEvent {
 
   const factory DashboardEvent.changeNavbarState(bool collapseNavBarState) =
       _ChangeNavbarState;
+
+  const factory DashboardEvent.logout() = _Logout;
 }

@@ -179,10 +179,7 @@ class ScaffoldWithNavbar extends StatelessWidget with LogMixin {
                             PopupMenuItem(
                               child: const Text("Logout"),
                               onTap: () {
-                                context.router
-                                    .replaceAll([AuthenticationRoute()]);
-                                // debugPrint(tableController.selectedRows.toString());
-                                // debugPrint(tableController.selectedItems.toString());
+                                context.read<DashboardBloc>().add(DashboardEvent.logout());
                               },
                             ),
                           ],
