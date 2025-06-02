@@ -189,8 +189,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "roleError": MessageLookupByLibrary.simpleMessage(
       "Please enter a valid Role No.",
     ),
-    "rollNo": MessageLookupByLibrary.simpleMessage("Roll No."),
-    "rollNoPlaceHolder": MessageLookupByLibrary.simpleMessage("Enter Roll No."),
+    "rollNo": MessageLookupByLibrary.simpleMessage("Admission No."),
+    "rollNoPlaceHolder": MessageLookupByLibrary.simpleMessage(
+      "Enter Admission No.",
+    ),
     "route": MessageLookupByLibrary.simpleMessage("Route"),
     "routeId": MessageLookupByLibrary.simpleMessage("Route ID"),
     "routeName": MessageLookupByLibrary.simpleMessage("Route Name"),
@@ -233,9 +235,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLastNamePlaceholder": MessageLookupByLibrary.simpleMessage(
       "Enter Student Last name",
     ),
-    "studentRollNoLabel": MessageLookupByLibrary.simpleMessage(
-      "Student Roll No.",
-    ),
+    "studentRollNoLabel": MessageLookupByLibrary.simpleMessage("Admission No."),
     "student_id": MessageLookupByLibrary.simpleMessage("Student ID"),
     "student_name": MessageLookupByLibrary.simpleMessage("Student Name"),
     "students": MessageLookupByLibrary.simpleMessage("Students"),

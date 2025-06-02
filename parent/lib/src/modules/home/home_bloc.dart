@@ -15,8 +15,10 @@ part 'home_bloc.freezed.dart';
 
 @Injectable()
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
-  HomeBloc(this._getParentChildrenUseCase, this._roleUseCase, this._getStudentsUseCase, this.exceptionMessageMapper)
+  HomeBloc(this._getParentChildrenUseCase, this._roleUseCase,
+      this._getStudentsUseCase, this._getUserInfoUseCase)
       : super(const HomeState.initial()) {
+    exceptionMessageMapper = ExceptionMessageMapper();
     on<_LoadBusData>(_onLoadBusData);
     on<_LoadChildren>(_onLoadChildren);
     on<_Started>(_onStarted);
@@ -25,6 +27,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final GetStudentsUseCase _getStudentsUseCase;
   final GetParentChildrenUseCase _getParentChildrenUseCase;
   final UserRoleUseCase _roleUseCase;
+  final GetUserInfoUseCase _getUserInfoUseCase;
   late final ExceptionMessageMapper exceptionMessageMapper;
   Iterable<StudentInfo> query = [];
 
@@ -37,10 +40,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       estimatedArrivalTime: 25,
     );
 
-    await Future.delayed(const Duration(seconds: 2));
+    // await Future.delayed(const Duration(seconds: 2));
+    final userInfo = _fetchUserInfo();
+    final tripsWithStudents = await _fetchParentChild();
     emit(HomeState.loaded(
+        userInfo: userInfo,
         busLocation: busLocation,
-        children: await _fetchParentChild(),
+        children: tripsWithStudents.distinctBy((child) => child.student?.id),
+        trips: tripsWithStudents.map((e) => e.trip).whereType<Trip>().toList(),
         totalTrips: 68,
         arrivalTime: 25));
   }
@@ -56,10 +63,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         estimatedArrivalTime: 25,
       );
 
-      final children = state.mapOrNull(loaded: (state) => state.children);
       emit(HomeState.loaded(
+          userInfo: state.mapOrNull(loaded: (state) => state.userInfo) ??
+              _fetchUserInfo(),
           busLocation: busLocation,
-          children: children ?? [],
+          children: state.mapOrNull(loaded: (state) => state.children) ?? [],
+          trips: state.mapOrNull(loaded: (state) => state.trips) ?? [],
           totalTrips: 68,
           arrivalTime: 25));
     } catch (e) {
@@ -91,16 +100,19 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       //     imageUrl: 'assets/images/boy_avatar.png',
       //   ),
       // ];
-
+      final children = (state as _Loaded).children.isNotEmpty
+          ? (state as _Loaded).children
+          : await _fetchParentChild();
       emit(HomeState.loaded(
+        userInfo: state.mapOrNull(loaded: (state) => state.userInfo) ??
+            _fetchUserInfo(),
         busLocation: state.mapOrNull(loaded: (state) => state.busLocation) ??
             BusLocation(
                 busId: "dummy",
                 position: const LatLng(0, 0),
                 estimatedArrivalTime: 0),
-        children: (state as _Loaded).children.isNotEmpty
-            ? (state as _Loaded).children
-            : await _fetchParentChild(),
+        children: children,
+        trips: (state as _Loaded).trips,
         totalTrips: state.mapOrNull(loaded: (state) => state.totalTrips) ?? 68,
         arrivalTime:
             state.mapOrNull(loaded: (state) => state.arrivalTime) ?? 25,
@@ -118,19 +130,24 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         perPage: 100));
     return response.students;
   }
+
   Future<List<Child>> _fetchParentChild() async {
-    final response = await _getParentChildrenUseCase.execute(GetParentChildrenInput(
-        status: Status.scheduled,
-        page: 1,
-        perPage: 100));
-    return response.children.distinctBy((child) => child.student?.id);
+    final response = await _getParentChildrenUseCase.execute(
+        GetParentChildrenInput(
+            status: Status.scheduled, page: 1, perPage: 100));
+    return response.children;
   }
-  //
-  // Future<List<Child>> _fetchParentChilds() async {
-  //   final response = await _getParentChildrenUseCase.execute(GetParentChildrenInput(
-  //       status: Status.scheduled,
-  //       page: 1,
-  //       perPage: 100));
-  //   return response.children;
-  // }
+
+  User _fetchUserInfo() {
+    return _getUserInfoUseCase.execute(GetUserInfoInput()).userInfo;
+
+  }
+//
+// Future<List<Child>> _fetchParentChilds() async {
+//   final response = await _getParentChildrenUseCase.execute(GetParentChildrenInput(
+//       status: Status.scheduled,
+//       page: 1,
+//       perPage: 100));
+//   return response.children;
+// }
 }

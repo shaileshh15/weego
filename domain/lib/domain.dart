@@ -34,6 +34,9 @@ export 'src/usecase/students/delete_student_use_case.dart';
 export 'src/usecase/drivers/get_current_driver_trip_use_case.dart';
 export 'src/usecase/routes/get_route_use_case.dart';
 export 'src/usecase/routes/auto_assign_students_use_case.dart';
+export 'src/usecase/rides/send_absence_notification_use_case.dart';
+// export 'src/usecase/rides/get_marked_dates_use_case.dart';
+export 'src/usecase/submit_absence//submit_absence_use_case.dart';
 
 // export 'src/usecase/students/update_student_use_case.dart';
 // export 'src/usecase/students/delete_student_use_case.dart';
@@ -111,3 +114,4 @@ export 'src/entity/bus/bus_location.dart';
 export 'src/entity/bus/child.dart';
 export 'src/entity/routes/ride_routes.dart';
 export 'src/entity/rides/ride_detail.dart';
+export 'src/entity/absence/absence.dart';

@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:parent/src/modules/trip/trip_details_page.dart';
 import 'package:parent/src/navigation/app_router.dart';
 import 'package:shared/shared.dart';
+import 'package:timelines_plus/timelines_plus.dart';
 import 'home_bloc.dart';
 
 @RoutePage()
@@ -30,29 +32,27 @@ class HomePage extends StatelessWidget
       backgroundColor: context.theme.colorScheme.surfaceDim,
       appBar: AppBar(
         backgroundColor: context.theme.colorScheme.surfaceDim,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu),
-          onPressed: () {},
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Hey, Samantha!',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Row(
-              children: const [
-                Icon(Icons.location_on, color: Colors.green, size: 14),
-                SizedBox(width: 4),
-                Text(
-                  'No.57, Ramakrishanan Road, Ch-06',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-              ],
-            ),
-          ],
+        title: BlocBuilder<HomeBloc, HomeState>(
+          builder: (context, state) {
+            return state.maybeWhen(
+              loaded: (userInfo, _, __, ___, ____, _____) {
+                return Row(
+                  children: [
+                    Text(
+                      "Hello, ${userInfo.displayName}",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                      textAlign: TextAlign.start,
+                    ),
+                    Spacer()
+                  ],
+                );
+              },
+              orElse: () {
+                // Fallback for when user info is not loaded
+                return const Text("Loading...");
+              },
+            );
+          },
         ),
         actions: [
           IconButton(
@@ -68,7 +68,7 @@ class HomePage extends StatelessWidget
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Overview',
+                'Trip Information',
                 style: TextStyle().styleProximaNova(
                   context,
                   fontSize: 18,
@@ -76,17 +76,17 @@ class HomePage extends StatelessWidget
                   color: context.theme.colorScheme.onSurface,
                 ),
               ),
-              _buildOverviewSection(),
+              // _buildOverviewSection(),
               const SizedBox(height: 24),
-              Text(
-                'Children information',
-                style: TextStyle().styleProximaNova(
-                  context,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: context.theme.colorScheme.onSurface,
-                ),
-              ),
+              // Text(
+              //   'Children information',
+              //   style: TextStyle().styleProximaNova(
+              //     context,
+              //     fontSize: 18,
+              //     fontWeight: FontWeight.bold,
+              //     color: context.theme.colorScheme.onSurface,
+              //   ),
+              // ),
               _buildChildrenSection(context),
               const SizedBox(height: 24),
               Row(
@@ -102,14 +102,13 @@ class HomePage extends StatelessWidget
                   ),
                   const Spacer(),
                   TextButton(
-                    onPressed: () {
-                    },
+                    onPressed: () {},
                     child: const Text('See all'),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              // _buildMapSection(),
+              TripTimelineWidget(context),
             ],
           ),
         ),
@@ -121,7 +120,7 @@ class HomePage extends StatelessWidget
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         return state.maybeWhen(
-          loaded: (busLocation, _, totalTrips, arrivalTime) {
+          loaded: (userInfo, busLocation, _, trips, totalTrips, arrivalTime) {
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -208,7 +207,7 @@ class HomePage extends StatelessWidget
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         return state.maybeWhen(
-          loaded: (busLocation, children, _, __) {
+          loaded: (user, busLocation, children, trips, _, __) {
             return Column(
               children: children
                   .map((child) => _buildChildCard(context, child))
@@ -226,99 +225,372 @@ class HomePage extends StatelessWidget
   Widget _buildChildCard(BuildContext context, Child child) {
     // final isSelected = child.name == 'Mangesh Chandea'; // For demo purposes
 
-    return Card(
-      color: context.theme.cardColor,
-      elevation: 1,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Column(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  child: ClipOval(
-                    child: Icon(Icons.person),
-                  ),
+    return GestureDetector(
+      onTap: () {
+        context.router.navigate(StudentProfileRoute(studentId: child.student?.id ?? 0, student: child.student ?? const StudentInfo()));
+      },
+      child: Card(
+        color: context.theme.cardColor,
+        elevation: 1,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundImage: NetworkImage(
+                  "https://cdn.pixabay.com/photo/2024/09/01/05/47/ai-generated-9012953_1280.jpg",
                 ),
-                SizedBox(
-                  height: 80,
-                )
-              ],
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    child.student?.fullName ?? "",
-                    style: const TextStyle().styleProximaNova(
-                      context,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: context.theme.colorScheme.onSurface,
-                    ),
-                  ),
-                  Text(
-                    "School", //child.school
-                    style: const TextStyle(color: Colors.blue),
-                  ),
-                  Text(
-                    'Class: ${child.student?.gradeSection?.label ?? ""}',
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                  Text(
-                    'Today\'s bus: ', //${child.busNumber}
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: Colors.grey,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        // child.status == BusStatus.running
-                        //     ? 'Bus is running'
-                        //:
-                        'In School',
-                        style: TextStyle(
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                // child: ClipOval(
+                //   child: Icon(Icons.person),
+                // ),
               ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                // context.router.navigate(TrackingMapRoute(tripId: child.trip?.id ?? 32));
-                context.router.navigate(TripDetailsRoute(studentId: child.student?.id ?? 0));
-              },
-              style: ButtonStyle().elevatedButtonStyleSecondarySm(context),
-              child: const Text('Track Bus'),
-            )
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      child.student?.fullName ?? "",
+                      style: const TextStyle().styleProximaNova(
+                        context,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: context.theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      'Class: ${child.student?.grade ?? ""}',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    Text(
+                      'Today\'s bus: ', //${child.busNumber}
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: child.status == BusStatus.running.serverValue
+                                ? Colors.green
+                                : Colors.yellow,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          child.status == BusStatus.running.serverValue
+                              ? 'Bus is running'
+                              : 'In School',
+                          style: TextStyle(
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  context.router.navigate(TrackingMapRoute(
+                      tripId: child.trip?.id ?? 32,
+                      studentId: child.student?.id ?? 0));
+                  // context.router.navigate(TripDetailsRoute(studentId: child.student?.id ?? 0));
+                },
+                style: ButtonStyle().elevatedButtonStyleSecondarySm(context),
+                child: const Text('Track Bus'),
+              )
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget TripTimelineWidget(BuildContext context) {
+    return BlocBuilder<HomeBloc, HomeState>(
+      builder: (context, state) {
+        return state.maybeWhen(
+          loaded: (_, __, children, trips, ___, ____) {
+            if (trips.isEmpty) {
+              return const Center(child: Text('No trips available'));
+            }
+
+            return FixedTimeline.tileBuilder(
+              theme: TimelineThemeData(
+                nodePosition: 0,
+                color: Colors.grey.shade300,
+                indicatorTheme: const IndicatorThemeData(
+                  size: 20.0,
+                ),
+                connectorTheme: const ConnectorThemeData(
+                  thickness: 2.5,
+                ),
+              ),
+              builder: TimelineTileBuilder.connected(
+                connectionDirection: ConnectionDirection.before,
+                itemCount: trips.length,
+                contentsBuilder: (_, index) {
+                  final trip = trips[index];
+                  final child = children.firstWhere(
+                        (c) => c.trip?.id == trip.id,
+                    orElse: () => Child(student: null, trip: null, status: ''),
+                  );
+                  return _buildTripCard(context, trip, child);
+                },
+                indicatorBuilder: (_, index) {
+                  final trip = trips[index];
+                  return _buildIndicator(trip);
+                },
+                connectorBuilder: (_, index, connectorType) {
+                  return const SolidLineConnector();
+                },
+                firstConnectorBuilder: (_) => Container(),
+                lastConnectorBuilder: (_) => Container(),
+              ),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (message) => Center(child: Text('Error: $message')),
+          orElse: () => const Center(child: Text('No trip data available')),
+        );
+      },
+    );
+  }
+
+  Widget _buildIndicator(Trip trip) {
+    final status = trip.status;
+
+    Color statusColor;
+    IconData statusIcon;
+
+    switch (status) {
+      case 'started':
+        statusColor = Colors.green;
+        statusIcon = Icons.directions_bus;
+        break;
+      case 'scheduled':
+        statusColor = Colors.orange;
+        statusIcon = Icons.schedule;
+        break;
+      case 'ended':
+        statusColor = Colors.blue;
+        statusIcon = Icons.check_circle;
+        break;
+      case 'cancelled':
+        statusColor = Colors.red;
+        statusIcon = Icons.cancel;
+        break;
+      default:
+        statusColor = Colors.grey;
+        statusIcon = Icons.help_outline;
+    }
+
+    return DotIndicator(
+      size: 30.0,
+      color: statusColor,
+      child: Icon(
+        statusIcon,
+        color: Colors.white,
+        size: 16.0,
+      ),
+    );
+  }
+
+  Widget _buildTripCard(BuildContext context, Trip trip, Child child) {
+    final startTime = _formatTime(trip.startedAt);
+    final endTime = _formatTime(trip.endedAt);
+    final status = trip.status;
+    final isActive = status == Status.started.serverValue;
+
+    Color statusColor;
+
+    switch (status) {
+      case 'started':
+        statusColor = Colors.green;
+        break;
+      case 'scheduled':
+        statusColor = Colors.orange;
+        break;
+      case 'ended':
+        statusColor = Colors.blue;
+        break;
+      case 'cancelled':
+        statusColor = Colors.red;
+        break;
+      default:
+        statusColor = Colors.grey;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 0, bottom: 16.0),
+      child: Card(
+        elevation: 1,
+        color: context.theme.cardColor,
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    '${_formatDate(trip.scheduledAt)} • $startTime to $endTime',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _getStatusText(status),
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (child.student != null)
+                _buildStudentInfo(context, child),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'Unknown source',
+                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const Icon(Icons.flag, size: 14, color: Colors.grey),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      trip.endLatitude ?? 'Unknown destination',
+                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              if (isActive) ...[
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(36),
+                  ),
+                  child: const Text('Track Now'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStudentInfo(BuildContext context, Child child) {
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundImage: const NetworkImage(
+            "https://cdn.pixabay.com/photo/2024/09/01/05/47/ai-generated-9012953_1280.jpg",
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                child.student?.fullName ?? 'Unknown Student',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+              if (child.student?.grade != null)
+                Text(
+                  'Grade ${child.student?.grade}',
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _formatTime(String? timeString) {
+    if (timeString == null) return 'N/A';
+    try {
+      final format = DateFormat('HH:mm:ss');
+      final dateTime = format.parse(timeString);
+      return DateFormat('h:mm a').format(dateTime);
+    } catch (e) {
+      return timeString;
+    }
+  }
+
+  String _formatDate(String? dateString) {
+    if (dateString == null) return 'N/A';
+    try {
+      final format = DateFormat('yyyy-MM-dd');
+      final dateTime = format.parse(dateString);
+      return DateFormat('MMM d').format(dateTime);
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  String _getStatusText(String status) {
+    switch (status) {
+      case 'started':
+        return 'In Progress';
+      case 'scheduled':
+        return 'Upcoming';
+      case 'ended':
+        return 'Completed';
+      case 'cancelled':
+        return 'Cancelled';
+      default:
+        return 'Unknown';
+    }
   }
 
   Widget _buildMapSection() {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         return state.maybeWhen(
-          loaded: (busLocation, _, __, ___) {
+          loaded: (userInfo, busLocation, _, trips, __, ___) {
             return Container(
               height: 300,
               decoration: BoxDecoration(

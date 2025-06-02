@@ -1,6 +1,7 @@
 // Repository with address components parsing
 import 'dart:convert';
 import 'package:domain/domain.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
@@ -9,6 +10,7 @@ import 'package:shared/shared.dart';
 class GoogleMapsRepositoryImpl with LogMixin implements GoogleMapsRepository {
   final String apiKey = "AIzaSyCVfH11gvDSk75rFSG_A-Fpsp6iwkzOJ5E";
   final String baseUrl = 'https://maps.googleapis.com/maps/api/place';
+
   // https://places.googleapis.com/v1/places/ChIJj61dQgK6j4AR4GeTYWZsKWw?fields=id,displayName&key=YOUR_API_KEY
   GoogleMapsRepositoryImpl();
 
@@ -42,9 +44,21 @@ class GoogleMapsRepositoryImpl with LogMixin implements GoogleMapsRepository {
 
   @override
   Future<Place> getPlaceDetails(String placeId) async {
-    final url = '$baseUrl/details/json?place_id=$placeId&fields=formatted_address,geometry,name,address_component&key=$apiKey';
-
-    final response = await http.get(Uri.parse(url));
+    String proxyURL = "https://cors-anywhere.herokuapp.com/";
+    final apiURL =
+        '$baseUrl/details/json?place_id=$placeId&fields=formatted_address,geometry,name,address_component&key=$apiKey';
+    String url = kIsWeb ? proxyURL + apiURL : apiURL;
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Access-Control-Allow-Origin': '*', // Required for CORS support to work
+      "Access-Control-Allow-Credentials":
+      "true", // Required for cookies, authorization headers with HTTPS
+      "Access-Control-Allow-Headers":
+      "Origin,Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,locale",
+      "Access-Control-Allow-Methods": "GET,POST, OPTIONS"
+    };
+    final response = await http.get(Uri.parse(url),headers: headers);
 
     if (response.statusCode == 200) {
       final Map<String, dynamic> data = json.decode(response.body);

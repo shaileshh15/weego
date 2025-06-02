@@ -50,4 +50,5 @@ extension StringExtensions on String {
     // check if the string contains the substring
     return contains(str);
   }
+
 }

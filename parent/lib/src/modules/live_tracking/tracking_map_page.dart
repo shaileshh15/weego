@@ -3,7 +3,11 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:parent/src/modules/live_tracking/student_info/student_info_widget.dart';
+import 'package:parent/src/modules/live_tracking/trip_timeline/trip_timeline_widget.dart';
 import 'package:shared/shared.dart';
+import 'action_buttons/action_buttons_widget.dart';
+import 'bus_info/bus_info_widget.dart';
 import 'tracking_bloc.dart';
 import 'tracking_progress_indicator.dart';
 
@@ -12,11 +16,14 @@ class TrackingMapPage extends StatelessWidget
     with LogMixin
     implements AutoRouteWrapper {
   final int tripId;
+  final int studentId;
+
   //final String viewId = 'map_view_${DateTime.now().millisecondsSinceEpoch}';
 
   TrackingMapPage({
     super.key,
     required this.tripId,
+    required this.studentId,
   });
 
   @override
@@ -47,7 +54,10 @@ class TrackingMapPage extends StatelessWidget
         }
         return Scaffold(
           appBar: AppBar(
-            title: Text('Live Vehicle Trip $tripId '),
+            title: Text(
+              DateTime.now()
+                  .toStringWithFormat(DateTimeFormatConstants.uiLongDateTime),
+            ),
             actions: [
               IconButton(
                 icon: const Icon(Icons.stop),
@@ -88,13 +98,51 @@ class TrackingMapPage extends StatelessWidget
                   right: 16,
                   child: TrackingProgressIndicator(progress: state.progress),
                 ),
+
+              DraggableScrollableSheet(
+                initialChildSize: 0.5,
+                minChildSize: 0.25,
+                maxChildSize: 0.85,
+                builder: (context, scrollController) {
+                  return Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      controller: scrollController,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          // Drag handle indicator
+                          DragHandleWidget(),
+
+                          // Action buttons row
+                          ActionButtonsWidget(),
+
+                          // Bus info section
+                          BusInfoWidget(),
+
+                          // Student info section
+                          StudentInfoWidget(),
+
+                          // Trip timeline section
+                          TripTimelineWidget(),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         );
       },
     );
   }
-
 
   Widget _buildConnectionIndicator(WebSocketStatus status) {
     Color color;
@@ -156,7 +204,6 @@ class TrackingMapPage extends StatelessWidget
     );
   }
 
-
   CameraPosition _getCameraPosition(TrackingState state) {
     // logD("State $state");
     if (state.plannedRoute.isNotEmpty) {
@@ -176,12 +223,36 @@ class TrackingMapPage extends StatelessWidget
     }
   }
 
+
+
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
       create: (context) => getIt<TrackingBloc>()
         ..add(TrackingEvent.plannedRouteLoaded([], tripId)),
       child: this,
+    );
+  }
+}
+
+
+class DragHandleWidget extends StatelessWidget {
+  const DragHandleWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12.0, bottom: 8.0),
+        child: Container(
+          width: 40,
+          height: 4,
+          decoration: BoxDecoration(
+            color: Colors.grey[300],
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
     );
   }
 }

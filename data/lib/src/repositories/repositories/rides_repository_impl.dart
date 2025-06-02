@@ -38,6 +38,11 @@ class RidesRepositoryImpl with LogMixin implements RidesRepository {
   }
 
   @override
+  Future<void> markAbsentStudentsForDay(List<int> studentIds) async {
+     await _appApiService.markAbsentStudentsForDay(studentIds);
+  }
+
+  @override
   Future<RideDetail> getRide(int rideId) async {
     final output = await _appApiService.fetchRide(rideId.toString());
     return output.data ?? RideDetail();

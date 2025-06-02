@@ -39,8 +39,15 @@
   <script src="https://cdn.jsdelivr.net/npm/@googlemaps/markerclusterer@2.5.3/dist/index.umd.min.js"></script>
 <!--  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCVfH11gvDSk75rFSG_A-Fpsp6iwkzOJ5E&libraries=drawing"></script>-->
 <!--  <script-->
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCWfKoNvXypVb9BsM8pW5_IchI-iT2CMps&libraries=places,directions"></script>
+<!--  <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCWfKoNvXypVb9BsM8pW5_IchI-iT2CMps&libraries=places,directions"></script>-->
   <link rel="manifest" href="manifest.json">
+  <script>
+    window.placesReady = false;
+    function initPlaces() {
+      window.placesReady = true;
+    }
+  </script>
+  <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCWfKoNvXypVb9BsM8pW5_IchI-iT2CMps&libraries=places,directions"></script>
 <!--          src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCVfH11gvDSk75rFSG_A-Fpsp6iwkzOJ5E&libraries=drawing&callback=Function.prototype&loading=async">-->
 <!--  </script>-->
 </head>

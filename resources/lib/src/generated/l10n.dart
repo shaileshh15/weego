@@ -890,10 +890,10 @@ class S {
     );
   }
 
-  /// `Enter Roll No.`
+  /// `Enter Admission No.`
   String get rollNoPlaceHolder {
     return Intl.message(
-      'Enter Roll No.',
+      'Enter Admission No.',
       name: 'rollNoPlaceHolder',
       desc: '',
       args: [],
@@ -935,9 +935,9 @@ class S {
     return Intl.message('Guardian', name: 'guardian', desc: '', args: []);
   }
 
-  /// `Roll No.`
+  /// `Admission No.`
   String get rollNo {
-    return Intl.message('Roll No.', name: 'rollNo', desc: '', args: []);
+    return Intl.message('Admission No.', name: 'rollNo', desc: '', args: []);
   }
 
   /// `First Name`
@@ -955,10 +955,10 @@ class S {
     );
   }
 
-  /// `Student Roll No.`
+  /// `Admission No.`
   String get studentRollNoLabel {
     return Intl.message(
-      'Student Roll No.',
+      'Admission No.',
       name: 'studentRollNoLabel',
       desc: '',
       args: [],

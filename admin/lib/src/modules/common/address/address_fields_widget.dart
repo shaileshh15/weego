@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared/shared.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../google_places/widgets/simple_places_dialog.dart';
+import 'address_search_content.dart' as sdk;
 import 'address_dialog_manager.dart';
 
 class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  with LogMixin{
@@ -48,7 +50,8 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
       runSpacing: 20,
       children: [
         GestureDetector(
-          onTap: () => _showAddressDialog(context),
+          //onTap: () => _showAddressDialog(context),
+          onTap: () async => selectAddress(context),
           child: AbsorbPointer(
             child: TextFieldWithLabel(
               label: 'Address',
@@ -125,6 +128,66 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
         ),
       ],
     );
+  }
+
+  // Future<void> _showPlacesDialog(BuildContext context) async {
+  //   final result = await SimplePlacesDialog.show(context);
+  //   if (result != null) {
+  //     logD("result : $result");
+  //     // setState(() {
+  //     //   _selectedPlace = result;
+  //     // });
+  //   }
+  // }
+
+  Future<sdk.Place?> showAddressSelectionDialog(BuildContext context) async {
+    return showDialog<sdk.Place>(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          child: sdk.AddressSearchContent(),
+        );
+      },
+    );
+  }
+
+  void selectAddress(BuildContext context) async {
+    final sdk.Place? selectedPlace = await showAddressSelectionDialog(context);
+    if (selectedPlace != null) {
+      // Use the selected place data
+      print('Selected place: ${selectedPlace.name}');
+      print('Address: ${selectedPlace.address}');
+      print('Coordinates: ${selectedPlace.latitude}, ${selectedPlace.longitude}');
+
+      // final streetAddress = [
+      //   selectedPlace.streetNumber,
+      //   selectedPlace.street,
+      // ].where((element) => element != null && element.isNotEmpty).join(' ');
+      final address = Address(
+        addressLine1: selectedPlace.address,
+        addressLine2: selectedPlace.address2,
+        area: selectedPlace.area,
+        city: selectedPlace.city ?? "",
+        pinCode: selectedPlace.zipCode ?? "",
+        //area: selectedPlace. ?? "",
+        state: selectedPlace.state ?? "",
+        country: selectedPlace.country ?? "",
+      );
+      // Update the entire address object in one event
+      if (context.mounted && onAddressChanged != null) {
+        // Debug log
+        Tuple2<Address, LatLng> tuple = Tuple2(
+          address,
+          LatLng(selectedPlace.latitude, selectedPlace.longitude),
+        );
+        onAddressChanged!(tuple);
+      }
+    }
   }
 
   Future<void> _showAddressDialog(BuildContext context) async {

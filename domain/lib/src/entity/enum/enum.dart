@@ -79,7 +79,14 @@ enum BottomTab {
   // }
 }
 
-enum BusStatus { running, inSchool }
+enum BusStatus {
+  running("running"),
+  inSchool("inSchool");
+
+  const BusStatus(this.serverValue);
+
+  final String serverValue;
+}
 
 enum VehicleType {
   suv("suv"),
@@ -116,7 +123,6 @@ enum VehicleStatus {
   final String sererValue;
 }
 
-
 enum BooleanEnum {
   True("true"),
   False("false");
@@ -141,3 +147,9 @@ enum Status {
 }
 
 enum WebSocketStatus { connecting, connected, disconnected }
+
+enum AbsenceCategory {
+  firstHalf,
+  secondHalf,
+  fullDay
+}

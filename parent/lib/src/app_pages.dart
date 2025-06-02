@@ -15,4 +15,6 @@ export 'package:parent/src/modules/chat/chat_page.dart';
 export 'package:parent/src/modules/chat/chat_tab.dart';
 export 'package:parent/src/modules/live_tracking/tracking_map_page.dart';
 export 'package:parent/src/modules/trip/trip_details_page.dart';
+export 'package:parent/src/modules/student_profile/student_profile_page.dart';
+export 'package:parent/src/modules/absence/absence_page.dart';
 

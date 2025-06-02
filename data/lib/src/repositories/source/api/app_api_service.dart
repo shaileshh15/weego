@@ -29,7 +29,7 @@ class AppApiService with LogMixin {
       method: RestMethod.post,
       path: '/auth/login',
       body: {
-        "user": {'email': emailOrPhone, 'password': password}
+        'email': emailOrPhone, 'password': password, 'remember_me': false
       },
       decoder: AuthResponseData.fromJson,
     );
@@ -202,6 +202,17 @@ class AppApiService with LogMixin {
     );
   }
 
+  Future<DataResponse> submitAbsence(
+      int studentId) async {
+    return _authAppServerApiClient.request(
+      method: RestMethod.post,
+      path: '/trips/$studentId/mark_absent_students',
+      successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
+      errorResponseMapperType: ErrorResponseMapperType.jsonObject,
+      // decoder: Child.fromJson,
+    );
+  }
+
   Future<DataListResponse<Child>> fetchStudentTrips(
       int studentId, Status status, int page, int perPage) async {
     return _authAppServerApiClient.request(
@@ -356,6 +367,15 @@ class AppApiService with LogMixin {
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
     );
   }
+
+  Future<DataResponse> markAbsentStudentsForDay(List<int> studentIds) async {
+    return _authAppServerApiClient.request(
+      method: RestMethod.post,
+        path: '/trips/mark_absent_students_for_day',
+        successResponseMapperType: SuccessResponseMapperType.empty,
+        errorResponseMapperType: ErrorResponseMapperType.jsonObject,
+    );
+}
 
   Future<DataListResponse<Ride>> fetchAllRides(
       int? schoolId, String? search, int page, int perPage) async {

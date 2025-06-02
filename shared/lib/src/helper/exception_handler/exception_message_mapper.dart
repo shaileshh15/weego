@@ -3,7 +3,7 @@ import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
 @Injectable()
-class ExceptionMessageMapper {
+class ExceptionMessageMapper with LogMixin {
   const ExceptionMessageMapper();
 
   String map(AppException appException) {
@@ -69,17 +69,16 @@ class ExceptionMessageMapper {
       return null;
     }
     if (error?.errorArray is Map<String, String>) {
-      return error?.generalMessage;
+      return error?.generalMessage ?? "";
     }
-    if (error?.errorArray is Map<String, List<String>>) {
+    if (error?.errorArray is Map<String, dynamic>) {
       final buffer = StringBuffer();
       error?.errorArray!.forEach((field, messages) {
         buffer.writeln('$field:');
         for (var message in messages) {
-          buffer.writeln('- $message');
+          buffer.writeln('  - $message');
         }
       });
-
       return buffer.toString();
     }
     return null;

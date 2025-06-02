@@ -409,8 +409,13 @@ mixin _$HomeState {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)
+    required TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)
         loaded,
     required TResult Function(String message) error,
   }) =>
@@ -419,8 +424,13 @@ mixin _$HomeState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult? Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult? Function(String message)? error,
   }) =>
@@ -429,8 +439,13 @@ mixin _$HomeState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -520,8 +535,13 @@ class _$InitialImpl implements _Initial {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)
+    required TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -533,8 +553,13 @@ class _$InitialImpl implements _Initial {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult? Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -546,8 +571,13 @@ class _$InitialImpl implements _Initial {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -640,8 +670,13 @@ class _$LoadingImpl implements _Loading {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)
+    required TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -653,8 +688,13 @@ class _$LoadingImpl implements _Loading {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult? Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -666,8 +706,13 @@ class _$LoadingImpl implements _Loading {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -727,11 +772,14 @@ abstract class _$$LoadedImplCopyWith<$Res> {
       __$$LoadedImplCopyWithImpl<$Res>;
   @useResult
   $Res call(
-      {BusLocation busLocation,
+      {User userInfo,
+      BusLocation busLocation,
       List<Child> children,
+      List<Trip> trips,
       int totalTrips,
       int arrivalTime});
 
+  $UserCopyWith<$Res> get userInfo;
   $BusLocationCopyWith<$Res> get busLocation;
 }
 
@@ -746,12 +794,18 @@ class __$$LoadedImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? userInfo = null,
     Object? busLocation = null,
     Object? children = null,
+    Object? trips = null,
     Object? totalTrips = null,
     Object? arrivalTime = null,
   }) {
     return _then(_$LoadedImpl(
+      userInfo: null == userInfo
+          ? _value.userInfo
+          : userInfo // ignore: cast_nullable_to_non_nullable
+              as User,
       busLocation: null == busLocation
           ? _value.busLocation
           : busLocation // ignore: cast_nullable_to_non_nullable
@@ -760,6 +814,10 @@ class __$$LoadedImplCopyWithImpl<$Res>
           ? _value._children
           : children // ignore: cast_nullable_to_non_nullable
               as List<Child>,
+      trips: null == trips
+          ? _value._trips
+          : trips // ignore: cast_nullable_to_non_nullable
+              as List<Trip>,
       totalTrips: null == totalTrips
           ? _value.totalTrips
           : totalTrips // ignore: cast_nullable_to_non_nullable
@@ -769,6 +827,14 @@ class __$$LoadedImplCopyWithImpl<$Res>
           : arrivalTime // ignore: cast_nullable_to_non_nullable
               as int,
     ));
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $UserCopyWith<$Res> get userInfo {
+    return $UserCopyWith<$Res>(_value.userInfo, (value) {
+      return _then(_value.copyWith(userInfo: value));
+    });
   }
 
   @override
@@ -784,12 +850,17 @@ class __$$LoadedImplCopyWithImpl<$Res>
 
 class _$LoadedImpl implements _Loaded {
   const _$LoadedImpl(
-      {required this.busLocation,
+      {required this.userInfo,
+      required this.busLocation,
       required final List<Child> children,
+      required final List<Trip> trips,
       required this.totalTrips,
       required this.arrivalTime})
-      : _children = children;
+      : _children = children,
+        _trips = trips;
 
+  @override
+  final User userInfo;
   @override
   final BusLocation busLocation;
   final List<Child> _children;
@@ -800,6 +871,14 @@ class _$LoadedImpl implements _Loaded {
     return EqualUnmodifiableListView(_children);
   }
 
+  final List<Trip> _trips;
+  @override
+  List<Trip> get trips {
+    if (_trips is EqualUnmodifiableListView) return _trips;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_trips);
+  }
+
   @override
   final int totalTrips;
   @override
@@ -807,7 +886,7 @@ class _$LoadedImpl implements _Loaded {
 
   @override
   String toString() {
-    return 'HomeState.loaded(busLocation: $busLocation, children: $children, totalTrips: $totalTrips, arrivalTime: $arrivalTime)';
+    return 'HomeState.loaded(userInfo: $userInfo, busLocation: $busLocation, children: $children, trips: $trips, totalTrips: $totalTrips, arrivalTime: $arrivalTime)';
   }
 
   @override
@@ -815,9 +894,12 @@ class _$LoadedImpl implements _Loaded {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$LoadedImpl &&
+            (identical(other.userInfo, userInfo) ||
+                other.userInfo == userInfo) &&
             (identical(other.busLocation, busLocation) ||
                 other.busLocation == busLocation) &&
             const DeepCollectionEquality().equals(other._children, _children) &&
+            const DeepCollectionEquality().equals(other._trips, _trips) &&
             (identical(other.totalTrips, totalTrips) ||
                 other.totalTrips == totalTrips) &&
             (identical(other.arrivalTime, arrivalTime) ||
@@ -825,8 +907,14 @@ class _$LoadedImpl implements _Loaded {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, busLocation,
-      const DeepCollectionEquality().hash(_children), totalTrips, arrivalTime);
+  int get hashCode => Object.hash(
+      runtimeType,
+      userInfo,
+      busLocation,
+      const DeepCollectionEquality().hash(_children),
+      const DeepCollectionEquality().hash(_trips),
+      totalTrips,
+      arrivalTime);
 
   @JsonKey(ignore: true)
   @override
@@ -839,12 +927,18 @@ class _$LoadedImpl implements _Loaded {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)
+    required TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)
         loaded,
     required TResult Function(String message) error,
   }) {
-    return loaded(busLocation, children, totalTrips, arrivalTime);
+    return loaded(
+        userInfo, busLocation, children, trips, totalTrips, arrivalTime);
   }
 
   @override
@@ -852,12 +946,18 @@ class _$LoadedImpl implements _Loaded {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult? Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult? Function(String message)? error,
   }) {
-    return loaded?.call(busLocation, children, totalTrips, arrivalTime);
+    return loaded?.call(
+        userInfo, busLocation, children, trips, totalTrips, arrivalTime);
   }
 
   @override
@@ -865,14 +965,20 @@ class _$LoadedImpl implements _Loaded {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
     if (loaded != null) {
-      return loaded(busLocation, children, totalTrips, arrivalTime);
+      return loaded(
+          userInfo, busLocation, children, trips, totalTrips, arrivalTime);
     }
     return orElse();
   }
@@ -917,13 +1023,17 @@ class _$LoadedImpl implements _Loaded {
 
 abstract class _Loaded implements HomeState {
   const factory _Loaded(
-      {required final BusLocation busLocation,
+      {required final User userInfo,
+      required final BusLocation busLocation,
       required final List<Child> children,
+      required final List<Trip> trips,
       required final int totalTrips,
       required final int arrivalTime}) = _$LoadedImpl;
 
+  User get userInfo;
   BusLocation get busLocation;
   List<Child> get children;
+  List<Trip> get trips;
   int get totalTrips;
   int get arrivalTime;
   @JsonKey(ignore: true)
@@ -997,8 +1107,13 @@ class _$ErrorImpl implements _Error {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)
+    required TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -1010,8 +1125,13 @@ class _$ErrorImpl implements _Error {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult? Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -1023,8 +1143,13 @@ class _$ErrorImpl implements _Error {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(BusLocation busLocation, List<Child> children,
-            int totalTrips, int arrivalTime)?
+    TResult Function(
+            User userInfo,
+            BusLocation busLocation,
+            List<Child> children,
+            List<Trip> trips,
+            int totalTrips,
+            int arrivalTime)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),

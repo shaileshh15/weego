@@ -20,6 +20,7 @@ mixin _$TrackingEvent {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -34,6 +35,7 @@ mixin _$TrackingEvent {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -47,6 +49,7 @@ mixin _$TrackingEvent {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -61,6 +64,7 @@ mixin _$TrackingEvent {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -73,6 +77,7 @@ mixin _$TrackingEvent {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -85,6 +90,7 @@ mixin _$TrackingEvent {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -180,6 +186,7 @@ class _$StartTrackingImpl implements _StartTracking {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -197,6 +204,7 @@ class _$StartTrackingImpl implements _StartTracking {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -213,6 +221,7 @@ class _$StartTrackingImpl implements _StartTracking {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -233,6 +242,7 @@ class _$StartTrackingImpl implements _StartTracking {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -248,6 +258,7 @@ class _$StartTrackingImpl implements _StartTracking {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -263,6 +274,7 @@ class _$StartTrackingImpl implements _StartTracking {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -353,6 +365,7 @@ class _$StopTrackingImpl implements _StopTracking {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -370,6 +383,7 @@ class _$StopTrackingImpl implements _StopTracking {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -386,6 +400,7 @@ class _$StopTrackingImpl implements _StopTracking {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -406,6 +421,7 @@ class _$StopTrackingImpl implements _StopTracking {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -421,6 +437,7 @@ class _$StopTrackingImpl implements _StopTracking {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -436,6 +453,7 @@ class _$StopTrackingImpl implements _StopTracking {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -457,6 +475,187 @@ abstract class _StopTracking implements TrackingEvent {
   int get tripId;
   @JsonKey(ignore: true)
   _$$StopTrackingImplCopyWith<_$StopTrackingImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$FetchTripDetailsImplCopyWith<$Res> {
+  factory _$$FetchTripDetailsImplCopyWith(_$FetchTripDetailsImpl value,
+          $Res Function(_$FetchTripDetailsImpl) then) =
+      __$$FetchTripDetailsImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int studentId});
+}
+
+/// @nodoc
+class __$$FetchTripDetailsImplCopyWithImpl<$Res>
+    extends _$TrackingEventCopyWithImpl<$Res, _$FetchTripDetailsImpl>
+    implements _$$FetchTripDetailsImplCopyWith<$Res> {
+  __$$FetchTripDetailsImplCopyWithImpl(_$FetchTripDetailsImpl _value,
+      $Res Function(_$FetchTripDetailsImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? studentId = null,
+  }) {
+    return _then(_$FetchTripDetailsImpl(
+      null == studentId
+          ? _value.studentId
+          : studentId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$FetchTripDetailsImpl implements _FetchTripDetails {
+  const _$FetchTripDetailsImpl(this.studentId);
+
+  @override
+  final int studentId;
+
+  @override
+  String toString() {
+    return 'TrackingEvent.fetchTripDetails(studentId: $studentId)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$FetchTripDetailsImpl &&
+            (identical(other.studentId, studentId) ||
+                other.studentId == studentId));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, studentId);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$FetchTripDetailsImplCopyWith<_$FetchTripDetailsImpl> get copyWith =>
+      __$$FetchTripDetailsImplCopyWithImpl<_$FetchTripDetailsImpl>(
+          this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(int tripId) startTracking,
+    required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
+    required TResult Function(Location location) locationUpdated,
+    required TResult Function(double progress) progressUpdated,
+    required TResult Function(List<Location> route, int tripId)
+        plannedRouteLoaded,
+    required TResult Function(String message) errorOccurred,
+    required TResult Function(GoogleMapController controller, int tripId)
+        mapControllerCreated,
+    required TResult Function(WebSocketStatus status) socketStatusChanged,
+  }) {
+    return fetchTripDetails(studentId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(int tripId)? startTracking,
+    TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
+    TResult? Function(Location location)? locationUpdated,
+    TResult? Function(double progress)? progressUpdated,
+    TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
+    TResult? Function(String message)? errorOccurred,
+    TResult? Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult? Function(WebSocketStatus status)? socketStatusChanged,
+  }) {
+    return fetchTripDetails?.call(studentId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(int tripId)? startTracking,
+    TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
+    TResult Function(Location location)? locationUpdated,
+    TResult Function(double progress)? progressUpdated,
+    TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
+    TResult Function(String message)? errorOccurred,
+    TResult Function(GoogleMapController controller, int tripId)?
+        mapControllerCreated,
+    TResult Function(WebSocketStatus status)? socketStatusChanged,
+    required TResult orElse(),
+  }) {
+    if (fetchTripDetails != null) {
+      return fetchTripDetails(studentId);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(_StartTracking value) startTracking,
+    required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
+    required TResult Function(_LocationUpdated value) locationUpdated,
+    required TResult Function(_ProgressUpdated value) progressUpdated,
+    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
+    required TResult Function(_ErrorOccurred value) errorOccurred,
+    required TResult Function(_MapControllerCreated value) mapControllerCreated,
+    required TResult Function(_SocketStatusChanged value) socketStatusChanged,
+  }) {
+    return fetchTripDetails(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(_StartTracking value)? startTracking,
+    TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
+    TResult? Function(_LocationUpdated value)? locationUpdated,
+    TResult? Function(_ProgressUpdated value)? progressUpdated,
+    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
+    TResult? Function(_ErrorOccurred value)? errorOccurred,
+    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult? Function(_SocketStatusChanged value)? socketStatusChanged,
+  }) {
+    return fetchTripDetails?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(_StartTracking value)? startTracking,
+    TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
+    TResult Function(_LocationUpdated value)? locationUpdated,
+    TResult Function(_ProgressUpdated value)? progressUpdated,
+    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
+    TResult Function(_ErrorOccurred value)? errorOccurred,
+    TResult Function(_MapControllerCreated value)? mapControllerCreated,
+    TResult Function(_SocketStatusChanged value)? socketStatusChanged,
+    required TResult orElse(),
+  }) {
+    if (fetchTripDetails != null) {
+      return fetchTripDetails(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class _FetchTripDetails implements TrackingEvent {
+  const factory _FetchTripDetails(final int studentId) = _$FetchTripDetailsImpl;
+
+  int get studentId;
+  @JsonKey(ignore: true)
+  _$$FetchTripDetailsImplCopyWith<_$FetchTripDetailsImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
@@ -538,6 +737,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -555,6 +755,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -571,6 +772,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -591,6 +793,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -606,6 +809,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -621,6 +825,7 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -714,6 +919,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -731,6 +937,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -747,6 +954,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -767,6 +975,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -782,6 +991,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -797,6 +1007,7 @@ class _$ProgressUpdatedImpl implements _ProgressUpdated {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -904,6 +1115,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -921,6 +1133,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -937,6 +1150,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -957,6 +1171,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -972,6 +1187,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -987,6 +1203,7 @@ class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -1079,6 +1296,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -1096,6 +1314,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -1112,6 +1331,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -1132,6 +1352,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -1147,6 +1368,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -1162,6 +1384,7 @@ class _$ErrorOccurredImpl implements _ErrorOccurred {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -1263,6 +1486,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -1280,6 +1504,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -1296,6 +1521,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -1316,6 +1542,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -1331,6 +1558,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -1346,6 +1574,7 @@ class _$MapControllerCreatedImpl implements _MapControllerCreated {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -1440,6 +1669,7 @@ class _$SocketStatusChangedImpl implements _SocketStatusChanged {
   TResult when<TResult extends Object?>({
     required TResult Function(int tripId) startTracking,
     required TResult Function(int tripId) stopTracking,
+    required TResult Function(int studentId) fetchTripDetails,
     required TResult Function(Location location) locationUpdated,
     required TResult Function(double progress) progressUpdated,
     required TResult Function(List<Location> route, int tripId)
@@ -1457,6 +1687,7 @@ class _$SocketStatusChangedImpl implements _SocketStatusChanged {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(int tripId)? startTracking,
     TResult? Function(int tripId)? stopTracking,
+    TResult? Function(int studentId)? fetchTripDetails,
     TResult? Function(Location location)? locationUpdated,
     TResult? Function(double progress)? progressUpdated,
     TResult? Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -1473,6 +1704,7 @@ class _$SocketStatusChangedImpl implements _SocketStatusChanged {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(int tripId)? startTracking,
     TResult Function(int tripId)? stopTracking,
+    TResult Function(int studentId)? fetchTripDetails,
     TResult Function(Location location)? locationUpdated,
     TResult Function(double progress)? progressUpdated,
     TResult Function(List<Location> route, int tripId)? plannedRouteLoaded,
@@ -1493,6 +1725,7 @@ class _$SocketStatusChangedImpl implements _SocketStatusChanged {
   TResult map<TResult extends Object?>({
     required TResult Function(_StartTracking value) startTracking,
     required TResult Function(_StopTracking value) stopTracking,
+    required TResult Function(_FetchTripDetails value) fetchTripDetails,
     required TResult Function(_LocationUpdated value) locationUpdated,
     required TResult Function(_ProgressUpdated value) progressUpdated,
     required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
@@ -1508,6 +1741,7 @@ class _$SocketStatusChangedImpl implements _SocketStatusChanged {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_StartTracking value)? startTracking,
     TResult? Function(_StopTracking value)? stopTracking,
+    TResult? Function(_FetchTripDetails value)? fetchTripDetails,
     TResult? Function(_LocationUpdated value)? locationUpdated,
     TResult? Function(_ProgressUpdated value)? progressUpdated,
     TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -1523,6 +1757,7 @@ class _$SocketStatusChangedImpl implements _SocketStatusChanged {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_StartTracking value)? startTracking,
     TResult Function(_StopTracking value)? stopTracking,
+    TResult Function(_FetchTripDetails value)? fetchTripDetails,
     TResult Function(_LocationUpdated value)? locationUpdated,
     TResult Function(_ProgressUpdated value)? progressUpdated,
     TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
@@ -1560,6 +1795,8 @@ mixin _$TrackingState {
   List<Location> get plannedRoute => throw _privateConstructorUsedError;
   GoogleMapController? get mapController => throw _privateConstructorUsedError;
   WebSocketStatus get socketStatus => throw _privateConstructorUsedError;
+  Child? get child => throw _privateConstructorUsedError;
+  RideDetail? get ride => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $TrackingStateCopyWith<TrackingState> get copyWith =>
@@ -1582,9 +1819,13 @@ abstract class $TrackingStateCopyWith<$Res> {
       String? error,
       List<Location> plannedRoute,
       GoogleMapController? mapController,
-      WebSocketStatus socketStatus});
+      WebSocketStatus socketStatus,
+      Child? child,
+      RideDetail? ride});
 
   $LocationCopyWith<$Res>? get currentLocation;
+  $ChildCopyWith<$Res>? get child;
+  $RideDetailCopyWith<$Res>? get ride;
 }
 
 /// @nodoc
@@ -1610,6 +1851,8 @@ class _$TrackingStateCopyWithImpl<$Res, $Val extends TrackingState>
     Object? plannedRoute = null,
     Object? mapController = freezed,
     Object? socketStatus = null,
+    Object? child = freezed,
+    Object? ride = freezed,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -1652,6 +1895,14 @@ class _$TrackingStateCopyWithImpl<$Res, $Val extends TrackingState>
           ? _value.socketStatus
           : socketStatus // ignore: cast_nullable_to_non_nullable
               as WebSocketStatus,
+      child: freezed == child
+          ? _value.child
+          : child // ignore: cast_nullable_to_non_nullable
+              as Child?,
+      ride: freezed == ride
+          ? _value.ride
+          : ride // ignore: cast_nullable_to_non_nullable
+              as RideDetail?,
     ) as $Val);
   }
 
@@ -1664,6 +1915,30 @@ class _$TrackingStateCopyWithImpl<$Res, $Val extends TrackingState>
 
     return $LocationCopyWith<$Res>(_value.currentLocation!, (value) {
       return _then(_value.copyWith(currentLocation: value) as $Val);
+    });
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $ChildCopyWith<$Res>? get child {
+    if (_value.child == null) {
+      return null;
+    }
+
+    return $ChildCopyWith<$Res>(_value.child!, (value) {
+      return _then(_value.copyWith(child: value) as $Val);
+    });
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $RideDetailCopyWith<$Res>? get ride {
+    if (_value.ride == null) {
+      return null;
+    }
+
+    return $RideDetailCopyWith<$Res>(_value.ride!, (value) {
+      return _then(_value.copyWith(ride: value) as $Val);
     });
   }
 }
@@ -1686,10 +1961,16 @@ abstract class _$$TrackingStateImplCopyWith<$Res>
       String? error,
       List<Location> plannedRoute,
       GoogleMapController? mapController,
-      WebSocketStatus socketStatus});
+      WebSocketStatus socketStatus,
+      Child? child,
+      RideDetail? ride});
 
   @override
   $LocationCopyWith<$Res>? get currentLocation;
+  @override
+  $ChildCopyWith<$Res>? get child;
+  @override
+  $RideDetailCopyWith<$Res>? get ride;
 }
 
 /// @nodoc
@@ -1713,6 +1994,8 @@ class __$$TrackingStateImplCopyWithImpl<$Res>
     Object? plannedRoute = null,
     Object? mapController = freezed,
     Object? socketStatus = null,
+    Object? child = freezed,
+    Object? ride = freezed,
   }) {
     return _then(_$TrackingStateImpl(
       isLoading: null == isLoading
@@ -1755,6 +2038,14 @@ class __$$TrackingStateImplCopyWithImpl<$Res>
           ? _value.socketStatus
           : socketStatus // ignore: cast_nullable_to_non_nullable
               as WebSocketStatus,
+      child: freezed == child
+          ? _value.child
+          : child // ignore: cast_nullable_to_non_nullable
+              as Child?,
+      ride: freezed == ride
+          ? _value.ride
+          : ride // ignore: cast_nullable_to_non_nullable
+              as RideDetail?,
     ));
   }
 }
@@ -1772,7 +2063,9 @@ class _$TrackingStateImpl implements _TrackingState {
       this.error = null,
       final List<Location> plannedRoute = const [],
       this.mapController,
-      this.socketStatus = WebSocketStatus.disconnected})
+      this.socketStatus = WebSocketStatus.disconnected,
+      this.child,
+      this.ride})
       : _locationHistory = locationHistory,
         _markers = markers,
         _polylines = polylines,
@@ -1830,10 +2123,14 @@ class _$TrackingStateImpl implements _TrackingState {
   @override
   @JsonKey()
   final WebSocketStatus socketStatus;
+  @override
+  final Child? child;
+  @override
+  final RideDetail? ride;
 
   @override
   String toString() {
-    return 'TrackingState(isLoading: $isLoading, locationHistory: $locationHistory, currentLocation: $currentLocation, markers: $markers, polylines: $polylines, progress: $progress, error: $error, plannedRoute: $plannedRoute, mapController: $mapController, socketStatus: $socketStatus)';
+    return 'TrackingState(isLoading: $isLoading, locationHistory: $locationHistory, currentLocation: $currentLocation, markers: $markers, polylines: $polylines, progress: $progress, error: $error, plannedRoute: $plannedRoute, mapController: $mapController, socketStatus: $socketStatus, child: $child, ride: $ride)';
   }
 
   @override
@@ -1858,7 +2155,9 @@ class _$TrackingStateImpl implements _TrackingState {
             (identical(other.mapController, mapController) ||
                 other.mapController == mapController) &&
             (identical(other.socketStatus, socketStatus) ||
-                other.socketStatus == socketStatus));
+                other.socketStatus == socketStatus) &&
+            (identical(other.child, child) || other.child == child) &&
+            (identical(other.ride, ride) || other.ride == ride));
   }
 
   @override
@@ -1873,7 +2172,9 @@ class _$TrackingStateImpl implements _TrackingState {
       error,
       const DeepCollectionEquality().hash(_plannedRoute),
       mapController,
-      socketStatus);
+      socketStatus,
+      child,
+      ride);
 
   @JsonKey(ignore: true)
   @override
@@ -1893,7 +2194,9 @@ abstract class _TrackingState implements TrackingState {
       final String? error,
       final List<Location> plannedRoute,
       final GoogleMapController? mapController,
-      final WebSocketStatus socketStatus}) = _$TrackingStateImpl;
+      final WebSocketStatus socketStatus,
+      final Child? child,
+      final RideDetail? ride}) = _$TrackingStateImpl;
 
   @override
   bool get isLoading;
@@ -1915,6 +2218,10 @@ abstract class _TrackingState implements TrackingState {
   GoogleMapController? get mapController;
   @override
   WebSocketStatus get socketStatus;
+  @override
+  Child? get child;
+  @override
+  RideDetail? get ride;
   @override
   @JsonKey(ignore: true)
   _$$TrackingStateImplCopyWith<_$TrackingStateImpl> get copyWith =>

@@ -24,11 +24,8 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: const BackButton(color: Colors.black),
         title: Text(
-          'Monday April 29, 2024',
+          DateTime.now().toStringWithFormat(DateTimeFormatConstants.uiLongDateTime),
           style: TextStyle(
             color: Colors.black,
             fontSize: 18,
@@ -169,6 +166,7 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
     logD("_buildLoadedState ${trip.driver}");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16,
       children: [
         //TrackingMapPage(tripId: 0),
         // TripMapWidget(
@@ -176,11 +174,9 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
         //   currentLocation: currentLocation,
         // ),
         if (trip.driver != null) ...[
-          const SizedBox(height: 16),
           DriverInfoWidget(driver: trip.driver!),
         ],
-        StopInfoWidget(trip: trip),
-        const SizedBox(height: 16),
+         // StopInfoWidget(trip: trip),
         TripTimelineWidget(
           ride: trip,
           studentId: studentId,
@@ -188,6 +184,7 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
       ],
     );
   }
+
 
   @override
   Widget wrappedRoute(BuildContext context) {

@@ -13,10 +13,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_places_flutter/google_places_flutter.dart';
+import 'package:google_places_flutter/model/prediction.dart';
 import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
 import '../../common/address/address_dialog_manager.dart';
+import '../../common/address/places_search_widget.dart';
+import '../../common/google_places/models/place_suggestion.dart';
+import '../../common/google_places/widgets/places_autocomplete_dialog.dart';
+import '../../common/google_places/widgets/simple_places_dialog.dart';
 
 @RoutePage()
 class AddStudentFormPage extends StatelessWidget
@@ -77,6 +83,8 @@ class AddStudentFormPage extends StatelessWidget
 
   FocusNode focusNode = FocusNode();
   final TextEditingController _controller = TextEditingController();
+  // final PlaceSuggestion _selectedPlace = PlaceSuggestion(
+  //     description: '', placeId: '', mainText: '', secondaryText: '');
 
   @override
   Widget build(BuildContext context) {
@@ -239,10 +247,8 @@ class AddStudentFormPage extends StatelessWidget
                                     autoValidateMode:
                                         AutovalidateMode.onUserInteraction,
                                     validator: (value) =>
-                                        validateIsEmptyandWithRegex(
-                                            value,
-                                            S.current.dobLabel,
-                                            birthDateRegex),
+                                        validateIsEmptyandWithRegex(value,
+                                            S.current.dobLabel, birthDateRegex),
                                   ),
                                 ),
                               ),
@@ -397,6 +403,22 @@ class AddStudentFormPage extends StatelessWidget
       ),
     );
   }
+
+
+  // Future<void> _showPlacesDialog(BuildContext context) async {
+  //   final result = await PlacesAutocompleteDialog.show(
+  //     context: context,
+  //     hintText: 'Enter a location...',
+  //     initialValue: _selectedPlace?.description,
+  //   );
+  //
+  //   if (result != null) {
+  //     logD("result : $result");
+  //     // setState(() {
+  //     //_selectedPlace = result;
+  //     //});
+  //   }
+  // }
 
   // Implement other section builders...
 

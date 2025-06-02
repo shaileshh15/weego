@@ -15,6 +15,20 @@ abstract class _$AppRootRouter extends RootStackRouter {
 
   @override
   final Map<String, PageFactory> pagesMap = {
+    AbsenceRoute.name: (routeData) {
+      final pathParams = routeData.inheritedPathParams;
+      final args = routeData.argsAs<AbsenceRouteArgs>(
+          orElse: () =>
+              AbsenceRouteArgs(studentId: pathParams.getInt('studentId')));
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: WrappedRoute(
+            child: AbsencePage(
+          key: args.key,
+          studentId: args.studentId,
+        )),
+      );
+    },
     AuthenticationRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -98,6 +112,18 @@ abstract class _$AppRootRouter extends RootStackRouter {
         child: WrappedRoute(child: const SplashPage()),
       );
     },
+    StudentProfileRoute.name: (routeData) {
+      final args = routeData.argsAs<StudentProfileRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: WrappedRoute(
+            child: StudentProfilePage(
+          key: args.key,
+          studentId: args.studentId,
+          student: args.student,
+        )),
+      );
+    },
     TrackingMapRoute.name: (routeData) {
       final args = routeData.argsAs<TrackingMapRouteArgs>();
       return AutoRoutePage<dynamic>(
@@ -106,6 +132,7 @@ abstract class _$AppRootRouter extends RootStackRouter {
             child: TrackingMapPage(
           key: args.key,
           tripId: args.tripId,
+          studentId: args.studentId,
         )),
       );
     },
@@ -121,6 +148,45 @@ abstract class _$AppRootRouter extends RootStackRouter {
       );
     },
   };
+}
+
+/// generated route for
+/// [AbsencePage]
+class AbsenceRoute extends PageRouteInfo<AbsenceRouteArgs> {
+  AbsenceRoute({
+    Key? key,
+    required int studentId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          AbsenceRoute.name,
+          args: AbsenceRouteArgs(
+            key: key,
+            studentId: studentId,
+          ),
+          rawPathParams: {'studentId': studentId},
+          initialChildren: children,
+        );
+
+  static const String name = 'AbsenceRoute';
+
+  static const PageInfo<AbsenceRouteArgs> page =
+      PageInfo<AbsenceRouteArgs>(name);
+}
+
+class AbsenceRouteArgs {
+  const AbsenceRouteArgs({
+    this.key,
+    required this.studentId,
+  });
+
+  final Key? key;
+
+  final int studentId;
+
+  @override
+  String toString() {
+    return 'AbsenceRouteArgs{key: $key, studentId: $studentId}';
+  }
 }
 
 /// generated route for
@@ -330,17 +396,63 @@ class SplashRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [StudentProfilePage]
+class StudentProfileRoute extends PageRouteInfo<StudentProfileRouteArgs> {
+  StudentProfileRoute({
+    Key? key,
+    required int studentId,
+    required StudentInfo student,
+    List<PageRouteInfo>? children,
+  }) : super(
+          StudentProfileRoute.name,
+          args: StudentProfileRouteArgs(
+            key: key,
+            studentId: studentId,
+            student: student,
+          ),
+          rawPathParams: {'studentId': studentId},
+          initialChildren: children,
+        );
+
+  static const String name = 'StudentProfileRoute';
+
+  static const PageInfo<StudentProfileRouteArgs> page =
+      PageInfo<StudentProfileRouteArgs>(name);
+}
+
+class StudentProfileRouteArgs {
+  const StudentProfileRouteArgs({
+    this.key,
+    required this.studentId,
+    required this.student,
+  });
+
+  final Key? key;
+
+  final int studentId;
+
+  final StudentInfo student;
+
+  @override
+  String toString() {
+    return 'StudentProfileRouteArgs{key: $key, studentId: $studentId, student: $student}';
+  }
+}
+
+/// generated route for
 /// [TrackingMapPage]
 class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
   TrackingMapRoute({
     Key? key,
     required int tripId,
+    required int studentId,
     List<PageRouteInfo>? children,
   }) : super(
           TrackingMapRoute.name,
           args: TrackingMapRouteArgs(
             key: key,
             tripId: tripId,
+            studentId: studentId,
           ),
           initialChildren: children,
         );
@@ -355,15 +467,18 @@ class TrackingMapRouteArgs {
   const TrackingMapRouteArgs({
     this.key,
     required this.tripId,
+    required this.studentId,
   });
 
   final Key? key;
 
   final int tripId;
 
+  final int studentId;
+
   @override
   String toString() {
-    return 'TrackingMapRouteArgs{key: $key, tripId: $tripId}';
+    return 'TrackingMapRouteArgs{key: $key, tripId: $tripId, studentId: $studentId}';
   }
 }
 

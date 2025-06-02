@@ -55,6 +55,7 @@ export 'src/helper/toasts/toasts.dart';
 export 'src/helper/exception_handler/exception_handler.dart';
 export 'src/helper/exception_handler/exception_message_mapper.dart';
 export 'src/helper/parser/timestamp_serializer.dart';
+export 'src/helper/js_interop/google_places_interop.dart';
 
 export 'src/model/shared_enum.dart';
 export 'src/model/typedef.dart';

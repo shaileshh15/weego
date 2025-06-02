@@ -17,4 +17,9 @@ abstract class StudentsRepository {
       int? schoolId, String? scheduleId, int page, int perPage);
 
   Future<List<Child>> fetchParentChild(Status status, int page, int perPage);
+
+  Future<bool> submitAbsenceNotification(Absence notification);
+
+  Future<List<DateTime>> getMarkedDates(int studentId, DateTime month);
+
 }

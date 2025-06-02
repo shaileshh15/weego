@@ -77,4 +77,34 @@ class StudentsRepositoryImpl with LogMixin implements StudentsRepository {
     return output.data ?? [];
   }
 
+
+  @override
+  Future<bool> submitAbsenceNotification(Absence notification) async {
+    try {
+      final response = await _appApiService.submitAbsence(notification.studentId);
+      return response.success ?? false;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<DateTime>> getMarkedDates(int studentId, DateTime month) async {
+    // try {
+    //   final response = await _appApiService.get(
+    //     '/students/$studentId/absence/dates',
+    //     queryParameters: {
+    //       'month': month.month,
+    //       'year': month.year,
+    //     },
+    //   );
+    //
+    //   final List<dynamic> dates = response['dates'] ?? [];
+    //   return dates.map((date) => DateTime.parse(date)).toList();
+    // } catch (e) {
+    //   rethrow;
+    // }
+    return Future.value([]);
+  }
+
 }

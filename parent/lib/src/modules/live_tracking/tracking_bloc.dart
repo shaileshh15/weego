@@ -31,6 +31,9 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   // StreamSubscription<Location>? _locationSubscription;
   StreamSubscription<dynamic>? _webSocketSubscription;
   BitmapDescriptor? _vehicleIcon;
+  final GetParentChildrenUseCase _getParentChildrenUseCase;
+  final GetRideUseCase _getRideUseCase;
+  late final ExceptionMessageMapper exceptionMessageMapper;
 
   //GoogleMapController? _mapController;
   PolylinePoints polylinePoints = PolylinePoints();
@@ -39,8 +42,9 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     this._startTrackingUseCase,
     this._stopTrackingUseCase,
     this._getLocationStreamUseCase,
-    this._getPlannedRouteUseCase,
+    this._getPlannedRouteUseCase, this._getParentChildrenUseCase, this._getRideUseCase,
   ) : super(const TrackingState(isLoading: true)) {
+    exceptionMessageMapper = const ExceptionMessageMapper();
     on<_StartTracking>(_onStartTracking);
     on<_StopTracking>(_onStopTracking);
     on<_LocationUpdated>(_onLocationUpdated);
@@ -49,6 +53,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     on<_ErrorOccurred>(_onErrorOccurred);
     on<_MapControllerCreated>(_onMapControllerCreated);
     on<_SocketStatusChanged>(_onSocketStatusChanged);
+    on<_FetchTripDetails>(_onFetchTripDetails);
   }
 
 // Initialize custom markers in constructor or a separate method
@@ -86,6 +91,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   ) async {
     await _initMarkers();
     emit(state.copyWith(mapController: event.controller));
+    add(TrackingEvent.fetchTripDetails(event.tripId));
     add(TrackingEvent.startTracking(event.tripId));
   }
 
@@ -289,6 +295,42 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
       northeast: LatLng(maxLat!, maxLng!),
     );
   }
+
+
+  Future<void> _onFetchTripDetails(
+      _FetchTripDetails event, Emitter<TrackingState> emit) async {
+
+
+    try {
+      final children = await _getParentChildrenUseCase.execute(GetParentChildrenInput(
+        status: Status.scheduled,
+        perPage: 10,
+        page: 1,
+      ));
+
+      final child = children.children.firstWhereOrNull(
+              (element) => element.student?.id == event.studentId);
+
+      // if (child == null) {
+      //   if (!emit.isDone) {
+      //     emit(TripState.empty('No trip scheduled found.'));
+      //   }
+      // } else {
+        final result = await _getRideUseCase
+            .execute(GetRideInput(rideId: child?.trip?.id ?? 0));
+        if (!emit.isDone) {
+          emit(state.copyWith(child: child, ride:  result.ride));
+        // }
+      }
+    } on AppException catch (error, stackTrace) {
+      if (!emit.isDone) {
+        emit(state.copyWith(error: exceptionMessageMapper.map(error)));
+        // emit(TripState.error(exceptionMessageMapper.map(error)));
+      }
+    }
+  }
+
+
 }
 
 class DevicePixelRatio {
