@@ -42,11 +42,11 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.1'
+          flutter-version: '3.32.1'
           channel: 'stable'
           cache: true
 
-      - name: Install Melos
+      - name: Install Meloss
         run: |
           dart pub global activate melos
           echo "PATH=$PATH:$HOME/.pub-cache/bin" >> $GITHUB_ENV
