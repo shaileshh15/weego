@@ -20,12 +20,13 @@ class IsFirstTimeLaunchUseCase extends BaseSyncUseCase<IsFirstTimeLaunchInput, I
 }
 
 @freezed
-class IsFirstTimeLaunchInput extends BaseInput with _$IsFirstTimeLaunchInput {
+abstract class IsFirstTimeLaunchInput extends BaseInput with _$IsFirstTimeLaunchInput {
+  const IsFirstTimeLaunchInput._();
   const factory IsFirstTimeLaunchInput() = _IsFirstTimeLaunchInput;
 }
 
 @freezed
-class IsFirstTimeLaunchOutput extends BaseOutput with _$IsFirstTimeLaunchOutput {
+abstract class IsFirstTimeLaunchOutput extends BaseOutput with _$IsFirstTimeLaunchOutput {
   const IsFirstTimeLaunchOutput._();
 
   const factory IsFirstTimeLaunchOutput({

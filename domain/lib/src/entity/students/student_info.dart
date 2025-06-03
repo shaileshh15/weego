@@ -8,7 +8,7 @@ part 'student_info.g.dart';
 
 @freezed
 // @JsonSerializable(explicitToJson: true)
-class StudentInfo with _$StudentInfo {
+sealed class StudentInfo with _$StudentInfo {
   const factory StudentInfo({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'first_name') @Default('') String firstName,
@@ -97,7 +97,7 @@ extension StudentInfoExtension on StudentInfo {
 // }
 
 @freezed
-class Address with _$Address {
+sealed class Address with _$Address {
   const factory Address({
     @JsonKey(name: 'address_line_1') @Default('') String addressLine1,
     @JsonKey(name: 'address_line_2') @Default('') String addressLine2,
@@ -116,7 +116,7 @@ class Address with _$Address {
 }
 
 @freezed
-class Parents with _$Parents {
+sealed class Parents with _$Parents {
   const factory Parents({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'full_name') @Default('') String fullName,
@@ -179,7 +179,7 @@ enum Relationship {
 // }
 
 @freezed
-class StudentRoute with _$StudentRoute {
+sealed class StudentRoute with _$StudentRoute {
   const factory StudentRoute({
     @JsonKey(name: 'name') @Default('') String name,
     @JsonKey(name: 'id') @Default(0) int id,

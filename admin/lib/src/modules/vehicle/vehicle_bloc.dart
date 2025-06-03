@@ -18,9 +18,12 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
   VehicleBloc(this._getVehiclesUseCase, this._roleUseCase)
       : super(const VehicleState.initial()) {
     on<VehicleEvent>((event, emit) async {
-      await event.map(
-          started: (e) async => _initial(e, emit),
-          getVehicles: (e) async => _fetchAllVehicles(e, emit));
+      switch (event) {
+        case _Started _:
+          await _initial(event, emit);
+        case _GetVehicles _:
+          await _fetchAllVehicles(event, emit);
+      }
     });
   }
 
@@ -69,7 +72,7 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
     query = response.vehicles;
     var resultSet = query.take(e.pageSize + 1).toList();
     if (resultSet.isNotEmpty) {
-      emit(_Loaded(
+      emit(Loaded(
           PaginatedList(
               items: resultSet, nextPageToken: response.nextPageToken),
           schoolId));

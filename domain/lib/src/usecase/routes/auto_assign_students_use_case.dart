@@ -23,14 +23,15 @@ class AutoAssignStudentsUseCase
 }
 
 @freezed
-class AutoAssignStudentsInput extends BaseInput with _$AutoAssignStudentsInput {
+abstract class AutoAssignStudentsInput extends BaseInput with _$AutoAssignStudentsInput {
+  const AutoAssignStudentsInput._();
   factory AutoAssignStudentsInput({
     required int? schoolId,
   }) = _AutoAssignStudentsInput;
 }
 
 @freezed
-class AutoAssignStudentsOutput extends BaseOutput with _$AutoAssignStudentsOutput {
+abstract class AutoAssignStudentsOutput extends BaseOutput with _$AutoAssignStudentsOutput {
   const AutoAssignStudentsOutput._();
 
   const factory AutoAssignStudentsOutput({

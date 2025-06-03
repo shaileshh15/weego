@@ -22,7 +22,8 @@ class GetCurrentDriverTripUseCase
 }
 
 @freezed
-class GetCurrentDriverTripInput extends BaseInput with _$GetCurrentDriverTripInput {
+abstract class GetCurrentDriverTripInput extends BaseInput with _$GetCurrentDriverTripInput {
+  const GetCurrentDriverTripInput._();
   factory GetCurrentDriverTripInput({
     required Status? status,
     required int page,
@@ -31,7 +32,7 @@ class GetCurrentDriverTripInput extends BaseInput with _$GetCurrentDriverTripInp
 }
 
 @freezed
-class GetCurrentDriverTripOutput extends BaseOutput with _$GetCurrentDriverTripOutput {
+abstract class GetCurrentDriverTripOutput extends BaseOutput with _$GetCurrentDriverTripOutput {
   const GetCurrentDriverTripOutput._();
 
   const factory GetCurrentDriverTripOutput({

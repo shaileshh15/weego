@@ -8,7 +8,7 @@ part 'ride_detail.freezed.dart';
 part 'ride_detail.g.dart';
 
 @freezed
-class RideDetail with _$RideDetail {
+sealed class RideDetail with _$RideDetail {
   const factory RideDetail({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'trip_type') @Default('') String tripType,
@@ -69,7 +69,7 @@ extension RideDetailExtension on RideDetail {
 // }
 
 @freezed
-class RideStudent with _$RideStudent {
+sealed class RideStudent with _$RideStudent {
   const factory RideStudent({
     @JsonKey(name: 'status') @Default('') String status,
     @JsonKey(name: 'boarded_at') @Default('') String boardedAt,

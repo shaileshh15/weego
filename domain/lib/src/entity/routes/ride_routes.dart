@@ -7,7 +7,7 @@ part 'ride_routes.freezed.dart';
 part 'ride_routes.g.dart';
 
 @freezed
-class RideRoutes with _$RideRoutes {
+sealed class RideRoutes with _$RideRoutes {
   const factory RideRoutes({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'start_latitude') @Default('') String startLatitude,

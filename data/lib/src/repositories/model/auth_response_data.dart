@@ -7,7 +7,7 @@ part 'auth_response_data.freezed.dart';
 part 'auth_response_data.g.dart';
 
 @freezed
-class AuthResponseData with _$AuthResponseData {
+sealed class AuthResponseData with _$AuthResponseData {
   const factory AuthResponseData({
     @JsonKey(name: 'access_token') String? accessToken,
     @JsonKey(name: 'id') int? id,

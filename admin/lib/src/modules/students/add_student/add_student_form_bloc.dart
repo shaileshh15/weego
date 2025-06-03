@@ -23,27 +23,44 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
       : super(AddStudentFormState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<AddStudentFormEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => _initial(e, emit),
-        studentFirstNameChanged: (e) async =>
-            _onStudentFirstNameChanged(e, emit),
-        studentLastNameChanged: (e) async => _onStudentLastNameChanged(e, emit),
-        dateOfBirthChanged: (e) async => _onDateOfBirthChanged(e, emit),
-        genderChanged: (e) async => _onGenderChanged(e, emit),
-        gradeChanged: (e) async => _onGradeChanged(e, emit),
-        pincodeChanged: (e) async => _onPincodeChanged(e, emit),
-        areaChanged: (e) async => _onAreaChanged(e, emit),
-        cityChanged: (e) async => _onCityChanged(e, emit),
-        stateChanged: (e) async => _onStateChanged(e, emit),
-        countryChanged: (e) async => _onCountryChanged(e, emit),
-        addressChanged: (e) async => _onAddressChanged(e, emit),
-        studentImageChanged: (e) async => _onStudentImageChanged(e, emit),
-        submitted: (e) async => _onSubmitted(e, emit),
-        clear: (e) async => _clear(e, emit),
-        studentRollNoChanged: (e) async => _studentRollNoChanged(e, emit),
-        latitudeChanged: (e) async => _latituteChanged(e, emit),
-        longitudeChanged: (e) async => _longitudeChanged(e, emit),
-      );
+      switch (event) {
+        case _Started():
+          await _initial(event, emit);
+        case _StudentFirstNameChanged _:
+          await _onStudentFirstNameChanged(event, emit);
+        case _StudentLastNameChanged _:
+          await _onStudentLastNameChanged(event, emit);
+        case _DateOfBirthChanged _:
+          await _onDateOfBirthChanged(event, emit);
+        case _GenderChanged _:
+          await _onGenderChanged(event, emit);
+        case _GradeChanged _:
+          await _onGradeChanged(event, emit);
+        case _PincodeChanged _:
+          await _onPincodeChanged(event, emit);
+        case _AreaChanged _:
+          await _onAreaChanged(event, emit);
+        case _CityChanged _:
+          await _onCityChanged(event, emit);
+        case _StateChanged _:
+          await _onStateChanged(event, emit);
+        case _CountryChanged _:
+          await _onCountryChanged(event, emit);
+        case _AddressChanged _:
+          await _onAddressChanged(event, emit);
+        case _StudentImageChanged _:
+          await _onStudentImageChanged(event, emit);
+        case _Submitted _ :
+          await _onSubmitted(event, emit);
+        case _Clear _ :
+          await _clear(event, emit);
+        case _StudentRollNoChanged _:
+          await _studentRollNoChanged(event, emit);
+        case _LatitudeChanged _:
+          await _latituteChanged(event, emit);
+        case _LongitudeChanged _:
+          await _longitudeChanged(event, emit);
+      }
     });
   }
 
@@ -62,7 +79,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     emit(state.copyWith(listOfGrades: grades));
   }
 
-  void _onStudentFirstNameChanged(
+   _onStudentFirstNameChanged(
     _StudentFirstNameChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -74,7 +91,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onStudentLastNameChanged(
+   _onStudentLastNameChanged(
     _StudentLastNameChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -86,7 +103,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  // void _onStudentIdChanged(
+  //  _onStudentIdChanged(
   //     _StudentIdChanged event,
   //     Emitter<AddStudentFormState> emit,
   //     ) {
@@ -101,7 +118,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
   //   ));
   // }
 
-  void _onDateOfBirthChanged(
+   _onDateOfBirthChanged(
     _DateOfBirthChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -112,7 +129,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     emit(state.copyWith(studentInfo: updateStudent, fieldErrors: errors));
   }
 
-  void _onGenderChanged(
+   _onGenderChanged(
     _GenderChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -124,7 +141,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onGradeChanged(
+   _onGradeChanged(
     _GradeChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -137,7 +154,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onPincodeChanged(
+   _onPincodeChanged(
     _PincodeChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -150,7 +167,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onAreaChanged(
+   _onAreaChanged(
     _AreaChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -163,7 +180,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onCityChanged(
+   _onCityChanged(
     _CityChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -176,7 +193,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onStateChanged(
+   _onStateChanged(
     _StateChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -189,7 +206,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onCountryChanged(
+   _onCountryChanged(
     _CountryChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -202,7 +219,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
-  void _onAddressChanged(
+   _onAddressChanged(
     _AddressChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
@@ -236,7 +253,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     }
   }
 
-  void _onStudentImageChanged(
+  _onStudentImageChanged(
     _StudentImageChanged event,
     Emitter<AddStudentFormState> emit,
   ) {

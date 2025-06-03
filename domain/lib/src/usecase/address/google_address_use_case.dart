@@ -18,14 +18,15 @@ class GoogleAddressUseCase extends BaseFutureUseCase<GoogleAddressInput, GoogleA
 }
 
 @freezed
-class GoogleAddressInput extends BaseInput with _$GoogleAddressInput {
+abstract class GoogleAddressInput extends BaseInput with _$GoogleAddressInput {
+  const GoogleAddressInput._();
   factory GoogleAddressInput({
     required String search,
   }) = _GoogleAddressInput;
 }
 
 @freezed
-class GoogleAddressOutput extends BaseOutput with _$GoogleAddressOutput {
+abstract class GoogleAddressOutput extends BaseOutput with _$GoogleAddressOutput {
   const GoogleAddressOutput._();
 
   const factory GoogleAddressOutput({

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 import 'authentication_bloc.dart';
+import 'package:domain/domain.dart';
 
 class EmailInputField extends StatelessWidget {
   const EmailInputField({
@@ -11,7 +12,7 @@ class EmailInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   // final controller = TextEditingController();
+    // final controller = TextEditingController();
     return BlocConsumer<AuthenticationBloc, AuthenticationState>(
       listenWhen: (p, c) => p.showValidationError != c.showValidationError,
       listener: (context, state) {
@@ -37,10 +38,11 @@ class EmailInputField extends StatelessWidget {
                 .emailAddress
                 .value
                 .fold(
-                  (l) => l.map(
-                    empty: (_) => "Email address can't be empty.",
-                    invalid: (_) => "Invalid email address.",
-                  ),
+                  (l) => switch (l) {
+                    ValueFailure.empty => "Email address can't be empty.",
+                    ValueFailure.invalid => "Invalid email address.",
+                    _ => "Invalid email address.",
+                  },
                   (_) => null,
                 ),
           ),

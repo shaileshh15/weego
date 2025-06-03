@@ -16,14 +16,23 @@ class MapWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MapBloc(mapRepository: MapRepository())..add(MapEvent.loadRoute(rideId: "")),
+      create: (context) => MapBloc(mapRepository: MapRepository())
+        ..add(MapEvent.loadRoute(rideId: "")),
       child: BlocBuilder<MapBloc, MapState>(
         builder: (context, state) {
-          return state.when(
-            initial: () => const Center(child: Text('Map initializing...')),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (message) => Center(child: Text('Error: $message')),
-            loaded: (routePoints, currentLocation, markers, polylines) {
+          switch (state) {
+            case MapInitial _:
+              return const Center(child: Text('Map initializing...'));
+            case MapLoading _:
+              return const Center(child: CircularProgressIndicator());
+            case MapError(:final message):
+              return Center(child: Text('Error: ${state.message}'));
+            case MapLoaded(
+                :final List<LatLng> routePoints,
+                :final LatLng currentLocation,
+                :final Set<Marker> markers,
+                :final Set<Polyline> polylines,
+              ):
               return GoogleMap(
                 initialCameraPosition: CameraPosition(
                   target: currentLocation,
@@ -37,8 +46,7 @@ class MapWidget extends StatelessWidget {
                   // Store controller if needed
                 },
               );
-            },
-          );
+          }
         },
       ),
     );

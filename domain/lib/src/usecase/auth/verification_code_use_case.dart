@@ -30,7 +30,8 @@ class VerificationCodeUseCase
 }
 
 @freezed
-class VerificationCodeInput extends BaseInput with _$VerificationCodeInput {
+abstract class VerificationCodeInput extends BaseInput with _$VerificationCodeInput {
+  const VerificationCodeInput._();
   const factory VerificationCodeInput({
     required String phoneNumber,
     required String otpCode,
@@ -38,7 +39,7 @@ class VerificationCodeInput extends BaseInput with _$VerificationCodeInput {
 }
 
 @freezed
-class VerificationCodeOutput extends BaseOutput with _$VerificationCodeOutput {
+abstract class VerificationCodeOutput extends BaseOutput with _$VerificationCodeOutput {
   const VerificationCodeOutput._();
 
   const factory VerificationCodeOutput() = _VerificationCodeOutput;

@@ -95,20 +95,27 @@ class FileUploadBloc extends Bloc<FileUploadEvent, FileUploadState>
                       fileName, progress.toInt(), 100))),
     );
 
-    result.result.fold(
-          (failure) =>
-          failure.maybeWhen(
-              server: (message) =>
-                  add(FileUploadEvent.errorUpload(fileName, message)),
-              network: (message) =>
-                  add(FileUploadEvent.errorUpload(fileName, message)),
-              unexpected: (message) =>
-                  add(FileUploadEvent.errorUpload(fileName, message)),
-              orElse: () =>
-                  add(
-                      FileUploadEvent.errorUpload(
-                          fileName, 'Unknown error occurred'))),
-          (url) => add(FileUploadEvent.completeUpload(fileName)),
+   result.result.fold(
+      (failure) {
+        switch (failure.runtimeType) {
+          case ServerFailure _:
+            final serverFailure = failure as ServerFailure;
+            add(FileUploadEvent.errorUpload(fileName, serverFailure.message));
+            break;
+          case NetworkFailure _:
+            final networkFailure = failure as NetworkFailure;
+            add(FileUploadEvent.errorUpload(fileName, networkFailure.message));
+            break;
+          case UnexpectedFailure _:
+            final unexpectedFailure = failure as UnexpectedFailure;
+            add(FileUploadEvent.errorUpload(fileName, unexpectedFailure.message));
+            break;
+          default:
+            add(FileUploadEvent.errorUpload(fileName, 'Unknown error occurred'));
+            break;
+        }
+      },
+      (url) => add(FileUploadEvent.completeUpload(fileName)),
     );
   }
 
@@ -207,7 +214,7 @@ class FileUploadBloc extends Bloc<FileUploadEvent, FileUploadState>
 }
 
 @freezed
-class FileUploadInfo with _$FileUploadInfo {
+sealed class FileUploadInfo with _$FileUploadInfo {
   const factory FileUploadInfo({
     required UploadItem item,
     required UploadState state,

@@ -1,7 +1,7 @@
 part of 'grade_section_bloc.dart';
 
 @freezed
-class GradeSectionEvent with _$GradeSectionEvent {
+sealed class GradeSectionEvent with _$GradeSectionEvent {
   const factory GradeSectionEvent.started() = _Started;
   const factory GradeSectionEvent.getGrades(
       int pageSize,

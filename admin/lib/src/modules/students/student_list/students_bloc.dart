@@ -21,12 +21,12 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
       : super(const StudentsState()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<StudentsEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => _initial(e, emit),
-        getStudents: (e) async => _fetchAllStudents(e, emit),
-        deleteStudent: (e) async => _deleteStudent(e, emit),
-        assignAutoRoute: (e) async => _assignAutoRoute(e, emit),
-      );
+     await switch (event) {
+        _Started e => _initial(e, emit),
+        _GetStudents e => _fetchAllStudents(e, emit),
+        _DeleteStudents e => _deleteStudent(e, emit),
+        _AssignAutoRoute e => _assignAutoRoute(e, emit),
+      };
     });
   }
 

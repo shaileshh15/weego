@@ -18,12 +18,13 @@ class GetUserInfoUseCase extends BaseSyncUseCase<GetUserInfoInput, GetUserInfoOu
 }
 
 @freezed
-class GetUserInfoInput extends BaseInput with _$GetUserInfoInput {
+abstract class GetUserInfoInput extends BaseInput with _$GetUserInfoInput {
+  const GetUserInfoInput._();
   const factory GetUserInfoInput() = _GetUserInfoInput;
 }
 
 @freezed
-class GetUserInfoOutput extends BaseOutput with _$GetUserInfoOutput {
+abstract class GetUserInfoOutput extends BaseOutput with _$GetUserInfoOutput {
   const GetUserInfoOutput._();
 
   const factory GetUserInfoOutput({

@@ -19,14 +19,15 @@ class SendAbsenceNotificationUseCase extends BaseFutureUseCase<SendAbsenceNotifi
 }
 
 @freezed
-class SendAbsenceNotificationInput extends BaseInput with _$SendAbsenceNotificationInput {
+abstract class SendAbsenceNotificationInput extends BaseInput with _$SendAbsenceNotificationInput {
+  const SendAbsenceNotificationInput._();
   factory SendAbsenceNotificationInput({
     required List<int>? studentIds,
   }) = _SendAbsenceNotificationInput;
 }
 
 @freezed
-class SendAbsenceNotificationOutput extends BaseOutput with _$SendAbsenceNotificationOutput {
+abstract class SendAbsenceNotificationOutput extends BaseOutput with _$SendAbsenceNotificationOutput {
   const SendAbsenceNotificationOutput._();
 
   const factory SendAbsenceNotificationOutput() = _SendAbsenceNotificationOutput;

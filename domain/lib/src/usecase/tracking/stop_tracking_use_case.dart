@@ -24,14 +24,15 @@ class StopTrackingUseCase extends BaseFutureUseCase<StopTrackingInput, StopTrack
 }
 
 @freezed
-class StopTrackingInput extends BaseInput with _$StopTrackingInput {
+abstract class StopTrackingInput extends BaseInput with _$StopTrackingInput {
+  const StopTrackingInput._();
   factory StopTrackingInput({
     required int tripId,
   }) = _StopTrackingInput;
 }
 
 @freezed
-class StopTrackingOutput extends BaseOutput with _$StopTrackingOutput {
+abstract class StopTrackingOutput extends BaseOutput with _$StopTrackingOutput {
   const StopTrackingOutput._();
 
   const factory StopTrackingOutput() = _StopTrackingOutput;

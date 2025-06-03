@@ -52,7 +52,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       ) async {
     try {
       final currentState = state;
-      if (currentState is _MapLoaded) {
+      if (currentState is MapLoaded) {
         final updatedMarkers = await _mapRepository.updateVehicleMarker(
           currentState.markers,
           event.location,

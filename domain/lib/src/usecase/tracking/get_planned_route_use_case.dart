@@ -23,14 +23,15 @@ class GetPlannedRouteUseCase
 }
 
 @freezed
-class GetPlannedRouteInput extends BaseInput with _$GetPlannedRouteInput {
+abstract class GetPlannedRouteInput extends BaseInput with _$GetPlannedRouteInput {
+  const GetPlannedRouteInput._();
   factory GetPlannedRouteInput({
     required int vehicleId,
   }) = _GetPlannedRouteInput;
 }
 
 @freezed
-class GetPlannedRouteOutput extends BaseOutput with _$GetPlannedRouteOutput {
+abstract class GetPlannedRouteOutput extends BaseOutput with _$GetPlannedRouteOutput {
   const GetPlannedRouteOutput._();
 
   const factory GetPlannedRouteOutput({

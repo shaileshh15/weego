@@ -8,7 +8,7 @@ part 'driver.freezed.dart';
 part 'driver.g.dart';
 
 @freezed
-class Driver with _$Driver {
+sealed class Driver with _$Driver {
   const factory Driver({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'first_name') @Default('') String firstName,

@@ -1,7 +1,7 @@
 part of 'maps_bloc.dart';
 
 @freezed
-class MapsState with _$MapsState {
+sealed class MapsState with _$MapsState {
   const factory MapsState({
     required List<LatLng> waypoints,
     required Set<Marker> markers,

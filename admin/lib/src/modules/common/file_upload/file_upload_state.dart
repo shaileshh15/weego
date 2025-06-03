@@ -1,7 +1,7 @@
 part of 'file_upload_bloc.dart';
 
 @freezed
-class FileUploadState with _$FileUploadState {
+sealed class FileUploadState with _$FileUploadState {
   // const factory FileUploadState({
   //   @Default([]) List<UploadFile> files,
   //   @Default(false) bool isUploading,

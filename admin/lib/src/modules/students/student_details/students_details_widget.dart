@@ -82,12 +82,12 @@ class _StudentsDetailsWidgetState extends State<StudentsDetailsWidget>
                   ..add(StudentDetailsEvent.started(widget.student.id)),
             child: BlocBuilder<StudentDetailsBloc, StudentDetailsState>(
               builder: (context, state) {
-                return state.maybeWhen(
-                  loading: () => Center(child: CircularProgressIndicator()),
-                  loaded: (student) => buildLoadedState(context, student),
-                  error: (message) => Text(message),
-                  orElse: () => SizedBox.shrink(),
-                );
+                return switch (state) {
+                  Loading _ => Center(child: CircularProgressIndicator()),
+                  Loaded(student: final student) => buildLoadedState(context, student),
+                  Error(message: final message) => Text(message),
+                  _ => const SizedBox.shrink(),
+                };
               },
             ),
           );

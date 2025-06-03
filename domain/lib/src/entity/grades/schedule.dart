@@ -7,7 +7,7 @@ part 'schedule.g.dart';
 
 
 @freezed
-class Schedule with _$Schedule {
+sealed class Schedule with _$Schedule {
   const factory Schedule({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'name') @Default('') String name,

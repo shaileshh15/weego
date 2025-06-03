@@ -45,7 +45,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_svg: ^2.0.14
-  auto_route: ^8.0.0
+  auto_route: ^10.1.0
   url_strategy: ^0.2.0
   material3_layout: ^0.0.7
   paged_datatable: ^2.1.1
@@ -66,10 +66,10 @@ dependencies:
   faker: any
   darq: any
 
-  flutter_bloc: ^8.1.4
+  flutter_bloc: ^9.1.1
   collection: ^1.18.0
   lottie: ^3.1.0
-  injectable: ^2.4.1
+  injectable: ^2.5.0
   get_it: ^8.0.3
   equatable: ^2.0.7
   dartz: ^0.10.1
@@ -78,7 +78,7 @@ dependencies:
   jwt_decoder: ^2.0.1
   google_fonts: ^6.2.1
   timelines_plus: ^1.0.0+2
-  flutter_date_range_picker: ^0.1.1
+  flutter_date_range_picker: ^0.2.0
 #  file_picker: ^5.5.0
   dotted_border: ^2.0.0+3
   path: ^1.8.3
@@ -89,18 +89,18 @@ dependencies:
   cupertino_icons: ^1.0.8
   js: ^0.6.7
   web: ^1.1.1
-  skeletonizer: ^1.4.3
+  skeletonizer: ^2.0.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  auto_route_generator: ^8.0.0
-  build_runner: ^2.4.9
+  auto_route_generator: ^10.1.0
+  build_runner: ^2.4.15
   #  flutter_gen_runner: ^5.9.0
   flutter_launcher_icons: ^0.13.1
-  injectable_generator: ^2.6.1
+  injectable_generator: ^2.7.0
   logging: 1.2.0
-  freezed: ^3.0.0-0.0.dev
+  freezed: ^3.0.6
   freezed_annotation: ^3.0.0
   flutter_gen_runner: ^5.9.0
   # The "flutter_lints" package below contains a set of recommended lints to

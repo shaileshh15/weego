@@ -56,7 +56,7 @@ class DataListResponse<T> {
 }
 
 @freezed
-class Meta with _$Meta {
+sealed class Meta with _$Meta {
   factory Meta({
    // @JsonKey(name: 'pagy_info') PageInfo? pageInfo,
     @JsonKey(name: 'total_count') int? totalCount,
@@ -71,7 +71,7 @@ class Meta with _$Meta {
 }
 
 @freezed
-class PageInfo with _$PageInfo {
+sealed class PageInfo with _$PageInfo {
   factory PageInfo({
     @JsonKey(name: 'next') int? next,
   }) = _PageInfo;

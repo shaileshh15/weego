@@ -11,12 +11,9 @@ class RouteGuard extends AutoRouteGuard with LogMixin {
 
   final IsLoggedInUseCase _isLoggedInUseCase;
 
-  String get _jwtToken => runCatching(
-              action: () => _isLoggedInUseCase.execute(const IsLoggedInInput()))
-          .when(
-        success: (output) => output.token,
-        failure: (e) => "",
-      );
+  String get _jwtToken {
+    return _isLoggedInUseCase.execute(const IsLoggedInInput()).token;
+  }
 
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
@@ -24,15 +21,15 @@ class RouteGuard extends AutoRouteGuard with LogMixin {
     try {
       if (_jwtToken.isNotEmpty) {
         if (JwtDecoder.isExpired(_jwtToken)) {
-          resolver.redirect(AuthenticationRoute());
+          resolver.redirectUntil(AuthenticationRoute());
         } else {
           resolver.next(true);
         }
       } else {
-        resolver.redirect(AuthenticationRoute());
+        resolver.redirectUntil(AuthenticationRoute());
       }
     } catch (e) {
-      resolver.redirect(AuthenticationRoute());
+      resolver.redirectUntil(AuthenticationRoute());
     }
   }
 }

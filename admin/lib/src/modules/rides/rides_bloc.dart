@@ -15,9 +15,10 @@ class RidesBloc extends Bloc<RidesEvent, RidesState> {
   RidesBloc(this._roleUseCase, this._getRidesUseCase, this._getGradesUseCase)
       : super(const RidesState.initial()) {
     on<RidesEvent>((event, emit) async {
-      await event.map(
-          started: (e) async => _initial(e, emit),
-          fetchAllRides: (e) async => _fetchAllRides(e, emit));
+      await switch (event) {
+            _Started e => _initial(e, emit),
+            _FetchAllRides e => _fetchAllRides(e, emit),
+          };
     });
   }
 
@@ -36,7 +37,7 @@ class RidesBloc extends Bloc<RidesEvent, RidesState> {
       query = response.rides;
       var resultSet = query.take(e.pageSize + 1).toList();
       if (resultSet.isNotEmpty) {
-        emit(_Loaded(PaginatedList(
+        emit(Loaded(PaginatedList(
             items: resultSet, nextPageToken: response.nextPageToken)));
       } else {
         emit(RidesState.empty(getSchoolId(_roleUseCase)));

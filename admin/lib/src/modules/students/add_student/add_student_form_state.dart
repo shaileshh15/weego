@@ -1,7 +1,7 @@
 part of 'add_student_form_bloc.dart';
 
 @freezed
-class AddStudentFormState with _$AddStudentFormState {
+sealed class AddStudentFormState with _$AddStudentFormState {
   // const factory AddStudentFormState({
   //   required StudentInfo studentInfo,
   //   required bool isSubmitting,

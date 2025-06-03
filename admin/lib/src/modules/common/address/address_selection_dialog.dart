@@ -131,10 +131,10 @@ class AddressSearchContent extends StatelessWidget implements AutoRouteWrapper {
   Widget _buildResultsList() {
     return BlocBuilder<PlaceBloc, PlaceState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          initial: () => const Text('Type to search for an address'),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          loaded: (places) {
+      return switch (state) {
+          PlaceInitial() => const Text('Type to search for an address'),
+          PlaceLoading() => const Center(child: CircularProgressIndicator()),
+          PlaceLoaded(:final places) => () {
             if (places.isEmpty) {
               return const Text('No results found');
             }
@@ -161,13 +161,13 @@ class AddressSearchContent extends StatelessWidget implements AutoRouteWrapper {
                 },
               ),
             );
-          },
-          error: (message) => Text(
+          }(),
+          PlaceError(:final message) => Text(
             'Error: $message',
             style: const TextStyle(color: Colors.red),
           ),
-          orElse: () => const SizedBox.shrink(),
-        );
+          _ => const SizedBox.shrink(),
+        };
       },
     );
   }

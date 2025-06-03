@@ -1,7 +1,7 @@
 part of 'add_vehicle_bloc.dart';
 
 @freezed
-class AddVehicleState with _$AddVehicleState {
+sealed class AddVehicleState with _$AddVehicleState {
   const factory AddVehicleState({
     @Default(Vehicle()) Vehicle vehicle,
     @Default(false) bool isLoading,

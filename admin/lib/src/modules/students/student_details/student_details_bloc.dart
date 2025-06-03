@@ -21,9 +21,9 @@ class StudentDetailsBloc extends Bloc<StudentDetailsEvent, StudentDetailsState>
       : super(const StudentDetailsState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<StudentDetailsEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => _initial(e, emit),
-      );
+    await switch (event) {
+        _Started e => _initial(e, emit),
+      };
     });
   }
 

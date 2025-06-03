@@ -15,11 +15,12 @@ part 'place_bloc.freezed.dart';
 class PlaceBloc extends Bloc<PlaceEvent, PlaceState> {
   PlaceBloc(this._googleAddressUseCase) : super(const PlaceState.initial()) {
     on<PlaceEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => _initial(e, emit),
-        search: (e) async => _onPlaceSearch(e, emit),
-        clear: (e) async => _onPlaceClear(e, emit),
-      );
+      await switch (event) {
+        _Started e => _initial(e, emit),
+        _PlaceSearchEvent e => _onPlaceSearch(e, emit),
+        _PlaceClearEvent e => _onPlaceClear(e, emit),
+        _ => throw UnimplementedError('Unhandled event type: ${event.runtimeType}'),
+      };
     });
   }
 

@@ -22,7 +22,8 @@ class AddDriverUseCase extends BaseFutureUseCase<AddDriverInput, AddDriverOutput
 }
 
 @freezed
-class AddDriverInput extends BaseInput with _$AddDriverInput {
+abstract class AddDriverInput extends BaseInput with _$AddDriverInput {
+  const AddDriverInput._();
   factory AddDriverInput({
     required int? schoolId,
     required Driver driver,
@@ -30,7 +31,7 @@ class AddDriverInput extends BaseInput with _$AddDriverInput {
 }
 
 @freezed
-class AddDriverOutput extends BaseOutput with _$AddDriverOutput {
+abstract class AddDriverOutput extends BaseOutput with _$AddDriverOutput {
   const AddDriverOutput._();
 
   const factory AddDriverOutput({

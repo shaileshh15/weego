@@ -1,7 +1,7 @@
 part of 'students_bloc.dart';
 
 @freezed
-class StudentsEvent with _$StudentsEvent {
+sealed class StudentsEvent with _$StudentsEvent {
   const factory StudentsEvent.started() = _Started;
 
   const factory StudentsEvent.getStudents(

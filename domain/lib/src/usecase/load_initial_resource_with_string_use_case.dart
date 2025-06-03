@@ -20,12 +20,13 @@ class LoadInitialResourceWithStringUseCase
 }
 
 @freezed
-class LoadInitialResourceWithStringInput extends BaseInput with _$LoadInitialResourceWithStringInput {
+abstract class LoadInitialResourceWithStringInput extends BaseInput with _$LoadInitialResourceWithStringInput {
+  const LoadInitialResourceWithStringInput._();
   const factory LoadInitialResourceWithStringInput() = _LoadInitialResourceWithStringInput;
 }
 
 @freezed
-class LoadInitialResourceWithStringOutput extends BaseOutput with _$LoadInitialResourceWithStringOutput {
+abstract class LoadInitialResourceWithStringOutput extends BaseOutput with _$LoadInitialResourceWithStringOutput {
   const LoadInitialResourceWithStringOutput._();
 
   const factory LoadInitialResourceWithStringOutput({

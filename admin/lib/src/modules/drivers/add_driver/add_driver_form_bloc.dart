@@ -15,43 +15,58 @@ part 'add_driver_form_bloc.freezed.dart';
 class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState> {
   AddDriverFormBloc() : super(AddDriverFormState.initial()) {
     on<AddDriverFormEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => emit(state),
-        driverFirstNameChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(fullName: e.value))),
-        driverLastNameChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(lastName: e.value))),
-        contactNumberChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(phoneNumber: e.value.nsn))),
-        emergencyContactNumberChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo
-                .copyWith(emergencyContactNumber: e.value.nsn))),
-        emailChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(email: e.value))),
-        assignedVehicleChanged: (e) async => emit(state),
-        licenseNumberChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(licenseNumber: e.value))),
-        statusChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(status: e.value))),
-        addressChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(address: e.address))),
-        dateOfBirthChanged: (e) async => emit(state.copyWith(
+      switch (event) {
+        case _Started():
+          emit(state);
+
+        case _DriverFirstNameChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(fullName: value)));
+
+        case _DriverLastNameChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(lastName: value)));
+
+        case _ContactNumberChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(phoneNumber: value.nsn)));
+
+        case _EmergencyContactNumberChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(emergencyContactNumber: value.nsn)));
+
+        case _EmailChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(email: value)));
+
+        case _AssignedVehicleChanged():
+          emit(state);
+
+        case _LicenseNumberChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(licenseNumber: value)));
+
+        case _StatusChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(status: value)));
+
+        case _AddressChanged(address: final address):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(address: address)));
+
+        case _DateOfBirthChanged(value: final value):
+          emit(state.copyWith(
             driverInfo: state.driverInfo.copyWith(
-                dateOfBirth:
-                    e.value.format(DateTimeFormatConstants.appServerRequest)))),
-        aadharNumberChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(aadharNumber: e.value))),
-        panNumberChanged: (e) async => emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(panNumber: e.value))),
-        licenseValidityUptoChanged: (e) async => emit(state.copyWith(
-            driverInfo:
-                state.driverInfo.copyWith(licenseValidityUpto: e.value))),
-        submitted: (e) async {
+              dateOfBirth: value.format(DateTimeFormatConstants.appServerRequest),
+            ),
+          ));
+
+        case _AadharNumberChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(aadharNumber: value)));
+
+        case _PanNumberChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(panNumber: value)));
+
+        case _LicenseValidityUptoChanged(value: final value):
+          emit(state.copyWith(driverInfo: state.driverInfo.copyWith(licenseValidityUpto: value)));
+
+        case _Submitted():
           emit(state.copyWith(isSubmitting: true));
           // Add submission logic here
           emit(state.copyWith(isSubmitting: false, isSuccess: true));
-        },
-      );
+      }
     });
   }
 }

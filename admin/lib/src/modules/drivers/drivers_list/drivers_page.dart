@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:admin/src/modules/common/file_upload/widget_ext.dart';
-import 'package:admin/src/modules/drivers/drivers_list/drivers_bloc.dart';
 import 'package:admin/src/navigation/app_router.dart';
 import 'package:admin/src/resource/generated/assets.gen.dart';
 import 'package:auto_route/auto_route.dart';
@@ -14,6 +13,7 @@ import 'package:shared/shared.dart';
 
 import '../../common/file_upload/file_upload_component.dart';
 import '../../rides/rides_bottom_sheet/ride_detail_page.dart';
+import 'drivers_bloc.dart';
 
 @RoutePage()
 class DriversPage extends StatelessWidget
@@ -30,15 +30,23 @@ class DriversPage extends StatelessWidget
         padding: const EdgeInsets.all(16.0),
         child: BlocBuilder<DriversBloc, DriversState>(
           builder: (context, state) {
-            return state.maybeWhen(
-                empty: (schoolId) => buildFileUploadComponent(schoolId),
-                loaded: (drivers, schoolId) => _buildDriversList(
-                      context,
-                      drivers,
-                      schoolId,
-                    ),
-                orElse: () =>
-                    _buildDriversList(context, PaginatedList(items: []), 0));
+            return switch (state) {
+              DriversStateInitial _ =>
+                const Center(child: CircularProgressIndicator()),
+              DriversStateError(:final String message) => Center(
+                  child: Text(
+                    message,
+                    style: TextStyle().errorLabelStyle(context),
+                  ),
+                ),
+              DriversStateEmpty(:final int? schoolId) =>
+                buildFileUploadComponent(schoolId),
+              DriversStateLoaded(
+                :final PaginatedList<Driver> drivers,
+                :final int? schoolId
+              ) =>
+                _buildDriversList(context, drivers, schoolId),
+            };
           },
         ),
       ),
@@ -104,17 +112,20 @@ class DriversPage extends StatelessWidget
               );
 
           final newState = await context.read<DriversBloc>().stream.firstWhere(
-                (state) => state.maybeWhen(
-                    loaded: (_, __) => true,
-                    error: (_) => true,
-                    orElse: () => false),
-              );
-
-          return newState.maybeWhen(
-            loaded: (data, schoolId) => (data.items, data.nextPageToken),
-            error: (message) => (List<Driver>.empty(), null),
-            orElse: () => (List<Driver>.empty(), null),
+            (state) {
+              return switch (state) {
+                DriversStateLoaded _ => true,
+                DriversStateError _ => true,
+                _ => false,
+              };
+            },
           );
+
+         return switch (newState) {
+            DriversStateLoaded(drivers: var data, schoolId: _) => (data.items, data.nextPageToken),
+            DriversStateError(message: _) => (List<Driver>.empty(), null),
+            _ => (List<Driver>.empty(), null),
+          };
         },
         filterBarChild: Flexible(
           child: Row(

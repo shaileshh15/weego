@@ -19,14 +19,15 @@ class GetRideUseCase extends BaseFutureUseCase<GetRideInput, GetRideOutput> {
 }
 
 @freezed
-class GetRideInput extends BaseInput with _$GetRideInput {
+abstract class GetRideInput extends BaseInput with _$GetRideInput {
+  const GetRideInput._();
   factory GetRideInput({
     required int rideId,
   }) = _GetRideInput;
 }
 
 @freezed
-class GetRideOutput extends BaseOutput with _$GetRideOutput {
+abstract class GetRideOutput extends BaseOutput with _$GetRideOutput {
   const GetRideOutput._();
 
   const factory GetRideOutput({

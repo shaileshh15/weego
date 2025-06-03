@@ -1,7 +1,7 @@
 part of 'otp_verification_bloc.dart';
 
 @freezed
-class OtpVerificationState with _$OtpVerificationState {
+sealed class OtpVerificationState with _$OtpVerificationState {
   const factory OtpVerificationState.initial({
     @Default(60) int remainingSeconds,
     @Default('') String currentOtp,

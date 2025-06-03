@@ -22,7 +22,8 @@ class GetParentChildrenUseCase extends BaseFutureUseCase<GetParentChildrenInput,
 }
 
 @freezed
-class GetParentChildrenInput extends BaseInput with _$GetParentChildrenInput {
+abstract class GetParentChildrenInput extends BaseInput with _$GetParentChildrenInput {
+  const GetParentChildrenInput._();
   factory GetParentChildrenInput({
     required Status status,
     required int page,
@@ -31,7 +32,7 @@ class GetParentChildrenInput extends BaseInput with _$GetParentChildrenInput {
 }
 
 @freezed
-class GetParentChildrenOutput extends BaseOutput with _$GetParentChildrenOutput {
+abstract class GetParentChildrenOutput extends BaseOutput with _$GetParentChildrenOutput {
   const GetParentChildrenOutput._();
 
   const factory GetParentChildrenOutput({

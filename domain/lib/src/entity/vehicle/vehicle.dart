@@ -8,7 +8,7 @@ part 'vehicle.freezed.dart';
 part 'vehicle.g.dart';
 
 @freezed
-class Vehicle with _$Vehicle {
+sealed class Vehicle with _$Vehicle {
   const factory Vehicle({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'name') @Default(null) String? name,

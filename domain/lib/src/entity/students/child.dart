@@ -5,7 +5,7 @@ part 'child.freezed.dart';
 part 'child.g.dart';
 
 @freezed
-class Child with _$Child {
+sealed class Child with _$Child {
   const factory Child({
     @JsonKey(name: 'status') @Default('') String status,
     @JsonKey(name: 'boarded_at') @Default('') String boardedAt,
@@ -19,7 +19,7 @@ class Child with _$Child {
 }
 
 @freezed
-class TripStop with _$TripStop {
+sealed class TripStop with _$TripStop {
   const factory TripStop({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'latitude') @Default('') String latitude,
@@ -30,7 +30,7 @@ class TripStop with _$TripStop {
 }
 
 @freezed
-class Trip with _$Trip {
+sealed class Trip with _$Trip {
   const factory Trip({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'trip_type') @Default('') String tripType,

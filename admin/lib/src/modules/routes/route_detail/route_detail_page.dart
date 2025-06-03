@@ -47,19 +47,21 @@ class RouteDetailPage extends StatelessWidget implements AutoRouteWrapper {
       appBar: _buildAppBar(context),
       body: BlocBuilder<RouteDetailBloc, RouteDetailState>(
         builder: (context, state) {
-          return state.maybeWhen(
-            initial: () => const Center(child: Text('Loading...')),
-            loading: () => const _RouteDetailLoading(),
-            error: (message) => Center(
-              child: Text(
-                'Error: $message',
-                style: const TextStyle(color: Colors.red),
-              ),
-            ),
-            loaded: (routeDetail) =>
-                _RouteDetailContent(routeDetail: routeDetail),
-            orElse: () => const SizedBox.shrink(),
-          );
+          switch (state) {
+                  case Initial _:
+                    return const Center(child: Text('Loading...'));
+                  case Loading _:
+                    return const _RouteDetailLoading();
+                  case Error(:final message):
+                    return Center(
+                      child: Text(
+                        'Error: $message',
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    );
+                  case Loaded(:final Routes routeDetail):
+                    return _RouteDetailContent(routeDetail: routeDetail);
+                }
         },
       ),
     );
@@ -69,35 +71,35 @@ class RouteDetailPage extends StatelessWidget implements AutoRouteWrapper {
     return AppBar(
       title: BlocBuilder<RouteDetailBloc, RouteDetailState>(
         builder: (context, state) {
-          return state.maybeWhen(
-            loaded: (routeDetail) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Route ID ${routeDetail.id}'),
-                Row(
-                  children: [
-                    Text(
-                      'Route group ${routeDetail.name}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    SizedBox(
-                      width: 6,
-                    ),
-                    _RouteInfoSection(routeDetail: routeDetail),
-                  ],
-                ),
-                // Route Info Section
-              ],
-            ),
-            orElse: () => const Text('Route Details'),
-          );
+         return switch (state) {
+           Loaded(:final Routes routeDetail) => Column(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+               Text('Route ID ${routeDetail.id}'),
+               Row(
+                 children: [
+                   Text(
+                     'Route group ${routeDetail.name}',
+                     style: const TextStyle(fontSize: 14),
+                   ),
+                   const SizedBox(
+                     width: 6,
+                   ),
+                   _RouteInfoSection(routeDetail: routeDetail),
+                 ],
+               ),
+               // Route Info Section
+             ],
+           ),
+           _ => const Text('Route Details'),
+         };
         },
       ),
       actions: [
         BlocBuilder<RouteDetailBloc, RouteDetailState>(
           builder: (context, state) {
-            return state.maybeWhen(
-              loaded: (_) => Padding(
+           return switch (state) {
+              Loaded _ => Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: ElevatedButton(
                   onPressed: () {},
@@ -111,8 +113,8 @@ class RouteDetailPage extends StatelessWidget implements AutoRouteWrapper {
                   ),
                 ),
               ),
-              orElse: () => const SizedBox.shrink(),
-            );
+              _ => const SizedBox.shrink(),
+            };
           },
         ),
         const SizedBox(width: 8),

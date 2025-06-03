@@ -1,7 +1,7 @@
 part of 'add_driver_form_bloc.dart';
 
 @freezed
-class AddDriverFormEvent with _$AddDriverFormEvent {
+sealed class AddDriverFormEvent with _$AddDriverFormEvent {
   const factory AddDriverFormEvent.started() = _Started;
   const factory AddDriverFormEvent.driverFirstNameChanged(String value) = _DriverFirstNameChanged;
   const factory AddDriverFormEvent.driverLastNameChanged(String value) = _DriverLastNameChanged;

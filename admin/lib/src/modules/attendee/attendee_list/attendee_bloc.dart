@@ -12,14 +12,16 @@ part 'attendee_bloc.freezed.dart';
 
 @Injectable()
 class AttendeeBloc extends Bloc<AttendeeEvent, AttendeeState> with LogMixin {
-  AttendeeBloc(
-      this._getAttendeesUseCase, this._roleUseCase)
+  AttendeeBloc(this._getAttendeesUseCase, this._roleUseCase)
       : super(const AttendeeState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<AttendeeEvent>((event, emit) async {
-      await event.map(
-          started: (e) async => _initial(e, emit),
-          getAttendees: (e) async => _fetchAllAttendees(e, emit));
+      switch (event) {
+        case _Started():
+          await _initial(event, emit);
+        case _GetAttendees():
+          await _fetchAllAttendees(event, emit);
+      }
     });
   }
 
@@ -42,8 +44,10 @@ class AttendeeBloc extends Bloc<AttendeeEvent, AttendeeState> with LogMixin {
       query = response.attendees;
       var resultSet = query.take(e.pageSize + 1).toList();
       if (resultSet.isNotEmpty) {
-        emit(_Loaded(PaginatedList(
-            items: resultSet, nextPageToken: response.nextPageToken),schoolId));
+        emit(AttendeeStateLoaded(
+            PaginatedList(
+                items: resultSet, nextPageToken: response.nextPageToken),
+            schoolId));
       } else {
         emit(AttendeeState.empty(getSchoolId(_roleUseCase)));
       }

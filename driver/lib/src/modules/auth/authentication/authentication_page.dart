@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -225,10 +226,11 @@ class AuthenticationPage extends StatelessWidget implements AutoRouteWrapper {
                   .emailAddress
                   .value
                   .fold(
-                    (l) => l.map(
-                      empty: (_) => "Email address can't be empty.",
-                      invalid: (_) => "Invalid email address.",
-                    ),
+                    (l) => switch (l) {
+                      ValueFailure.empty => "Email address can't be empty.",
+                      ValueFailure.invalid => "Invalid email address.",
+                      _ => "",
+                    },
                     (_) => null,
                   ),
             );
@@ -253,10 +255,11 @@ class AuthenticationPage extends StatelessWidget implements AutoRouteWrapper {
                   .phoneNumber
                   .value
                   .fold(
-                    (l) => l.map(
-                      empty: (_) => "Phone number is required.",
-                      invalid: (_) => "Invalid phone number.",
-                    ),
+                    (l) => switch (l) {
+                      ValueFailure.empty => "Phone number is required.",
+                      ValueFailure.invalid => "Invalid phone number.",
+                      _ => "",
+                    },
                     (_) => null,
                   ),
               // or use the controller

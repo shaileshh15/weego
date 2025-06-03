@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,11 +60,16 @@ class PasswordInputField extends StatelessWidget {
                 .password
                 .value
                 .fold(
-                  (l) => l.map(
-                    empty: (_) => "Password can't be empty",
-                    invalid: (_) =>
-                        'Password must be minimum six characters, at least one uppercase letter, one lowercase letter, one number and one special character',
-                  ),
+                 (l) {
+                    switch (l) {
+                      case ValueFailure.empty:
+                        return "Password can't be empty";
+                      case ValueFailure.invalid:
+                        return 'Password must be minimum six characters, at least one uppercase letter, one lowercase letter, one number and one special character';
+                      default:
+                        return 'Invalid password';
+                    }
+                  },
                   (r) => null,
                 ),
           ),

@@ -18,7 +18,8 @@ class GetAttendeesUseCase extends BaseFutureUseCase<GetAttendeesInput, GetAttend
 }
 
 @freezed
-class GetAttendeesInput extends BaseInput with _$GetAttendeesInput {
+abstract class GetAttendeesInput extends BaseInput with _$GetAttendeesInput {
+  const GetAttendeesInput._();
   factory GetAttendeesInput({
     required int? schoolId,
     required String? search,
@@ -29,7 +30,7 @@ class GetAttendeesInput extends BaseInput with _$GetAttendeesInput {
 }
 
 @freezed
-class GetAttendeesOutput extends BaseOutput with _$GetAttendeesOutput {
+abstract class GetAttendeesOutput extends BaseOutput with _$GetAttendeesOutput {
   const GetAttendeesOutput._();
 
   const factory GetAttendeesOutput({

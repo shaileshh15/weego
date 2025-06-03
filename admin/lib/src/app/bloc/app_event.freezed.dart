@@ -1,3 +1,4 @@
+// dart format width=80
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint
@@ -9,108 +10,26 @@ part of 'app_event.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 /// @nodoc
 mixin _$IsLoggedInStatusChanged {
-  bool get isLoggedIn => throw _privateConstructorUsedError;
+  bool get isLoggedIn;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of IsLoggedInStatusChanged
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
   $IsLoggedInStatusChangedCopyWith<IsLoggedInStatusChanged> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IsLoggedInStatusChangedCopyWith<$Res> {
-  factory $IsLoggedInStatusChangedCopyWith(IsLoggedInStatusChanged value,
-          $Res Function(IsLoggedInStatusChanged) then) =
-      _$IsLoggedInStatusChangedCopyWithImpl<$Res, IsLoggedInStatusChanged>;
-  @useResult
-  $Res call({bool isLoggedIn});
-}
-
-/// @nodoc
-class _$IsLoggedInStatusChangedCopyWithImpl<$Res,
-        $Val extends IsLoggedInStatusChanged>
-    implements $IsLoggedInStatusChangedCopyWith<$Res> {
-  _$IsLoggedInStatusChangedCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isLoggedIn = null,
-  }) {
-    return _then(_value.copyWith(
-      isLoggedIn: null == isLoggedIn
-          ? _value.isLoggedIn
-          : isLoggedIn // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
-  }
-}
-
-/// @nodoc
-abstract class _$$IsLoggedInStatusChangedImplCopyWith<$Res>
-    implements $IsLoggedInStatusChangedCopyWith<$Res> {
-  factory _$$IsLoggedInStatusChangedImplCopyWith(
-          _$IsLoggedInStatusChangedImpl value,
-          $Res Function(_$IsLoggedInStatusChangedImpl) then) =
-      __$$IsLoggedInStatusChangedImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({bool isLoggedIn});
-}
-
-/// @nodoc
-class __$$IsLoggedInStatusChangedImplCopyWithImpl<$Res>
-    extends _$IsLoggedInStatusChangedCopyWithImpl<$Res,
-        _$IsLoggedInStatusChangedImpl>
-    implements _$$IsLoggedInStatusChangedImplCopyWith<$Res> {
-  __$$IsLoggedInStatusChangedImplCopyWithImpl(
-      _$IsLoggedInStatusChangedImpl _value,
-      $Res Function(_$IsLoggedInStatusChangedImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isLoggedIn = null,
-  }) {
-    return _then(_$IsLoggedInStatusChangedImpl(
-      isLoggedIn: null == isLoggedIn
-          ? _value.isLoggedIn
-          : isLoggedIn // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ));
-  }
-}
-
-/// @nodoc
-
-class _$IsLoggedInStatusChangedImpl implements _IsLoggedInStatusChanged {
-  const _$IsLoggedInStatusChangedImpl({required this.isLoggedIn});
-
-  @override
-  final bool isLoggedIn;
-
-  @override
-  String toString() {
-    return 'IsLoggedInStatusChanged(isLoggedIn: $isLoggedIn)';
-  }
+      _$IsLoggedInStatusChangedCopyWithImpl<IsLoggedInStatusChanged>(
+          this as IsLoggedInStatusChanged, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IsLoggedInStatusChangedImpl &&
+            other is IsLoggedInStatusChanged &&
             (identical(other.isLoggedIn, isLoggedIn) ||
                 other.isLoggedIn == isLoggedIn));
   }
@@ -118,133 +37,133 @@ class _$IsLoggedInStatusChangedImpl implements _IsLoggedInStatusChanged {
   @override
   int get hashCode => Object.hash(runtimeType, isLoggedIn);
 
-  @JsonKey(ignore: true)
   @override
-  @pragma('vm:prefer-inline')
-  _$$IsLoggedInStatusChangedImplCopyWith<_$IsLoggedInStatusChangedImpl>
-      get copyWith => __$$IsLoggedInStatusChangedImplCopyWithImpl<
-          _$IsLoggedInStatusChangedImpl>(this, _$identity);
-}
-
-abstract class _IsLoggedInStatusChanged implements IsLoggedInStatusChanged {
-  const factory _IsLoggedInStatusChanged({required final bool isLoggedIn}) =
-      _$IsLoggedInStatusChangedImpl;
-
-  @override
-  bool get isLoggedIn;
-  @override
-  @JsonKey(ignore: true)
-  _$$IsLoggedInStatusChangedImplCopyWith<_$IsLoggedInStatusChangedImpl>
-      get copyWith => throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-mixin _$AppThemeChanged {
-  bool get isDarkTheme => throw _privateConstructorUsedError;
-  AppThemeType get appThemeType => throw _privateConstructorUsedError;
-
-  @JsonKey(ignore: true)
-  $AppThemeChangedCopyWith<AppThemeChanged> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $AppThemeChangedCopyWith<$Res> {
-  factory $AppThemeChangedCopyWith(
-          AppThemeChanged value, $Res Function(AppThemeChanged) then) =
-      _$AppThemeChangedCopyWithImpl<$Res, AppThemeChanged>;
-  @useResult
-  $Res call({bool isDarkTheme, AppThemeType appThemeType});
-}
-
-/// @nodoc
-class _$AppThemeChangedCopyWithImpl<$Res, $Val extends AppThemeChanged>
-    implements $AppThemeChangedCopyWith<$Res> {
-  _$AppThemeChangedCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isDarkTheme = null,
-    Object? appThemeType = null,
-  }) {
-    return _then(_value.copyWith(
-      isDarkTheme: null == isDarkTheme
-          ? _value.isDarkTheme
-          : isDarkTheme // ignore: cast_nullable_to_non_nullable
-              as bool,
-      appThemeType: null == appThemeType
-          ? _value.appThemeType
-          : appThemeType // ignore: cast_nullable_to_non_nullable
-              as AppThemeType,
-    ) as $Val);
+  String toString() {
+    return 'IsLoggedInStatusChanged(isLoggedIn: $isLoggedIn)';
   }
 }
 
 /// @nodoc
-abstract class _$$AppThemeChangedImplCopyWith<$Res>
-    implements $AppThemeChangedCopyWith<$Res> {
-  factory _$$AppThemeChangedImplCopyWith(_$AppThemeChangedImpl value,
-          $Res Function(_$AppThemeChangedImpl) then) =
-      __$$AppThemeChangedImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IsLoggedInStatusChangedCopyWith<$Res> {
+  factory $IsLoggedInStatusChangedCopyWith(IsLoggedInStatusChanged value,
+          $Res Function(IsLoggedInStatusChanged) _then) =
+      _$IsLoggedInStatusChangedCopyWithImpl;
   @useResult
-  $Res call({bool isDarkTheme, AppThemeType appThemeType});
+  $Res call({bool isLoggedIn});
 }
 
 /// @nodoc
-class __$$AppThemeChangedImplCopyWithImpl<$Res>
-    extends _$AppThemeChangedCopyWithImpl<$Res, _$AppThemeChangedImpl>
-    implements _$$AppThemeChangedImplCopyWith<$Res> {
-  __$$AppThemeChangedImplCopyWithImpl(
-      _$AppThemeChangedImpl _value, $Res Function(_$AppThemeChangedImpl) _then)
-      : super(_value, _then);
+class _$IsLoggedInStatusChangedCopyWithImpl<$Res>
+    implements $IsLoggedInStatusChangedCopyWith<$Res> {
+  _$IsLoggedInStatusChangedCopyWithImpl(this._self, this._then);
 
+  final IsLoggedInStatusChanged _self;
+  final $Res Function(IsLoggedInStatusChanged) _then;
+
+  /// Create a copy of IsLoggedInStatusChanged
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? isDarkTheme = null,
-    Object? appThemeType = null,
+    Object? isLoggedIn = null,
   }) {
-    return _then(_$AppThemeChangedImpl(
-      isDarkTheme: null == isDarkTheme
-          ? _value.isDarkTheme
-          : isDarkTheme // ignore: cast_nullable_to_non_nullable
+    return _then(_self.copyWith(
+      isLoggedIn: null == isLoggedIn
+          ? _self.isLoggedIn
+          : isLoggedIn // ignore: cast_nullable_to_non_nullable
               as bool,
-      appThemeType: null == appThemeType
-          ? _value.appThemeType
-          : appThemeType // ignore: cast_nullable_to_non_nullable
-              as AppThemeType,
     ));
   }
 }
 
 /// @nodoc
 
-class _$AppThemeChangedImpl implements _AppThemeChanged {
-  const _$AppThemeChangedImpl(
-      {required this.isDarkTheme, required this.appThemeType});
+class _IsLoggedInStatusChanged extends IsLoggedInStatusChanged {
+  const _IsLoggedInStatusChanged({required this.isLoggedIn}) : super._();
 
   @override
-  final bool isDarkTheme;
-  @override
-  final AppThemeType appThemeType;
+  final bool isLoggedIn;
 
+  /// Create a copy of IsLoggedInStatusChanged
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'AppThemeChanged(isDarkTheme: $isDarkTheme, appThemeType: $appThemeType)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IsLoggedInStatusChangedCopyWith<_IsLoggedInStatusChanged> get copyWith =>
+      __$IsLoggedInStatusChangedCopyWithImpl<_IsLoggedInStatusChanged>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$AppThemeChangedImpl &&
+            other is _IsLoggedInStatusChanged &&
+            (identical(other.isLoggedIn, isLoggedIn) ||
+                other.isLoggedIn == isLoggedIn));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, isLoggedIn);
+
+  @override
+  String toString() {
+    return 'IsLoggedInStatusChanged(isLoggedIn: $isLoggedIn)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$IsLoggedInStatusChangedCopyWith<$Res>
+    implements $IsLoggedInStatusChangedCopyWith<$Res> {
+  factory _$IsLoggedInStatusChangedCopyWith(_IsLoggedInStatusChanged value,
+          $Res Function(_IsLoggedInStatusChanged) _then) =
+      __$IsLoggedInStatusChangedCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool isLoggedIn});
+}
+
+/// @nodoc
+class __$IsLoggedInStatusChangedCopyWithImpl<$Res>
+    implements _$IsLoggedInStatusChangedCopyWith<$Res> {
+  __$IsLoggedInStatusChangedCopyWithImpl(this._self, this._then);
+
+  final _IsLoggedInStatusChanged _self;
+  final $Res Function(_IsLoggedInStatusChanged) _then;
+
+  /// Create a copy of IsLoggedInStatusChanged
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? isLoggedIn = null,
+  }) {
+    return _then(_IsLoggedInStatusChanged(
+      isLoggedIn: null == isLoggedIn
+          ? _self.isLoggedIn
+          : isLoggedIn // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
+}
+
+/// @nodoc
+mixin _$AppThemeChanged {
+  bool get isDarkTheme;
+  AppThemeType get appThemeType;
+
+  /// Create a copy of AppThemeChanged
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $AppThemeChangedCopyWith<AppThemeChanged> get copyWith =>
+      _$AppThemeChangedCopyWithImpl<AppThemeChanged>(
+          this as AppThemeChanged, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is AppThemeChanged &&
             (identical(other.isDarkTheme, isDarkTheme) ||
                 other.isDarkTheme == isDarkTheme) &&
             (identical(other.appThemeType, appThemeType) ||
@@ -254,98 +173,187 @@ class _$AppThemeChangedImpl implements _AppThemeChanged {
   @override
   int get hashCode => Object.hash(runtimeType, isDarkTheme, appThemeType);
 
-  @JsonKey(ignore: true)
   @override
-  @pragma('vm:prefer-inline')
-  _$$AppThemeChangedImplCopyWith<_$AppThemeChangedImpl> get copyWith =>
-      __$$AppThemeChangedImplCopyWithImpl<_$AppThemeChangedImpl>(
-          this, _$identity);
-}
-
-abstract class _AppThemeChanged implements AppThemeChanged {
-  const factory _AppThemeChanged(
-      {required final bool isDarkTheme,
-      required final AppThemeType appThemeType}) = _$AppThemeChangedImpl;
-
-  @override
-  bool get isDarkTheme;
-  @override
-  AppThemeType get appThemeType;
-  @override
-  @JsonKey(ignore: true)
-  _$$AppThemeChangedImplCopyWith<_$AppThemeChangedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-mixin _$AppLanguageChanged {
-  LanguageCode get languageCode => throw _privateConstructorUsedError;
-
-  @JsonKey(ignore: true)
-  $AppLanguageChangedCopyWith<AppLanguageChanged> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $AppLanguageChangedCopyWith<$Res> {
-  factory $AppLanguageChangedCopyWith(
-          AppLanguageChanged value, $Res Function(AppLanguageChanged) then) =
-      _$AppLanguageChangedCopyWithImpl<$Res, AppLanguageChanged>;
-  @useResult
-  $Res call({LanguageCode languageCode});
-}
-
-/// @nodoc
-class _$AppLanguageChangedCopyWithImpl<$Res, $Val extends AppLanguageChanged>
-    implements $AppLanguageChangedCopyWith<$Res> {
-  _$AppLanguageChangedCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? languageCode = null,
-  }) {
-    return _then(_value.copyWith(
-      languageCode: null == languageCode
-          ? _value.languageCode
-          : languageCode // ignore: cast_nullable_to_non_nullable
-              as LanguageCode,
-    ) as $Val);
+  String toString() {
+    return 'AppThemeChanged(isDarkTheme: $isDarkTheme, appThemeType: $appThemeType)';
   }
 }
 
 /// @nodoc
-abstract class _$$AppLanguageChangedImplCopyWith<$Res>
-    implements $AppLanguageChangedCopyWith<$Res> {
-  factory _$$AppLanguageChangedImplCopyWith(_$AppLanguageChangedImpl value,
-          $Res Function(_$AppLanguageChangedImpl) then) =
-      __$$AppLanguageChangedImplCopyWithImpl<$Res>;
+abstract mixin class $AppThemeChangedCopyWith<$Res> {
+  factory $AppThemeChangedCopyWith(
+          AppThemeChanged value, $Res Function(AppThemeChanged) _then) =
+      _$AppThemeChangedCopyWithImpl;
+  @useResult
+  $Res call({bool isDarkTheme, AppThemeType appThemeType});
+}
+
+/// @nodoc
+class _$AppThemeChangedCopyWithImpl<$Res>
+    implements $AppThemeChangedCopyWith<$Res> {
+  _$AppThemeChangedCopyWithImpl(this._self, this._then);
+
+  final AppThemeChanged _self;
+  final $Res Function(AppThemeChanged) _then;
+
+  /// Create a copy of AppThemeChanged
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
   @override
+  $Res call({
+    Object? isDarkTheme = null,
+    Object? appThemeType = null,
+  }) {
+    return _then(_self.copyWith(
+      isDarkTheme: null == isDarkTheme
+          ? _self.isDarkTheme
+          : isDarkTheme // ignore: cast_nullable_to_non_nullable
+              as bool,
+      appThemeType: null == appThemeType
+          ? _self.appThemeType
+          : appThemeType // ignore: cast_nullable_to_non_nullable
+              as AppThemeType,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _AppThemeChanged extends AppThemeChanged {
+  const _AppThemeChanged(
+      {required this.isDarkTheme, required this.appThemeType})
+      : super._();
+
+  @override
+  final bool isDarkTheme;
+  @override
+  final AppThemeType appThemeType;
+
+  /// Create a copy of AppThemeChanged
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$AppThemeChangedCopyWith<_AppThemeChanged> get copyWith =>
+      __$AppThemeChangedCopyWithImpl<_AppThemeChanged>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _AppThemeChanged &&
+            (identical(other.isDarkTheme, isDarkTheme) ||
+                other.isDarkTheme == isDarkTheme) &&
+            (identical(other.appThemeType, appThemeType) ||
+                other.appThemeType == appThemeType));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, isDarkTheme, appThemeType);
+
+  @override
+  String toString() {
+    return 'AppThemeChanged(isDarkTheme: $isDarkTheme, appThemeType: $appThemeType)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$AppThemeChangedCopyWith<$Res>
+    implements $AppThemeChangedCopyWith<$Res> {
+  factory _$AppThemeChangedCopyWith(
+          _AppThemeChanged value, $Res Function(_AppThemeChanged) _then) =
+      __$AppThemeChangedCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool isDarkTheme, AppThemeType appThemeType});
+}
+
+/// @nodoc
+class __$AppThemeChangedCopyWithImpl<$Res>
+    implements _$AppThemeChangedCopyWith<$Res> {
+  __$AppThemeChangedCopyWithImpl(this._self, this._then);
+
+  final _AppThemeChanged _self;
+  final $Res Function(_AppThemeChanged) _then;
+
+  /// Create a copy of AppThemeChanged
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? isDarkTheme = null,
+    Object? appThemeType = null,
+  }) {
+    return _then(_AppThemeChanged(
+      isDarkTheme: null == isDarkTheme
+          ? _self.isDarkTheme
+          : isDarkTheme // ignore: cast_nullable_to_non_nullable
+              as bool,
+      appThemeType: null == appThemeType
+          ? _self.appThemeType
+          : appThemeType // ignore: cast_nullable_to_non_nullable
+              as AppThemeType,
+    ));
+  }
+}
+
+/// @nodoc
+mixin _$AppLanguageChanged {
+  LanguageCode get languageCode;
+
+  /// Create a copy of AppLanguageChanged
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $AppLanguageChangedCopyWith<AppLanguageChanged> get copyWith =>
+      _$AppLanguageChangedCopyWithImpl<AppLanguageChanged>(
+          this as AppLanguageChanged, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is AppLanguageChanged &&
+            (identical(other.languageCode, languageCode) ||
+                other.languageCode == languageCode));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, languageCode);
+
+  @override
+  String toString() {
+    return 'AppLanguageChanged(languageCode: $languageCode)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $AppLanguageChangedCopyWith<$Res> {
+  factory $AppLanguageChangedCopyWith(
+          AppLanguageChanged value, $Res Function(AppLanguageChanged) _then) =
+      _$AppLanguageChangedCopyWithImpl;
   @useResult
   $Res call({LanguageCode languageCode});
 }
 
 /// @nodoc
-class __$$AppLanguageChangedImplCopyWithImpl<$Res>
-    extends _$AppLanguageChangedCopyWithImpl<$Res, _$AppLanguageChangedImpl>
-    implements _$$AppLanguageChangedImplCopyWith<$Res> {
-  __$$AppLanguageChangedImplCopyWithImpl(_$AppLanguageChangedImpl _value,
-      $Res Function(_$AppLanguageChangedImpl) _then)
-      : super(_value, _then);
+class _$AppLanguageChangedCopyWithImpl<$Res>
+    implements $AppLanguageChangedCopyWith<$Res> {
+  _$AppLanguageChangedCopyWithImpl(this._self, this._then);
 
+  final AppLanguageChanged _self;
+  final $Res Function(AppLanguageChanged) _then;
+
+  /// Create a copy of AppLanguageChanged
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? languageCode = null,
   }) {
-    return _then(_$AppLanguageChangedImpl(
+    return _then(_self.copyWith(
       languageCode: null == languageCode
-          ? _value.languageCode
+          ? _self.languageCode
           : languageCode // ignore: cast_nullable_to_non_nullable
               as LanguageCode,
     ));
@@ -354,22 +362,25 @@ class __$$AppLanguageChangedImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$AppLanguageChangedImpl implements _AppLanguageChanged {
-  const _$AppLanguageChangedImpl({required this.languageCode});
+class _AppLanguageChanged extends AppLanguageChanged {
+  const _AppLanguageChanged({required this.languageCode}) : super._();
 
   @override
   final LanguageCode languageCode;
 
+  /// Create a copy of AppLanguageChanged
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'AppLanguageChanged(languageCode: $languageCode)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$AppLanguageChangedCopyWith<_AppLanguageChanged> get copyWith =>
+      __$AppLanguageChangedCopyWithImpl<_AppLanguageChanged>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$AppLanguageChangedImpl &&
+            other is _AppLanguageChanged &&
             (identical(other.languageCode, languageCode) ||
                 other.languageCode == languageCode));
   }
@@ -377,83 +388,87 @@ class _$AppLanguageChangedImpl implements _AppLanguageChanged {
   @override
   int get hashCode => Object.hash(runtimeType, languageCode);
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'AppLanguageChanged(languageCode: $languageCode)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$AppLanguageChangedCopyWith<$Res>
+    implements $AppLanguageChangedCopyWith<$Res> {
+  factory _$AppLanguageChangedCopyWith(
+          _AppLanguageChanged value, $Res Function(_AppLanguageChanged) _then) =
+      __$AppLanguageChangedCopyWithImpl;
+  @override
+  @useResult
+  $Res call({LanguageCode languageCode});
+}
+
+/// @nodoc
+class __$AppLanguageChangedCopyWithImpl<$Res>
+    implements _$AppLanguageChangedCopyWith<$Res> {
+  __$AppLanguageChangedCopyWithImpl(this._self, this._then);
+
+  final _AppLanguageChanged _self;
+  final $Res Function(_AppLanguageChanged) _then;
+
+  /// Create a copy of AppLanguageChanged
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$AppLanguageChangedImplCopyWith<_$AppLanguageChangedImpl> get copyWith =>
-      __$$AppLanguageChangedImplCopyWithImpl<_$AppLanguageChangedImpl>(
-          this, _$identity);
+  $Res call({
+    Object? languageCode = null,
+  }) {
+    return _then(_AppLanguageChanged(
+      languageCode: null == languageCode
+          ? _self.languageCode
+          : languageCode // ignore: cast_nullable_to_non_nullable
+              as LanguageCode,
+    ));
+  }
 }
 
-abstract class _AppLanguageChanged implements AppLanguageChanged {
-  const factory _AppLanguageChanged(
-      {required final LanguageCode languageCode}) = _$AppLanguageChangedImpl;
+/// @nodoc
+mixin _$AppInitiated {
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is AppInitiated);
+  }
 
   @override
-  LanguageCode get languageCode;
-  @override
-  @JsonKey(ignore: true)
-  _$$AppLanguageChangedImplCopyWith<_$AppLanguageChangedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-mixin _$AppInitiated {}
-
-/// @nodoc
-abstract class $AppInitiatedCopyWith<$Res> {
-  factory $AppInitiatedCopyWith(
-          AppInitiated value, $Res Function(AppInitiated) then) =
-      _$AppInitiatedCopyWithImpl<$Res, AppInitiated>;
-}
-
-/// @nodoc
-class _$AppInitiatedCopyWithImpl<$Res, $Val extends AppInitiated>
-    implements $AppInitiatedCopyWith<$Res> {
-  _$AppInitiatedCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-}
-
-/// @nodoc
-abstract class _$$AppInitiatedImplCopyWith<$Res> {
-  factory _$$AppInitiatedImplCopyWith(
-          _$AppInitiatedImpl value, $Res Function(_$AppInitiatedImpl) then) =
-      __$$AppInitiatedImplCopyWithImpl<$Res>;
-}
-
-/// @nodoc
-class __$$AppInitiatedImplCopyWithImpl<$Res>
-    extends _$AppInitiatedCopyWithImpl<$Res, _$AppInitiatedImpl>
-    implements _$$AppInitiatedImplCopyWith<$Res> {
-  __$$AppInitiatedImplCopyWithImpl(
-      _$AppInitiatedImpl _value, $Res Function(_$AppInitiatedImpl) _then)
-      : super(_value, _then);
-}
-
-/// @nodoc
-
-class _$AppInitiatedImpl implements _AppInitiated {
-  const _$AppInitiatedImpl();
+  int get hashCode => runtimeType.hashCode;
 
   @override
   String toString() {
     return 'AppInitiated()';
   }
+}
+
+/// @nodoc
+class $AppInitiatedCopyWith<$Res> {
+  $AppInitiatedCopyWith(AppInitiated _, $Res Function(AppInitiated) __);
+}
+
+/// @nodoc
+
+class _AppInitiated extends AppInitiated {
+  const _AppInitiated() : super._();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$AppInitiatedImpl);
+        (other.runtimeType == runtimeType && other is _AppInitiated);
   }
 
   @override
   int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'AppInitiated()';
+  }
 }
 
-abstract class _AppInitiated implements AppInitiated {
-  const factory _AppInitiated() = _$AppInitiatedImpl;
-}
+// dart format on

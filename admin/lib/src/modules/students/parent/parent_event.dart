@@ -1,7 +1,7 @@
 part of 'parent_bloc.dart';
 
 @freezed
-class ParentEvent with _$ParentEvent {
+sealed class ParentEvent with _$ParentEvent {
   const factory ParentEvent.relationshipChanged(Relationship value) = _RelationshipChanged;
   const factory ParentEvent.firstNameChanged(String value) = _FirstNameChanged;
   const factory ParentEvent.lastNameChanged(String value) = _LastNameChanged;

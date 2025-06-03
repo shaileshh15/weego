@@ -24,14 +24,15 @@ class SaveSessionUseCase
 }
 
 @freezed
-class SaveSessionUseCaseInput extends BaseInput with _$SaveSessionUseCaseInput {
+abstract class SaveSessionUseCaseInput extends BaseInput with _$SaveSessionUseCaseInput {
+  const SaveSessionUseCaseInput._();
   const factory SaveSessionUseCaseInput(
       String? idToken,
       ) = _SaveSessionUseCaseInput;
 }
 
 @freezed
-class SaveSessionUseCaseOutput extends BaseOutput with _$SaveSessionUseCaseOutput {
+abstract class SaveSessionUseCaseOutput extends BaseOutput with _$SaveSessionUseCaseOutput {
   const SaveSessionUseCaseOutput._();
 
   const factory SaveSessionUseCaseOutput({

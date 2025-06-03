@@ -1,7 +1,7 @@
 part of 'add_vehicle_bloc.dart';
 
 @freezed
-class AddVehicleEvent with _$AddVehicleEvent {
+sealed class AddVehicleEvent with _$AddVehicleEvent {
   const factory AddVehicleEvent.started() = _Started;
 
   const factory AddVehicleEvent.vehicleNumberChanged(String value) =

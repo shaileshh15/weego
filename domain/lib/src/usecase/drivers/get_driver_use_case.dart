@@ -23,14 +23,15 @@ class GetDriverUseCase
 }
 
 @freezed
-class GetDriverInput extends BaseInput with _$GetDriverInput {
+abstract class GetDriverInput extends BaseInput with _$GetDriverInput {
+  const GetDriverInput._();
   factory GetDriverInput({
     required int driverId,
   }) = _GetDriverInput;
 }
 
 @freezed
-class GetDriverOutput extends BaseOutput with _$GetDriverOutput {
+abstract class GetDriverOutput extends BaseOutput with _$GetDriverOutput {
   const GetDriverOutput._();
 
   const factory GetDriverOutput({

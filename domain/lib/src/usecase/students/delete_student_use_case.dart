@@ -23,7 +23,8 @@ class DeleteStudentUseCase extends BaseFutureUseCase<DeleteStudentInput, DeleteS
 }
 
 @freezed
-class DeleteStudentInput extends BaseInput with _$DeleteStudentInput {
+abstract class DeleteStudentInput extends BaseInput with _$DeleteStudentInput {
+  const DeleteStudentInput._();
   factory DeleteStudentInput({
     required int? schoolId,
     required int studentId,
@@ -31,7 +32,7 @@ class DeleteStudentInput extends BaseInput with _$DeleteStudentInput {
 }
 
 @freezed
-class DeleteStudentOutput extends BaseOutput with _$DeleteStudentOutput {
+abstract class DeleteStudentOutput extends BaseOutput with _$DeleteStudentOutput {
   const DeleteStudentOutput._();
 
   const factory DeleteStudentOutput({

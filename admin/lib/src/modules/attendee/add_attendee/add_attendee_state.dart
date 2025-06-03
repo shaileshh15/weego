@@ -1,7 +1,7 @@
 part of 'add_attendee_bloc.dart';
 
 @freezed
-class AddAttendeeState with _$AddAttendeeState {
+sealed class AddAttendeeState with _$AddAttendeeState {
   const factory AddAttendeeState({
     @Default(Attendee()) Attendee attendee,
     @Default(false) bool isLoading,

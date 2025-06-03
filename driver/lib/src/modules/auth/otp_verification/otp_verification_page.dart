@@ -94,58 +94,67 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
           return '${minutes.toString().padLeft(1, '0')}:${remainingSeconds.toString().padLeft(2, '0')}';
         }
 
-        return state.when(
-          initial: (remainingSeconds, _) => TextButton(
-            onPressed: remainingSeconds > 0
-                ? null
-                : () {
-                    context
-                        .read<OtpVerificationBloc>()
-                        .add(const OtpVerificationEvent.resend());
-                  },
-            child: Text(
-              remainingSeconds > 0
-                  ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
-                  : 'Resend OTP',
-              style: TextStyle().styleProximaNova(
-                context,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: remainingSeconds > 0
-                    ? context.theme.colorScheme.onSurface.withValues(alpha: 0.8)
-                    : context.theme.colorScheme.primary,
-              ),
-            ),
-          ),
-          loading: (_) => Text(
-            'Sending...',
-            textAlign: TextAlign.center,
-            style: TextStyle().styleProximaNova(context,
-                color:
-                    context.theme.colorScheme.onSurface.withValues(alpha: 0.8)),
-          ),
-          success: () => const SizedBox.shrink(),
-          error: (message, remainingSeconds, _) => TextButton(
-            onPressed: remainingSeconds > 0
-                ? null
-                : () {
-                    context
-                        .read<OtpVerificationBloc>()
-                        .add(const OtpVerificationEvent.resend());
-                  },
-            child: Text(
-              remainingSeconds > 0
-                  ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
-                  : 'Resend OTP',
-              style: TextStyle().styleProximaNova(
-                context,
-                color: remainingSeconds > 0
-                    ? context.theme.colorScheme.onSurface.withValues(alpha: 0.8)
-                    : context.theme.colorScheme.primary,
-              ),
-            ),
-          ),
-        );
+       switch (state) {
+            case OtpVerificationInitialState state:
+              final remainingSeconds = state.remainingSeconds;
+              return TextButton(
+                onPressed: remainingSeconds > 0
+                    ? null
+                    : () {
+                        context
+                            .read<OtpVerificationBloc>()
+                            .add(const OtpVerificationEvent.resend());
+                      },
+                child: Text(
+                  remainingSeconds > 0
+                      ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
+                      : 'Resend OTP',
+                  style: TextStyle().styleProximaNova(
+                    context,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: remainingSeconds > 0
+                        ? context.theme.colorScheme.onSurface.withValues(alpha: 0.8)
+                        : context.theme.colorScheme.primary,
+                  ),
+                ),
+              );
+            case OtpVerificationLoadingState state:
+              return Text(
+                'Sending...',
+                textAlign: TextAlign.center,
+                style: TextStyle().styleProximaNova(context,
+                    color:
+                        context.theme.colorScheme.onSurface.withValues(alpha: 0.8)),
+              );
+            case OtpVerificationSuccessState state:
+              return const SizedBox.shrink();
+            case OtpVerificationErrorState state:
+              final message = state.message;
+              final remainingSeconds = state.remainingSeconds;
+              return TextButton(
+                onPressed: remainingSeconds > 0
+                    ? null
+                    : () {
+                        context
+                            .read<OtpVerificationBloc>()
+                            .add(const OtpVerificationEvent.resend());
+                      },
+                child: Text(
+                  remainingSeconds > 0
+                      ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
+                      : 'Resend OTP',
+                  style: TextStyle().styleProximaNova(
+                    context,
+                    color: remainingSeconds > 0
+                        ? context.theme.colorScheme.onSurface.withValues(alpha: 0.8)
+                        : context.theme.colorScheme.primary,
+                  ),
+                ),
+              );
+            default:
+              return const SizedBox.shrink();
+          }
       },
     );
   }
@@ -154,49 +163,46 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
     return BlocBuilder<OtpVerificationBloc, OtpVerificationState>(
       builder: (context, state) {
         return ElevatedButton(
-          onPressed: state.maybeWhen(
-            loading: (_) => null,
-            initial: (remainingSeconds, currentOtp) {
-              // Auto-submit if OTP is complete
-              if (currentOtp.length == 6) {
-                return () {
-                  context
-                      .read<OtpVerificationBloc>()
-                      .add(OtpVerificationEvent.submit(currentOtp));
-                };
-              }
-              return null;
-            },
-            // error: (errorMessage, remainingSeconds, currentOtp) {
-            //   // Auto-submit if OTP is complete
-            //   if (currentOtp.length == 6) {
-            //     return () {
-            //       context
-            //           .read<OtpVerificationBloc>()
-            //           .add(OtpVerificationEvent.submit(currentOtp));
-            //     };
-            //   }
-            //   return null;
-            // },
-            success: () {
-              context.router.replaceAll([DashboardRoute()]);
-              return null;
-            },
-            orElse: () => () {
-              // Manual verification trigger
-              context
-                  .read<OtpVerificationBloc>()
-                  .add(OtpVerificationEvent.submit(""));
-            },
-          ),
-          child: state.when(
-            loading: (_) => CircularProgressIndicator(
+         onPressed: () {
+           switch (state) {
+             case OtpVerificationLoadingState _:
+               return null;
+             case OtpVerificationInitialState state:
+               // Auto-submit if OTP is complete
+               if (state.currentOtp.length == 6) {
+                 return () {
+                   context
+                       .read<OtpVerificationBloc>()
+                       .add(OtpVerificationEvent.submit(state.currentOtp));
+                 };
+               }
+               return null;
+             case OtpVerificationSuccessState _:
+               context.router.replaceAll([DashboardRoute()]);
+               return null;
+             case OtpVerificationErrorState state:
+               // Auto-submit if OTP is complete
+               if (state.currentOtp.length == 6) {
+                 return () {
+                   context
+                       .read<OtpVerificationBloc>()
+                       .add(OtpVerificationEvent.submit(state.currentOtp));
+                 };
+               }
+               return null;
+             default:
+               // Manual verification trigger
+               return () {
+                 context
+                     .read<OtpVerificationBloc>()
+                     .add(const OtpVerificationEvent.submit(""));
+               };
+           }
+         }(),
+        child: switch (state) {
+            OtpVerificationLoadingState _ => CircularProgressIndicator(
                 color: context.theme.colorScheme.onPrimary),
-            initial: (
-              _,
-              __,
-            ) =>
-                Text(
+            OtpVerificationInitialState _ => Text(
               'Verify',
               style: TextStyle().descriptionStyle(
                 context,
@@ -204,21 +210,21 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
                 color: context.theme.colorScheme.onPrimary,
               ),
             ),
-            success: () => const Text(
+            OtpVerificationSuccessState _ => const Text(
               'Verify',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
               ),
             ),
-            error: (_, __, ___) => const Text(
+            OtpVerificationErrorState _ => const Text(
               'Verify',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
               ),
             ),
-          ),
+          },
         );
       },
     );
@@ -227,26 +233,23 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
   Widget _errorWidget(BuildContext context) {
     return BlocBuilder<OtpVerificationBloc, OtpVerificationState>(
       builder: (BuildContext context, OtpVerificationState state) {
-        return state.maybeWhen(
-          error: (errorMessage, _, __) {
-            // print("error state loading. $state");
-            return Card(
-              color: context.theme.colorScheme.errorContainer,
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(
-                  errorMessage,
-                  style: TextStyle(
-                    color: context.theme.colorScheme.onErrorContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            );
-          },
-          orElse: () => const SizedBox.shrink(),
-        );
+     return switch (state) {
+       OtpVerificationErrorState state => Card(
+         color: context.theme.colorScheme.errorContainer,
+         margin: EdgeInsets.zero,
+         child: Padding(
+           padding: const EdgeInsets.all(8.0),
+           child: Text(
+             state.message,
+             style: TextStyle(
+               color: context.theme.colorScheme.onErrorContainer,
+               fontWeight: FontWeight.bold,
+             ),
+           ),
+         ),
+       ),
+       _ => const SizedBox.shrink(),
+     };
       },
     );
   }

@@ -1,7 +1,7 @@
 part of 'add_driver_form_bloc.dart';
 
 @freezed
-class AddDriverFormState with _$AddDriverFormState {
+sealed class AddDriverFormState with _$AddDriverFormState {
   const factory AddDriverFormState({
     required Driver driverInfo,
     required bool isSubmitting,

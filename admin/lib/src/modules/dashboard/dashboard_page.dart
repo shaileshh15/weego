@@ -115,9 +115,7 @@ class ScaffoldWithNavbar extends StatelessWidget with LogMixin {
                         BlocBuilder<DashboardBloc, DashboardState>(
                           builder: (context, state) {
                             return Text(
-                              state.maybeMap(
-                                  initial: (navState) => navState.selectedPage,
-                                  orElse: () => ""),
+                              state.selectedPage,
                               style: TextStyle().titleFontStyle(context,
                                   fontWeight: FontWeight.normal, fontSize: 25),
                             );
@@ -179,7 +177,9 @@ class ScaffoldWithNavbar extends StatelessWidget with LogMixin {
                             PopupMenuItem(
                               child: const Text("Logout"),
                               onTap: () {
-                                context.read<DashboardBloc>().add(DashboardEvent.logout());
+                                context
+                                    .read<DashboardBloc>()
+                                    .add(DashboardEvent.logout());
                               },
                             ),
                           ],
@@ -215,18 +215,21 @@ class ScaffoldWithNavbar extends StatelessWidget with LogMixin {
     }).toList();
 
     if (displaySegments.isNotEmpty) {
-      displaySegments.last = "/${displaySegments.last}"; // Keep the original last route to navigation.
+      displaySegments.last =
+          "/${displaySegments.last}"; // Keep the original last route to navigation.
     } else {
       return SizedBox.shrink();
     }
-    if(displaySegments.length <=1){
+    if (displaySegments.length <= 1) {
       return SizedBox.shrink();
     }
     // 3. Build the breadcrumbs
     return Row(
       children: displaySegments.map((segment) {
         final isCurrentSegment = segment == displaySegments.last;
-        final routeName = isCurrentSegment ? segment : "/${pathSegments[displaySegments.indexOf(segment)]}";
+        final routeName = isCurrentSegment
+            ? segment
+            : "/${pathSegments[displaySegments.indexOf(segment)]}";
 
         return TextButton(
           onPressed: () {

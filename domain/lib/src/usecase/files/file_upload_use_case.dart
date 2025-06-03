@@ -22,7 +22,8 @@ class FileUploadUseCase
 }
 
 @freezed
-class FileUploadInput extends BaseInput with _$FileUploadInput {
+abstract class FileUploadInput extends BaseInput with _$FileUploadInput {
+  const FileUploadInput._();
   factory FileUploadInput({
     required XFile file,
     required String uploadUrl,
@@ -32,7 +33,7 @@ class FileUploadInput extends BaseInput with _$FileUploadInput {
 }
 
 @freezed
-class FileUploadOutput extends BaseOutput with _$FileUploadOutput {
+abstract class FileUploadOutput extends BaseOutput with _$FileUploadOutput {
   const FileUploadOutput._();
 
   const factory FileUploadOutput({

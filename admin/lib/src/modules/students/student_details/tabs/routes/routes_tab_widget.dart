@@ -21,21 +21,16 @@ class RoutesTabWidget extends StatelessWidget {
             student.studentRoute?.id ?? 0)),
       child: BlocBuilder<StudentRoutesBloc, StudentRoutesState>(
         builder: (context, state) {
-          return state.maybeWhen(
-            initial: () => const Center(child: Text('No route data')),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            loaded: (state) {
-              final routeDetail = state;
-              if (routeDetail == null) {
-                return const Center(child: Text('No route data'));
-              }
-              return loadedWidget(context, routeDetail);
-            },
-            error: (state) => Center(
-              child: Text(state),
-            ),
-            orElse: () => const Center(child: Text('No route data')),
-          );
+          return switch (state) {
+            Initial _ => const Center(child: Text('No route data')),
+            Loading _ => const Center(child: CircularProgressIndicator()),
+            Loaded(:final Routes? routeDetail) => routeDetail == null
+                ? const Center(child: Text('No route data'))
+                : loadedWidget(context, routeDetail),
+            Error(:final String message) => Center(
+                child: Text(message),
+              ),
+          };
         },
       ),
     );

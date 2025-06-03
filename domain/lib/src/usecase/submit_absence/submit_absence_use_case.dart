@@ -19,14 +19,15 @@ class SubmitAbsenceUseCase extends BaseFutureUseCase<SubmitAbsenceInput, SubmitA
 }
 
 @freezed
-class SubmitAbsenceInput extends BaseInput with _$SubmitAbsenceInput {
+abstract class SubmitAbsenceInput extends BaseInput with _$SubmitAbsenceInput {
+  const SubmitAbsenceInput._();
   factory SubmitAbsenceInput({
     required Absence absence,
   }) = _SubmitAbsenceInput;
 }
 
 @freezed
-class SubmitAbsenceOutput extends BaseOutput with _$SubmitAbsenceOutput {
+abstract class SubmitAbsenceOutput extends BaseOutput with _$SubmitAbsenceOutput {
   const SubmitAbsenceOutput._();
 
   const factory SubmitAbsenceOutput() = _SubmitAbsenceOutput;

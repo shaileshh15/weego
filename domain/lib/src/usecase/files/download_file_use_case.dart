@@ -23,7 +23,8 @@ class DownloadFileUseCase
 }
 
 @freezed
-class DownloadFileInput extends BaseInput with _$DownloadFileInput {
+abstract class DownloadFileInput extends BaseInput with _$DownloadFileInput {
+  const DownloadFileInput._();
   factory DownloadFileInput({
     required int? schoolId,
     required String method,
@@ -33,7 +34,7 @@ class DownloadFileInput extends BaseInput with _$DownloadFileInput {
 }
 
 @freezed
-class DownloadFileOutput extends BaseOutput with _$DownloadFileOutput {
+abstract class DownloadFileOutput extends BaseOutput with _$DownloadFileOutput {
   const DownloadFileOutput._();
 
   const factory DownloadFileOutput({

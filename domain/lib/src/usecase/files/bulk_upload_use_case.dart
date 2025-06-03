@@ -23,7 +23,8 @@ class BulkUploadUseCase
 }
 
 @freezed
-class BulkUploadInput extends BaseInput with _$BulkUploadInput {
+abstract class BulkUploadInput extends BaseInput with _$BulkUploadInput {
+  const BulkUploadInput._();
   factory BulkUploadInput({
     required int? schoolId,
     required String method,
@@ -35,7 +36,7 @@ class BulkUploadInput extends BaseInput with _$BulkUploadInput {
 }
 
 @freezed
-class BulkUploadOutput extends BaseOutput with _$BulkUploadOutput {
+abstract class BulkUploadOutput extends BaseOutput with _$BulkUploadOutput {
   const BulkUploadOutput._();
 
   const factory BulkUploadOutput({

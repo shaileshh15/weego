@@ -64,7 +64,7 @@ class MaterialTheme {
           ),
         ),
         brightness: colorScheme.brightness,
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
             color: colorScheme.surfaceContainerHighest,
             surfaceTintColor: colorScheme.onPrimary,
             elevation: 5),
@@ -83,7 +83,7 @@ class MaterialTheme {
           bodyColor: colorScheme.onSurface,
           displayColor: colorScheme.onSurface,
         ),
-        dialogTheme: DialogTheme(
+        dialogTheme: DialogThemeData(
             backgroundColor: colorScheme.surface,
             contentTextStyle: GoogleFonts.openSans(
                 color: colorScheme.onSurface,

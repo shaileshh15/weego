@@ -5,7 +5,7 @@ part 'place_model.freezed.dart';
 part 'place_model.g.dart';
 
 @freezed
-class Place with _$Place {
+sealed class Place with _$Place {
   const factory Place({
     required String id,
     required String name,

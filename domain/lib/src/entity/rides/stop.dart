@@ -9,7 +9,7 @@ part 'stop.g.dart';
 part 'stop.freezed.dart';
 
 @freezed
-class Stop with _$Stop {
+sealed class Stop with _$Stop {
   const factory Stop({
     //required int stopNumber,
     required String? name,

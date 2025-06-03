@@ -1,7 +1,7 @@
 part of 'maps_bloc.dart';
 
 @freezed
-class MapsEvent with _$MapsEvent {
+sealed class MapsEvent with _$MapsEvent {
   const factory MapsEvent.initialize(bool withCurrentLocation, List<Stop> stops,  LatLng origin,
       LatLng destination) = _Initialize;
   const factory MapsEvent.mapCreated(GoogleMapController controller) = _MapCreated;

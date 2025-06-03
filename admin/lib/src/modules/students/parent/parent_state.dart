@@ -1,7 +1,7 @@
 part of 'parent_bloc.dart';
 
 @freezed
-class ParentState with _$ParentState {
+sealed class ParentState with _$ParentState {
   factory ParentState.initial(Parents parent) => ParentState(
         parentInfo: parent,
         isFormValid: false,

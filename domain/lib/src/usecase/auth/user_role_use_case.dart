@@ -20,12 +20,13 @@ class UserRoleUseCase extends BaseSyncUseCase<UserRoleInput, UserRoleOutput> {
 }
 
 @freezed
-class UserRoleInput extends BaseInput with _$UserRoleInput {
+abstract class UserRoleInput extends BaseInput with _$UserRoleInput {
+  const UserRoleInput._();
   const factory UserRoleInput() = _UserRoleInput;
 }
 
 @freezed
-class UserRoleOutput extends BaseOutput with _$UserRoleOutput {
+abstract class UserRoleOutput extends BaseOutput with _$UserRoleOutput {
   const UserRoleOutput._();
 
   const factory UserRoleOutput({

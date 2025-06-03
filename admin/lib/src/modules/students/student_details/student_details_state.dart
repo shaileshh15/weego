@@ -1,12 +1,12 @@
 part of 'student_details_bloc.dart';
 
 @freezed
-class StudentDetailsState with _$StudentDetailsState {
-  const factory StudentDetailsState.initial() = _Initial;
+sealed class StudentDetailsState with _$StudentDetailsState {
+  const factory StudentDetailsState.initial() = Initial;
 
-  const factory StudentDetailsState.loaded(StudentInfo student) = _Loaded;
+  const factory StudentDetailsState.loaded(StudentInfo student) = Loaded;
 
-  const factory StudentDetailsState.loading() = _Loading;
+  const factory StudentDetailsState.loading() = Loading;
 
-  const factory StudentDetailsState.error(String message) = _Error;
+  const factory StudentDetailsState.error(String message) = Error;
 }

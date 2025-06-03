@@ -1,7 +1,7 @@
 part of 'authentication_bloc.dart';
 
 @freezed
-class AuthenticationState with _$AuthenticationState {
+sealed class AuthenticationState with _$AuthenticationState {
   const factory AuthenticationState(
       {required bool isSubmitting,
       required bool hidePassword,

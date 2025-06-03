@@ -18,7 +18,8 @@ class GetVehiclesUseCase extends BaseFutureUseCase<GetVehiclesInput, GetVehicles
 }
 
 @freezed
-class GetVehiclesInput extends BaseInput with _$GetVehiclesInput {
+abstract class GetVehiclesInput extends BaseInput with _$GetVehiclesInput {
+  const GetVehiclesInput._();
   factory GetVehiclesInput({
     required int? schoolId,
     required String? search,
@@ -30,7 +31,7 @@ class GetVehiclesInput extends BaseInput with _$GetVehiclesInput {
 }
 
 @freezed
-class GetVehiclesOutput extends BaseOutput with _$GetVehiclesOutput {
+abstract class GetVehiclesOutput extends BaseOutput with _$GetVehiclesOutput {
   const GetVehiclesOutput._();
 
   const factory GetVehiclesOutput({

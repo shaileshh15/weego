@@ -1,7 +1,7 @@
 part of 'dropdown_bloc.dart';
 
 @freezed
-class DropdownState<T> with _$DropdownState<T> {
+sealed class DropdownState<T> with _$DropdownState<T> {
   const factory DropdownState({
     required List<T> items,
     T? selectedItem,

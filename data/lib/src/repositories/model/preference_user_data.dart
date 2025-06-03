@@ -4,7 +4,7 @@ part 'preference_user_data.freezed.dart';
 part 'preference_user_data.g.dart';
 
 @freezed
-class PreferenceUserData with _$PreferenceUserData {
+sealed class PreferenceUserData with _$PreferenceUserData {
   const factory PreferenceUserData({
     @JsonKey(name: 'id') required String uid,
     @JsonKey(name: 'email') required String email,

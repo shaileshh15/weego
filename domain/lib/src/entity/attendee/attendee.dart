@@ -6,7 +6,7 @@ part 'attendee.freezed.dart';
 part 'attendee.g.dart';
 
 @freezed
-class Attendee with _$Attendee {
+sealed class Attendee with _$Attendee {
   const factory Attendee({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'full_name') @Default('') String fullName,

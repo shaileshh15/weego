@@ -23,7 +23,8 @@ class GetDriversUseCase
 }
 
 @freezed
-class GetDriversInput extends BaseInput with _$GetDriversInput {
+abstract class GetDriversInput extends BaseInput with _$GetDriversInput {
+  const GetDriversInput._();
   factory GetDriversInput({
     required int? schoolId,
     required String? search,
@@ -33,7 +34,7 @@ class GetDriversInput extends BaseInput with _$GetDriversInput {
 }
 
 @freezed
-class GetDriversOutput extends BaseOutput with _$GetDriversOutput {
+abstract class GetDriversOutput extends BaseOutput with _$GetDriversOutput {
   const GetDriversOutput._();
 
   const factory GetDriversOutput({

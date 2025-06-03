@@ -42,7 +42,8 @@ class RegisterUseCase
 }
 
 @freezed
-class RegistrationInput extends BaseInput with _$RegistrationInput {
+abstract class RegistrationInput extends BaseInput with _$RegistrationInput {
+  const RegistrationInput._();
   const factory RegistrationInput({
     required String name,
     required String email,
@@ -51,7 +52,7 @@ class RegistrationInput extends BaseInput with _$RegistrationInput {
 }
 
 @freezed
-class RegistrationOutput extends BaseOutput with _$RegistrationOutput {
+abstract class RegistrationOutput extends BaseOutput with _$RegistrationOutput {
   const RegistrationOutput._();
 
   const factory RegistrationOutput(

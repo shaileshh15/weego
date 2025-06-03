@@ -29,16 +29,19 @@ class RoutesPage extends StatelessWidget
         padding: const EdgeInsets.all(16.0),
         child: BlocBuilder<RoutesBloc, RoutesState>(
           builder: (context, state) {
-            return state.maybeWhen(
-                empty: (schoolId) => FileUploadComponent(
-                      uploadUrl: "routes",
-                      method: 'routes',
-                      schoolId: schoolId,
-                    ),
-                loaded: (data, schoolId) =>
-                    _buildDataTable(context, data, schoolId),
-                orElse: () =>
-                    _buildDataTable(context, PaginatedList(items: []), 0));
+            return switch (state) {
+              Empty(schoolId: final schoolId) => FileUploadComponent(
+                  uploadUrl: "routes",
+                  method: 'routes',
+                  schoolId: schoolId,
+                ),
+              Loaded(
+                :final PaginatedList<Routes> routes,
+                :final int? schoolId
+              ) =>
+                _buildDataTable(context, routes, schoolId),
+              _ => _buildDataTable(context, PaginatedList(items: []), 0),
+            };
           },
         ),
       ),
@@ -96,17 +99,20 @@ class RoutesPage extends StatelessWidget
               );
 
           final newState = await context.read<RoutesBloc>().stream.firstWhere(
-                (state) => state.maybeWhen(
-                    loaded: (_, __) => true,
-                    error: (_) => true,
-                    orElse: () => false),
-              );
-
-          return newState.maybeWhen(
-            loaded: (data, schoolId) => (data.items, data.nextPageToken),
-            error: (message) => (List<Routes>.empty(), null),
-            orElse: () => (List<Routes>.empty(), null),
+            (state) {
+              return switch (state) {
+                Loaded _ => true,
+                Error _ => true,
+                _ => false,
+              };
+            },
           );
+          return switch (newState) {
+            Loaded(:final PaginatedList<Routes> routes, :final int? schoolId) =>
+              (routes.items, routes.nextPageToken),
+            Error _ => (List<Routes>.empty(), null),
+            _ => (List<Routes>.empty(), null),
+          };
         },
         filterBarChild: Flexible(
           child: Row(
@@ -121,7 +127,6 @@ class RoutesPage extends StatelessWidget
                 },
                 child: Text("Auto Assign Student"),
               ),
-
               Flexible(
                 child: OutlinedButton(
                   onPressed: () {

@@ -6,7 +6,7 @@ part 'ride.freezed.dart';
 part 'ride.g.dart';
 
 @freezed
-class Ride with _$Ride {
+sealed class Ride with _$Ride {
   const factory Ride({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'trip_type') @Default('') String tripType,

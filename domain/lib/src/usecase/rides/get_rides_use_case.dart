@@ -19,7 +19,8 @@ class GetRidesUseCase extends BaseFutureUseCase<GetRidesInput, GetRidesOutput> {
 }
 
 @freezed
-class GetRidesInput extends BaseInput with _$GetRidesInput {
+abstract class GetRidesInput extends BaseInput with _$GetRidesInput {
+  const GetRidesInput._();
   factory GetRidesInput({
     required int? schoolId,
     required String? search,
@@ -29,7 +30,7 @@ class GetRidesInput extends BaseInput with _$GetRidesInput {
 }
 
 @freezed
-class GetRidesOutput extends BaseOutput with _$GetRidesOutput {
+abstract class GetRidesOutput extends BaseOutput with _$GetRidesOutput {
   const GetRidesOutput._();
 
   const factory GetRidesOutput({

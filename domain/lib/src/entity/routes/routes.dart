@@ -8,7 +8,7 @@ part 'routes.freezed.dart';
 part 'routes.g.dart';
 
 @freezed
-class Routes with _$Routes {
+sealed class Routes with _$Routes {
   const factory Routes({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'name') @Default('') String name,

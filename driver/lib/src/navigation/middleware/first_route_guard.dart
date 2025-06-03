@@ -10,12 +10,11 @@ class FirstTimeRouteGuard extends AutoRouteGuard with LogMixin {
 
   final IsFirstTimeLaunchUseCase _isFirstTimeLaunchUseCase;
 
-  bool get _isFirstTimeLaunch => runCatching(
-          action: () => _isFirstTimeLaunchUseCase
-              .execute(const IsFirstTimeLaunchInput())).when(
-        success: (output) => output.isFirstLaunchApp,
-        failure: (e) => false,
-      );
+  bool get _isFirstTimeLaunch {
+    return _isFirstTimeLaunchUseCase
+        .execute(const IsFirstTimeLaunchInput()).isFirstLaunchApp;
+  }
+
 
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {

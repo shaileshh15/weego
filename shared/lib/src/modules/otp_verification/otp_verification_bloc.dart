@@ -39,12 +39,12 @@ class OtpVerificationBloc
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       final currentState = state;
 
-      final remainingSeconds = currentState.when(
-        initial: (seconds, _) => seconds,
-        loading: (_) => 0,
-        success: () => 0,
-        error: (_, seconds, __) => seconds,
-      );
+    final remainingSeconds = switch (currentState) {
+        OtpVerificationInitialState(remainingSeconds: final seconds, currentOtp: _) => seconds,
+        OtpVerificationLoadingState() => 0,
+        OtpVerificationSuccessState() => 0,
+        OtpVerificationErrorState(remainingSeconds: final seconds) => seconds,
+      };
 
       if (remainingSeconds > 0) {
         add(OtpVerificationEvent.updateTimer(remainingSeconds - 1));
@@ -56,8 +56,11 @@ class OtpVerificationBloc
 
   _onOtpChanged(_OnOtpChanged event, Emitter<OtpVerificationState> emit) {
     logD("state on update OTP $state");
-    state.when(
-      initial: (remainingSeconds, _) {
+    switch (state) {
+      case OtpVerificationInitialState(
+          remainingSeconds: final remainingSeconds,
+          currentOtp: _,
+        ):
         emit(OtpVerificationState.initial(
           remainingSeconds: remainingSeconds,
           currentOtp: event.otp,
@@ -67,37 +70,39 @@ class OtpVerificationBloc
         if (event.otp.length == 6) {
           add(OtpVerificationEvent.submit(event.otp));
         }
-      },
-      loading: (_) {
+      case OtpVerificationLoadingState():
         // Don't update during loading
-      },
-      success: () {
+        break;
+      case OtpVerificationSuccessState():
         // Don't update after success
-      },
-      error: (message, remainingSeconds, _) {
+        break;
+      case OtpVerificationErrorState(
+          message: final message,
+          remainingSeconds: final remainingSeconds,
+          currentOtp: _,
+        ):
         emit(OtpVerificationState.error(
           message,
           remainingSeconds: remainingSeconds,
           currentOtp: event.otp,
         ));
 
-        // // Auto-submit if OTP is complete
+        // Auto-submit if OTP is complete
         if (event.otp.length == 6) {
           add(OtpVerificationEvent.submit(event.otp));
         }
-      },
-    );
+    }
   }
 
   _onSubmitOtp(SubmitOtpVerificationEvent event,
       Emitter<OtpVerificationState> emit) async {
     logD("_onSubmitOtp");
-    final String currentOtp = state.when(
-      initial: (_, currentOtp) => currentOtp,
-      loading: (currentOtp) => currentOtp,
-      success: () => '',
-      error: (_, __, currentOtp) => currentOtp,
-    );
+    final String currentOtp = switch (state) {
+      OtpVerificationInitialState(currentOtp: final otp) => otp,
+      OtpVerificationLoadingState(currentOtp: final otp) => otp,
+      OtpVerificationSuccessState() => '',
+      OtpVerificationErrorState(currentOtp: final otp) => otp,
+    };
     logD("_onSubmitOtp $currentOtp");
     // Only proceed if we have a 6-digit OTP
     // try {
@@ -114,12 +119,18 @@ class OtpVerificationBloc
       emit(OtpVerificationState.error(
         _exceptionMessageMapper.map(e),
         currentOtp: currentOtp,
-        remainingSeconds: state.when(
-          initial: (seconds, _) => seconds,
-          loading: (_) => 0,
-          success: () => 0,
-          error: (_, seconds, __) => seconds,
-        ),
+        remainingSeconds: switch (state) {
+          OtpVerificationInitialState(
+            remainingSeconds: final seconds,
+          ) =>
+            seconds,
+          OtpVerificationLoadingState() => 0,
+          OtpVerificationSuccessState() => 0,
+          OtpVerificationErrorState(
+            remainingSeconds: final seconds,
+          ) =>
+            seconds,
+        },
       ));
     });
 
@@ -177,22 +188,28 @@ class OtpVerificationBloc
 
   void _onUpdateTimer(
       UpdateTimerEvent event, Emitter<OtpVerificationState> emit) {
-    state.when(
-      initial: (_, currentOtp) {
+    switch (state) {
+      case OtpVerificationInitialState(
+          remainingSeconds: _,
+          currentOtp: final currentOtp,
+        ):
         if (event.remainingSeconds >= 0) {
           emit(OtpVerificationState.initial(
             remainingSeconds: event.remainingSeconds,
             currentOtp: currentOtp,
           ));
         }
-      },
-      loading: (currentOtp) {
+      case OtpVerificationLoadingState(currentOtp: _):
         // Don't update timer during loading
-      },
-      success: () {
+        break;
+      case OtpVerificationSuccessState():
         // Don't update timer after success
-      },
-      error: (message, _, currentOtp) {
+        break;
+      case OtpVerificationErrorState(
+          message: final message,
+          remainingSeconds: _,
+          currentOtp: final currentOtp,
+        ):
         if (event.remainingSeconds >= 0) {
           emit(OtpVerificationState.error(
             message,
@@ -200,8 +217,7 @@ class OtpVerificationBloc
             currentOtp: currentOtp,
           ));
         }
-      },
-    );
+    }
   }
 
   @override

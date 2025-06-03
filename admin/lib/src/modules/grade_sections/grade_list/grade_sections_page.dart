@@ -27,19 +27,24 @@ class GradeSectionsPage extends StatelessWidget
         padding: const EdgeInsets.all(16.0),
         child: BlocBuilder<GradeSectionBloc, GradeSectionState>(
           builder: (context, state) {
-            return state.maybeWhen(
-              empty: (schoolId) => buildFileUploadComponent(schoolId),
-              loaded: (grades, schoolId) => _buildGradeTable(
-                context,
-                grades,
-                schoolId,
-              ),
-              orElse: () => _buildGradeTable(
-                context,
-                PaginatedList(items: []),
-                0,
-              ),
-            );
+            return switch (state) {
+              GradeSectionStateEmpty(schoolId: final schoolId) =>
+                buildFileUploadComponent(schoolId),
+              GradeSectionStateLoaded(
+                grades: final grades,
+                schoolId: final schoolId
+              ) =>
+                _buildGradeTable(
+                  context,
+                  grades,
+                  schoolId,
+                ),
+              _ => _buildGradeTable(
+                  context,
+                  PaginatedList(items: []),
+                  0,
+                ),
+            };
           },
         ),
       ),
@@ -93,19 +98,26 @@ class GradeSectionsPage extends StatelessWidget
                   true,
                 ),
               );
-
           final newState =
               await context.read<GradeSectionBloc>().stream.firstWhere(
-                    (state) => state.maybeWhen(
-                        loaded: (_, __) => true,
-                        error: (_) => true,
-                        orElse: () => false),
+                    (state) => switch (state) {
+                      GradeSectionStateLoaded _ => true,
+                      GradeSectionStateError _ => true,
+                      _ => false,
+                    },
                   );
-          return newState.maybeWhen(
-            loaded: (data, schoolId) => (data.items, data.nextPageToken),
-            error: (message) => (List<Grade>.empty(), null),
-            orElse: () => (List<Grade>.empty(), null),
-          );
+          return switch (newState) {
+            GradeSectionStateLoaded(
+              :final PaginatedList<Grade> grades,
+              :final int? schoolId
+            ) =>
+              (grades.items, grades.nextPageToken),
+            GradeSectionStateError(:final String message) => (
+                List<Grade>.empty(),
+                null
+              ),
+            _ => (List<Grade>.empty(), null),
+          };
         },
         filterBarChild: Flexible(
           child: Row(

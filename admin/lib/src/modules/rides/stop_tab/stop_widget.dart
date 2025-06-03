@@ -32,14 +32,12 @@ class StopTabWidget extends StatelessWidget {
         ..add(StopEvent.withAllStops(stops, students)),
       child: BlocBuilder<StopBloc, StopState>(
         builder: (context, state) {
-          return state.when(
-            initial: () => const Center(child: Text('Loading...')),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (message) => Center(child: Text('Error: $message')),
-            loaded: (ride) {
-              return _buildTimelineView(scrollController, ride);
-            },
-          );
+         return switch (state) {
+            Initial _ => const Center(child: Text('Loading...')),
+            Loading _ => const Center(child: CircularProgressIndicator()),
+            Error(:final String message) => Center(child: Text('Error: $message')),
+            Loaded(:final RideRoutes ride) => _buildTimelineView(scrollController, ride),
+          };
         },
       ),
     );

@@ -22,7 +22,8 @@ class AddVehicleUseCase
 }
 
 @freezed
-class AddVehicleInput extends BaseInput with _$AddVehicleInput {
+abstract class AddVehicleInput extends BaseInput with _$AddVehicleInput {
+  const AddVehicleInput._();
   factory AddVehicleInput({
     required int? schoolId,
     required Vehicle vehicle,
@@ -30,7 +31,7 @@ class AddVehicleInput extends BaseInput with _$AddVehicleInput {
 }
 
 @freezed
-class AddVehicleOutput extends BaseOutput with _$AddVehicleOutput {
+abstract class AddVehicleOutput extends BaseOutput with _$AddVehicleOutput {
   const AddVehicleOutput._();
 
   const factory AddVehicleOutput({

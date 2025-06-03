@@ -19,17 +19,24 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState>
   AuthenticationBloc(this._loginUseCase, this._exceptionMessageMapper)
       : super(AuthenticationState.initial()) {
     on<AuthenticationEvent>((event, emit) async {
-      await event.map(
-        emailAddressChanged: (e) async => _emailAddressChanged(e, emit),
-        passwordChanged: (e) async => _passwordChanged(e, emit),
-        obscureTextChanged: (_) async => _obscureTextChanged(_, emit),
-        signInButtonPressed: (_) async => _signInButtonPressed(_, emit),
-        phoneNumberChanged: (_) async => _userPhoneNumberChanged(_, emit),
-        started: (_) async => _initialState(_, emit),
-        changeAuthenticationMediumButtonPressed: (_) async =>
-            _changeAuthenticationMediumButtonPressed(_, emit),
-        navigated: (_) async => _navigationCompleted(_, emit),
-      );
+      switch (event) {
+        case final _EmailChanged e:
+          await _emailAddressChanged(e, emit);
+        case final _PasswordChanged e:
+          await _passwordChanged(e, emit);
+        case final _ObscureTextChanged e:
+          await _obscureTextChanged(e, emit);
+        case final _SigninButtonPressed e:
+          await _signInButtonPressed(e, emit);
+        case final _UserPhoneNumberChanged e:
+          await _userPhoneNumberChanged(e, emit);
+        case final _Started e:
+          await _initialState(e, emit);
+        case final _ChangeAuthenticationMediumButtonPressed e:
+          await _changeAuthenticationMediumButtonPressed(e, emit);
+        case final _Navigated e:
+          await _navigationCompleted(e, emit);
+      }
     });
   }
 

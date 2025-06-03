@@ -30,7 +30,8 @@ class ProfileUseCase extends BaseFutureUseCase<ProfileInput, ProfileOutput> {
 }
 
 @freezed
-class ProfileInput extends BaseInput with _$ProfileInput {
+abstract class ProfileInput extends BaseInput with _$ProfileInput {
+  const ProfileInput._();
   factory ProfileInput({
     required String uid,
     required String displayName,
@@ -41,7 +42,7 @@ class ProfileInput extends BaseInput with _$ProfileInput {
 }
 
 @freezed
-class ProfileOutput extends BaseOutput with _$ProfileOutput {
+abstract class ProfileOutput extends BaseOutput with _$ProfileOutput {
   const ProfileOutput._();
 
   const factory ProfileOutput({@Default(false) bool isSaved}) = _ProfileOutput;

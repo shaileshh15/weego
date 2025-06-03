@@ -26,18 +26,21 @@ class VehiclePage extends StatelessWidget
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: BlocBuilder<VehicleBloc, VehicleState>(
           builder: (context, state) {
-            return state.maybeWhen(
-                empty: (schoolId) => buildFileUploadComponent(schoolId),
-                loaded: (vehicles, schoolId) => _buildVehicleTable(
-                      context,
-                      vehicles,
-                      schoolId,
-                    ),
-                orElse: () => _buildVehicleTable(
-                      context,
-                      PaginatedList(items: []),
-                      0,
-                    ));
+            return switch (state) {
+              Empty(schoolId: final schoolId) =>
+                buildFileUploadComponent(schoolId),
+              Loaded(vehicles: final vehicles, schoolId: final schoolId) =>
+                _buildVehicleTable(
+                  context,
+                  vehicles,
+                  schoolId,
+                ),
+              _ => _buildVehicleTable(
+                  context,
+                  PaginatedList(items: []),
+                  0,
+                ),
+            };
           },
         ),
       ),
@@ -87,17 +90,21 @@ class VehiclePage extends StatelessWidget
               );
 
           final newState = await context.read<VehicleBloc>().stream.firstWhere(
-                (state) => state.maybeWhen(
-                    loaded: (_, __) => true,
-                    error: (_) => true,
-                    orElse: () => false),
+                (state) => switch (state) {
+                  Loaded(vehicles: _, schoolId: _) => true,
+                  Error() => true,
+                  _ => false,
+                },
               );
 
-          return newState.maybeWhen(
-            loaded: (data, schoolId) => (data.items, data.nextPageToken),
-            error: (message) => (List<Vehicle>.empty(), null),
-            orElse: () => (List<Vehicle>.empty(), null),
-          );
+          return switch (newState) {
+            Loaded(vehicles: final data, schoolId: final schoolId) => (
+                data.items,
+                data.nextPageToken
+              ),
+            Error(message: final message) => (List<Vehicle>.empty(), null),
+            _ => (List<Vehicle>.empty(), null),
+          };
         },
         filterBarChild: Flexible(
           child: Row(

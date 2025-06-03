@@ -1,7 +1,7 @@
 part of 'add_student_form_bloc.dart';
 
 @freezed
-class AddStudentFormEvent with _$AddStudentFormEvent {
+sealed class AddStudentFormEvent with _$AddStudentFormEvent {
   const factory AddStudentFormEvent.started() = _Started;
   const factory AddStudentFormEvent.studentFirstNameChanged(String value) = _StudentFirstNameChanged;
   const factory AddStudentFormEvent.studentLastNameChanged(String value) = _StudentLastNameChanged;

@@ -27,7 +27,8 @@ class GetRoutesUseCase
 }
 
 @freezed
-class GetRoutesInput extends BaseInput with _$GetRoutesInput {
+abstract class GetRoutesInput extends BaseInput with _$GetRoutesInput {
+  const GetRoutesInput._();
   factory GetRoutesInput({
     required int? schoolId,
     required String? search,
@@ -37,7 +38,7 @@ class GetRoutesInput extends BaseInput with _$GetRoutesInput {
 }
 
 @freezed
-class GetRoutesOutput extends BaseOutput with _$GetRoutesOutput {
+abstract class GetRoutesOutput extends BaseOutput with _$GetRoutesOutput {
   const GetRoutesOutput._();
 
   const factory GetRoutesOutput({

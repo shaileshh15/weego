@@ -1,7 +1,7 @@
 part of 'otp_verification_bloc.dart';
 
 @freezed
-class OtpVerificationEvent with _$OtpVerificationEvent {
+sealed class OtpVerificationEvent with _$OtpVerificationEvent {
   const factory OtpVerificationEvent.started(String phoneNumber) = _Started;
 
   const factory OtpVerificationEvent.submit(String otpCode) =

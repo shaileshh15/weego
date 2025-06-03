@@ -1,14 +1,14 @@
 part of 'grade_section_bloc.dart';
 
 @freezed
-class GradeSectionState with _$GradeSectionState {
-  const factory GradeSectionState.initial() = _Initial;
+sealed class GradeSectionState with _$GradeSectionState {
+  const factory GradeSectionState.initial() = GradeSectionStateInitial;
 
   const factory GradeSectionState.loaded(PaginatedList<Grade> grades, int? schoolId) =
-  _Loaded;
+  GradeSectionStateLoaded;
 
-  const factory GradeSectionState.error(String message) = _Error;
+  const factory GradeSectionState.error(String message) = GradeSectionStateError;
 
   const factory GradeSectionState.empty(int? schoolId) =
-  _Empty;
+  GradeSectionStateEmpty;
 }

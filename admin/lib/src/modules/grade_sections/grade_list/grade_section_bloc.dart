@@ -17,9 +17,12 @@ class GradeSectionBloc extends Bloc<GradeSectionEvent, GradeSectionState>
       : super(const GradeSectionState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<GradeSectionEvent>((event, emit) async {
-      await event.map(
-          started: (e) async => _initial(e, emit),
-          getGrades: (e) async => _fetchAllGrade(e, emit));
+      switch (event) {
+        case _Started _:
+          await _initial(event, emit);
+        case _GetGrades _:
+          await _fetchAllGrade(event, emit);
+      }
     });
   }
 
@@ -42,7 +45,7 @@ class GradeSectionBloc extends Bloc<GradeSectionEvent, GradeSectionState>
       var resultSet = query.take(e.pageSize + 1).toList();
       logD("resultSet : - ${response.nextPageToken}");
       if (resultSet.isNotEmpty) {
-        emit(_Loaded(
+        emit(GradeSectionStateLoaded(
             PaginatedList(
                 items: resultSet, nextPageToken: response.nextPageToken),
             schoolId));

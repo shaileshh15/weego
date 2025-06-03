@@ -21,7 +21,8 @@ class GetGradesUseCase extends BaseFutureUseCase<GetGradesInput, GetGradesOutput
 }
 
 @freezed
-class GetGradesInput extends BaseInput with _$GetGradesInput {
+abstract class GetGradesInput extends BaseInput with _$GetGradesInput {
+  const GetGradesInput._();
   factory GetGradesInput({
     required int? schoolId,
     required String? scheduleId,
@@ -31,7 +32,7 @@ class GetGradesInput extends BaseInput with _$GetGradesInput {
 }
 
 @freezed
-class GetGradesOutput extends BaseOutput with _$GetGradesOutput {
+abstract class GetGradesOutput extends BaseOutput with _$GetGradesOutput {
   const GetGradesOutput._();
 
   const factory GetGradesOutput({

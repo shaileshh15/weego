@@ -1,3 +1,4 @@
+// dart format width=80
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint
@@ -9,105 +10,26 @@ part of 'common_event.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 /// @nodoc
 mixin _$ExceptionEmitted {
-  AppExceptionWrapper get appExceptionWrapper =>
-      throw _privateConstructorUsedError;
+  AppExceptionWrapper get appExceptionWrapper;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of ExceptionEmitted
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
   $ExceptionEmittedCopyWith<ExceptionEmitted> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $ExceptionEmittedCopyWith<$Res> {
-  factory $ExceptionEmittedCopyWith(
-          ExceptionEmitted value, $Res Function(ExceptionEmitted) then) =
-      _$ExceptionEmittedCopyWithImpl<$Res, ExceptionEmitted>;
-  @useResult
-  $Res call({AppExceptionWrapper appExceptionWrapper});
-}
-
-/// @nodoc
-class _$ExceptionEmittedCopyWithImpl<$Res, $Val extends ExceptionEmitted>
-    implements $ExceptionEmittedCopyWith<$Res> {
-  _$ExceptionEmittedCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? appExceptionWrapper = null,
-  }) {
-    return _then(_value.copyWith(
-      appExceptionWrapper: null == appExceptionWrapper
-          ? _value.appExceptionWrapper
-          : appExceptionWrapper // ignore: cast_nullable_to_non_nullable
-              as AppExceptionWrapper,
-    ) as $Val);
-  }
-}
-
-/// @nodoc
-abstract class _$$ExceptionEmittedImplCopyWith<$Res>
-    implements $ExceptionEmittedCopyWith<$Res> {
-  factory _$$ExceptionEmittedImplCopyWith(_$ExceptionEmittedImpl value,
-          $Res Function(_$ExceptionEmittedImpl) then) =
-      __$$ExceptionEmittedImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({AppExceptionWrapper appExceptionWrapper});
-}
-
-/// @nodoc
-class __$$ExceptionEmittedImplCopyWithImpl<$Res>
-    extends _$ExceptionEmittedCopyWithImpl<$Res, _$ExceptionEmittedImpl>
-    implements _$$ExceptionEmittedImplCopyWith<$Res> {
-  __$$ExceptionEmittedImplCopyWithImpl(_$ExceptionEmittedImpl _value,
-      $Res Function(_$ExceptionEmittedImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? appExceptionWrapper = null,
-  }) {
-    return _then(_$ExceptionEmittedImpl(
-      appExceptionWrapper: null == appExceptionWrapper
-          ? _value.appExceptionWrapper
-          : appExceptionWrapper // ignore: cast_nullable_to_non_nullable
-              as AppExceptionWrapper,
-    ));
-  }
-}
-
-/// @nodoc
-
-class _$ExceptionEmittedImpl implements _ExceptionEmitted {
-  const _$ExceptionEmittedImpl({required this.appExceptionWrapper});
-
-  @override
-  final AppExceptionWrapper appExceptionWrapper;
-
-  @override
-  String toString() {
-    return 'ExceptionEmitted(appExceptionWrapper: $appExceptionWrapper)';
-  }
+      _$ExceptionEmittedCopyWithImpl<ExceptionEmitted>(
+          this as ExceptionEmitted, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$ExceptionEmittedImpl &&
+            other is ExceptionEmitted &&
             (identical(other.appExceptionWrapper, appExceptionWrapper) ||
                 other.appExceptionWrapper == appExceptionWrapper));
   }
@@ -115,100 +37,171 @@ class _$ExceptionEmittedImpl implements _ExceptionEmitted {
   @override
   int get hashCode => Object.hash(runtimeType, appExceptionWrapper);
 
-  @JsonKey(ignore: true)
   @override
-  @pragma('vm:prefer-inline')
-  _$$ExceptionEmittedImplCopyWith<_$ExceptionEmittedImpl> get copyWith =>
-      __$$ExceptionEmittedImplCopyWithImpl<_$ExceptionEmittedImpl>(
-          this, _$identity);
-}
-
-abstract class _ExceptionEmitted implements ExceptionEmitted {
-  const factory _ExceptionEmitted(
-          {required final AppExceptionWrapper appExceptionWrapper}) =
-      _$ExceptionEmittedImpl;
-
-  @override
-  AppExceptionWrapper get appExceptionWrapper;
-  @override
-  @JsonKey(ignore: true)
-  _$$ExceptionEmittedImplCopyWith<_$ExceptionEmittedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-mixin _$LoadingVisibilityEmitted {
-  bool get isLoading => throw _privateConstructorUsedError;
-
-  @JsonKey(ignore: true)
-  $LoadingVisibilityEmittedCopyWith<LoadingVisibilityEmitted> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $LoadingVisibilityEmittedCopyWith<$Res> {
-  factory $LoadingVisibilityEmittedCopyWith(LoadingVisibilityEmitted value,
-          $Res Function(LoadingVisibilityEmitted) then) =
-      _$LoadingVisibilityEmittedCopyWithImpl<$Res, LoadingVisibilityEmitted>;
-  @useResult
-  $Res call({bool isLoading});
-}
-
-/// @nodoc
-class _$LoadingVisibilityEmittedCopyWithImpl<$Res,
-        $Val extends LoadingVisibilityEmitted>
-    implements $LoadingVisibilityEmittedCopyWith<$Res> {
-  _$LoadingVisibilityEmittedCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isLoading = null,
-  }) {
-    return _then(_value.copyWith(
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  String toString() {
+    return 'ExceptionEmitted(appExceptionWrapper: $appExceptionWrapper)';
   }
 }
 
 /// @nodoc
-abstract class _$$LoadingVisibilityEmittedImplCopyWith<$Res>
-    implements $LoadingVisibilityEmittedCopyWith<$Res> {
-  factory _$$LoadingVisibilityEmittedImplCopyWith(
-          _$LoadingVisibilityEmittedImpl value,
-          $Res Function(_$LoadingVisibilityEmittedImpl) then) =
-      __$$LoadingVisibilityEmittedImplCopyWithImpl<$Res>;
+abstract mixin class $ExceptionEmittedCopyWith<$Res> {
+  factory $ExceptionEmittedCopyWith(
+          ExceptionEmitted value, $Res Function(ExceptionEmitted) _then) =
+      _$ExceptionEmittedCopyWithImpl;
+  @useResult
+  $Res call({AppExceptionWrapper appExceptionWrapper});
+}
+
+/// @nodoc
+class _$ExceptionEmittedCopyWithImpl<$Res>
+    implements $ExceptionEmittedCopyWith<$Res> {
+  _$ExceptionEmittedCopyWithImpl(this._self, this._then);
+
+  final ExceptionEmitted _self;
+  final $Res Function(ExceptionEmitted) _then;
+
+  /// Create a copy of ExceptionEmitted
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
   @override
+  $Res call({
+    Object? appExceptionWrapper = null,
+  }) {
+    return _then(_self.copyWith(
+      appExceptionWrapper: null == appExceptionWrapper
+          ? _self.appExceptionWrapper
+          : appExceptionWrapper // ignore: cast_nullable_to_non_nullable
+              as AppExceptionWrapper,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _ExceptionEmitted extends ExceptionEmitted {
+  const _ExceptionEmitted({required this.appExceptionWrapper}) : super._();
+
+  @override
+  final AppExceptionWrapper appExceptionWrapper;
+
+  /// Create a copy of ExceptionEmitted
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ExceptionEmittedCopyWith<_ExceptionEmitted> get copyWith =>
+      __$ExceptionEmittedCopyWithImpl<_ExceptionEmitted>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _ExceptionEmitted &&
+            (identical(other.appExceptionWrapper, appExceptionWrapper) ||
+                other.appExceptionWrapper == appExceptionWrapper));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, appExceptionWrapper);
+
+  @override
+  String toString() {
+    return 'ExceptionEmitted(appExceptionWrapper: $appExceptionWrapper)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ExceptionEmittedCopyWith<$Res>
+    implements $ExceptionEmittedCopyWith<$Res> {
+  factory _$ExceptionEmittedCopyWith(
+          _ExceptionEmitted value, $Res Function(_ExceptionEmitted) _then) =
+      __$ExceptionEmittedCopyWithImpl;
+  @override
+  @useResult
+  $Res call({AppExceptionWrapper appExceptionWrapper});
+}
+
+/// @nodoc
+class __$ExceptionEmittedCopyWithImpl<$Res>
+    implements _$ExceptionEmittedCopyWith<$Res> {
+  __$ExceptionEmittedCopyWithImpl(this._self, this._then);
+
+  final _ExceptionEmitted _self;
+  final $Res Function(_ExceptionEmitted) _then;
+
+  /// Create a copy of ExceptionEmitted
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? appExceptionWrapper = null,
+  }) {
+    return _then(_ExceptionEmitted(
+      appExceptionWrapper: null == appExceptionWrapper
+          ? _self.appExceptionWrapper
+          : appExceptionWrapper // ignore: cast_nullable_to_non_nullable
+              as AppExceptionWrapper,
+    ));
+  }
+}
+
+/// @nodoc
+mixin _$LoadingVisibilityEmitted {
+  bool get isLoading;
+
+  /// Create a copy of LoadingVisibilityEmitted
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $LoadingVisibilityEmittedCopyWith<LoadingVisibilityEmitted> get copyWith =>
+      _$LoadingVisibilityEmittedCopyWithImpl<LoadingVisibilityEmitted>(
+          this as LoadingVisibilityEmitted, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is LoadingVisibilityEmitted &&
+            (identical(other.isLoading, isLoading) ||
+                other.isLoading == isLoading));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, isLoading);
+
+  @override
+  String toString() {
+    return 'LoadingVisibilityEmitted(isLoading: $isLoading)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $LoadingVisibilityEmittedCopyWith<$Res> {
+  factory $LoadingVisibilityEmittedCopyWith(LoadingVisibilityEmitted value,
+          $Res Function(LoadingVisibilityEmitted) _then) =
+      _$LoadingVisibilityEmittedCopyWithImpl;
   @useResult
   $Res call({bool isLoading});
 }
 
 /// @nodoc
-class __$$LoadingVisibilityEmittedImplCopyWithImpl<$Res>
-    extends _$LoadingVisibilityEmittedCopyWithImpl<$Res,
-        _$LoadingVisibilityEmittedImpl>
-    implements _$$LoadingVisibilityEmittedImplCopyWith<$Res> {
-  __$$LoadingVisibilityEmittedImplCopyWithImpl(
-      _$LoadingVisibilityEmittedImpl _value,
-      $Res Function(_$LoadingVisibilityEmittedImpl) _then)
-      : super(_value, _then);
+class _$LoadingVisibilityEmittedCopyWithImpl<$Res>
+    implements $LoadingVisibilityEmittedCopyWith<$Res> {
+  _$LoadingVisibilityEmittedCopyWithImpl(this._self, this._then);
 
+  final LoadingVisibilityEmitted _self;
+  final $Res Function(LoadingVisibilityEmitted) _then;
+
+  /// Create a copy of LoadingVisibilityEmitted
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? isLoading = null,
   }) {
-    return _then(_$LoadingVisibilityEmittedImpl(
+    return _then(_self.copyWith(
       isLoading: null == isLoading
-          ? _value.isLoading
+          ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
@@ -217,22 +210,26 @@ class __$$LoadingVisibilityEmittedImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$LoadingVisibilityEmittedImpl implements _LoadingVisibilityEmitted {
-  const _$LoadingVisibilityEmittedImpl({required this.isLoading});
+class _LoadingVisibilityEmitted extends LoadingVisibilityEmitted {
+  const _LoadingVisibilityEmitted({required this.isLoading}) : super._();
 
   @override
   final bool isLoading;
 
+  /// Create a copy of LoadingVisibilityEmitted
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'LoadingVisibilityEmitted(isLoading: $isLoading)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$LoadingVisibilityEmittedCopyWith<_LoadingVisibilityEmitted> get copyWith =>
+      __$LoadingVisibilityEmittedCopyWithImpl<_LoadingVisibilityEmitted>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$LoadingVisibilityEmittedImpl &&
+            other is _LoadingVisibilityEmitted &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading));
   }
@@ -240,88 +237,89 @@ class _$LoadingVisibilityEmittedImpl implements _LoadingVisibilityEmitted {
   @override
   int get hashCode => Object.hash(runtimeType, isLoading);
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'LoadingVisibilityEmitted(isLoading: $isLoading)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$LoadingVisibilityEmittedCopyWith<$Res>
+    implements $LoadingVisibilityEmittedCopyWith<$Res> {
+  factory _$LoadingVisibilityEmittedCopyWith(_LoadingVisibilityEmitted value,
+          $Res Function(_LoadingVisibilityEmitted) _then) =
+      __$LoadingVisibilityEmittedCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool isLoading});
+}
+
+/// @nodoc
+class __$LoadingVisibilityEmittedCopyWithImpl<$Res>
+    implements _$LoadingVisibilityEmittedCopyWith<$Res> {
+  __$LoadingVisibilityEmittedCopyWithImpl(this._self, this._then);
+
+  final _LoadingVisibilityEmitted _self;
+  final $Res Function(_LoadingVisibilityEmitted) _then;
+
+  /// Create a copy of LoadingVisibilityEmitted
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$LoadingVisibilityEmittedImplCopyWith<_$LoadingVisibilityEmittedImpl>
-      get copyWith => __$$LoadingVisibilityEmittedImplCopyWithImpl<
-          _$LoadingVisibilityEmittedImpl>(this, _$identity);
+  $Res call({
+    Object? isLoading = null,
+  }) {
+    return _then(_LoadingVisibilityEmitted(
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
 }
 
-abstract class _LoadingVisibilityEmitted implements LoadingVisibilityEmitted {
-  const factory _LoadingVisibilityEmitted({required final bool isLoading}) =
-      _$LoadingVisibilityEmittedImpl;
+/// @nodoc
+mixin _$ForceLogoutButtonPressed {
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is ForceLogoutButtonPressed);
+  }
 
   @override
-  bool get isLoading;
-  @override
-  @JsonKey(ignore: true)
-  _$$LoadingVisibilityEmittedImplCopyWith<_$LoadingVisibilityEmittedImpl>
-      get copyWith => throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-mixin _$ForceLogoutButtonPressed {}
-
-/// @nodoc
-abstract class $ForceLogoutButtonPressedCopyWith<$Res> {
-  factory $ForceLogoutButtonPressedCopyWith(ForceLogoutButtonPressed value,
-          $Res Function(ForceLogoutButtonPressed) then) =
-      _$ForceLogoutButtonPressedCopyWithImpl<$Res, ForceLogoutButtonPressed>;
-}
-
-/// @nodoc
-class _$ForceLogoutButtonPressedCopyWithImpl<$Res,
-        $Val extends ForceLogoutButtonPressed>
-    implements $ForceLogoutButtonPressedCopyWith<$Res> {
-  _$ForceLogoutButtonPressedCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-}
-
-/// @nodoc
-abstract class _$$ForceLogoutButtonPressedImplCopyWith<$Res> {
-  factory _$$ForceLogoutButtonPressedImplCopyWith(
-          _$ForceLogoutButtonPressedImpl value,
-          $Res Function(_$ForceLogoutButtonPressedImpl) then) =
-      __$$ForceLogoutButtonPressedImplCopyWithImpl<$Res>;
-}
-
-/// @nodoc
-class __$$ForceLogoutButtonPressedImplCopyWithImpl<$Res>
-    extends _$ForceLogoutButtonPressedCopyWithImpl<$Res,
-        _$ForceLogoutButtonPressedImpl>
-    implements _$$ForceLogoutButtonPressedImplCopyWith<$Res> {
-  __$$ForceLogoutButtonPressedImplCopyWithImpl(
-      _$ForceLogoutButtonPressedImpl _value,
-      $Res Function(_$ForceLogoutButtonPressedImpl) _then)
-      : super(_value, _then);
-}
-
-/// @nodoc
-
-class _$ForceLogoutButtonPressedImpl implements _ForceLogoutButtonPressed {
-  const _$ForceLogoutButtonPressedImpl();
+  int get hashCode => runtimeType.hashCode;
 
   @override
   String toString() {
     return 'ForceLogoutButtonPressed()';
   }
+}
+
+/// @nodoc
+class $ForceLogoutButtonPressedCopyWith<$Res> {
+  $ForceLogoutButtonPressedCopyWith(
+      ForceLogoutButtonPressed _, $Res Function(ForceLogoutButtonPressed) __);
+}
+
+/// @nodoc
+
+class _ForceLogoutButtonPressed extends ForceLogoutButtonPressed {
+  const _ForceLogoutButtonPressed() : super._();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$ForceLogoutButtonPressedImpl);
+            other is _ForceLogoutButtonPressed);
   }
 
   @override
   int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'ForceLogoutButtonPressed()';
+  }
 }
 
-abstract class _ForceLogoutButtonPressed implements ForceLogoutButtonPressed {
-  const factory _ForceLogoutButtonPressed() = _$ForceLogoutButtonPressedImpl;
-}
+// dart format on

@@ -21,12 +21,13 @@ class GetUserTokenUseCase extends BaseFutureUseCase<GetUserTokenInput, GetUserTo
 }
 
 @freezed
-class GetUserTokenInput extends BaseInput with _$GetUserTokenInput {
+abstract class GetUserTokenInput extends BaseInput with _$GetUserTokenInput {
+  const GetUserTokenInput._();
   const factory GetUserTokenInput() = _GetUserTokenInput;
 }
 
 @freezed
-class GetUserTokenOutput extends BaseOutput with _$GetUserTokenOutput {
+abstract class GetUserTokenOutput extends BaseOutput with _$GetUserTokenOutput {
   const GetUserTokenOutput._();
 
   const factory GetUserTokenOutput({

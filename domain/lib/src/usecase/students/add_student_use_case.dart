@@ -24,7 +24,8 @@ class AddStudentUseCase extends BaseFutureUseCase<AddStudentInput, AddStudentOut
 }
 
 @freezed
-class AddStudentInput extends BaseInput with _$AddStudentInput {
+abstract class AddStudentInput extends BaseInput with _$AddStudentInput {
+  const AddStudentInput._();
   factory AddStudentInput({
     required int? schoolId,
     required StudentInfo student,
@@ -32,7 +33,7 @@ class AddStudentInput extends BaseInput with _$AddStudentInput {
 }
 
 @freezed
-class AddStudentOutput extends BaseOutput with _$AddStudentOutput {
+abstract class AddStudentOutput extends BaseOutput with _$AddStudentOutput {
   const AddStudentOutput._();
 
   const factory AddStudentOutput({

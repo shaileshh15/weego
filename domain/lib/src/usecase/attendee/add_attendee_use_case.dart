@@ -22,7 +22,8 @@ class AddAttendeeUseCase
 }
 
 @freezed
-class AddAttendeeInput extends BaseInput with _$AddAttendeeInput {
+abstract class AddAttendeeInput extends BaseInput with _$AddAttendeeInput {
+  const AddAttendeeInput._();
   factory AddAttendeeInput({
     required int? schoolId,
     required Attendee attendee,
@@ -30,7 +31,7 @@ class AddAttendeeInput extends BaseInput with _$AddAttendeeInput {
 }
 
 @freezed
-class AddAttendeeOutput extends BaseOutput with _$AddAttendeeOutput {
+abstract class AddAttendeeOutput extends BaseOutput with _$AddAttendeeOutput {
   const AddAttendeeOutput._();
 
   const factory AddAttendeeOutput({

@@ -17,11 +17,14 @@ class RoutesBloc extends Bloc<RoutesEvent, RoutesState> with LogMixin {
       : super(const RoutesState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<RoutesEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => _initial(e, emit),
-        getRoutes: (e) async => _fetchAllRoutes(e, emit),
-        assignAutoRoute: (e) async => _assignAutoRoute(e, emit),
-      );
+      switch (event) {
+        case _Started _:
+          await _initial(event, emit);
+        case _GetRoutes _:
+          await _fetchAllRoutes(event, emit);
+        case _AssignAutoRoute _:
+          await _assignAutoRoute(event, emit);
+      }
     });
   }
 
@@ -57,7 +60,7 @@ class RoutesBloc extends Bloc<RoutesEvent, RoutesState> with LogMixin {
       query = response.routes;
       var resultSet = query.take(e.pageSize + 1).toList();
       if (resultSet.isNotEmpty) {
-        emit(_Loaded(
+        emit(Loaded(
             PaginatedList(
                 items: resultSet, nextPageToken: response.nextPageToken),
             schoolId));

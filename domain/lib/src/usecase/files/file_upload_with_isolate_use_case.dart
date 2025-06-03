@@ -22,8 +22,9 @@ class FileUploadWithIsolateUseCase
 }
 
 @freezed
-class FileUploadWithIsolateInput extends BaseInput
+abstract class FileUploadWithIsolateInput extends BaseInput
     with _$FileUploadWithIsolateInput {
+  const FileUploadWithIsolateInput._();
   factory FileUploadWithIsolateInput({
     required XFile file,
     required String uploadUrl,

@@ -53,19 +53,20 @@ class RidesPage extends StatelessWidget
 
               final newState =
                   await context.read<RidesBloc>().stream.firstWhere(
-                        (state) => state.maybeWhen(
-                            loaded: (_) => true,
-                            error: (_) => true,
-                            empty: (_)=> true,
-                            orElse: () => false),
+                        (state) => switch (state) {
+                        Loaded() => true,
+                        Error() => true,
+                        Empty() => true,
+                        _ => false,
+                      },
                       );
 
-              return newState.maybeWhen(
-                loaded: (data) => (data.items, data.nextPageToken),
-                error: (message) => (List<Ride>.empty(), null),
-                empty: (_) => (List<Ride>.empty(), null),
-                orElse: () => (List<Ride>.empty(), null),
-              );
+            return switch (newState) {
+              Loaded(:final PaginatedList<Ride> rides) => (rides.items, rides.nextPageToken),
+              Error(message: _) => (List<Ride>.empty(), null),
+              Empty _ => (List<Ride>.empty(), null),
+              _ => (List<Ride>.empty(), null),
+            };
             },
             filterBarChild: Flexible(
               child: Row(

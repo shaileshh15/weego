@@ -17,12 +17,16 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   DashboardBloc(this._logoutUseCase)
       : super(const DashboardState.initial(false, "", "", [])) {
     on<DashboardEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => _initial(e, emit),
-        subRouteForWeb: (e) async => _updateSubRoute(e, emit),
-        changeNavbarState: (e) async => _changeNavbarState(e, emit),
-        logout: (e) async => _logout(e, emit),
-      );
+      switch (event) {
+        case _Started e:
+          await _initial(e, emit);
+        case _SubRouteForWeb e:
+          await _updateSubRoute(e, emit);
+        case _ChangeNavbarState e:
+          await _changeNavbarState(e, emit);
+        case _Logout e:
+          await _logout(e, emit);
+      }
     });
   }
 

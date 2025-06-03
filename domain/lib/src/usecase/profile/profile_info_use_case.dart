@@ -20,12 +20,13 @@ class ProfileInfoUseCase
 }
 
 @freezed
-class ProfileInfoInput extends BaseInput with _$ProfileInfoInput {
+abstract class ProfileInfoInput extends BaseInput with _$ProfileInfoInput {
+  const ProfileInfoInput._();
   const factory ProfileInfoInput() = _ProfileInfoInput;
 }
 
 @freezed
-class ProfileInfoOutput extends BaseOutput with _$ProfileInfoOutput {
+abstract class ProfileInfoOutput extends BaseOutput with _$ProfileInfoOutput {
   const ProfileInfoOutput._();
 
   const factory ProfileInfoOutput({@Default(User(uid: 0)) User userInfo}) =

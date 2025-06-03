@@ -21,14 +21,15 @@ class GetRouteUseCase
 }
 
 @freezed
-class GetRouteInput extends BaseInput with _$GetRouteInput {
+abstract class GetRouteInput extends BaseInput with _$GetRouteInput {
+  const GetRouteInput._();
   factory GetRouteInput({
     required int? routeId,
   }) = _GetRouteInput;
 }
 
 @freezed
-class GetRouteOutput extends BaseOutput with _$GetRouteOutput {
+abstract class GetRouteOutput extends BaseOutput with _$GetRouteOutput {
   const GetRouteOutput._();
 
   const factory GetRouteOutput({

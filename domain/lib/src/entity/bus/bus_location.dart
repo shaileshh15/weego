@@ -25,7 +25,7 @@ class LatLngConverter implements JsonConverter<LatLng, Map<String, dynamic>> {
 }
 
 @freezed
-class BusLocation with _$BusLocation {
+sealed class BusLocation with _$BusLocation {
   const factory BusLocation({
     required String busId,
     @LatLngConverter() required LatLng position,

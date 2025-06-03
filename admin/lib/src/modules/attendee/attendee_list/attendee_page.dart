@@ -29,12 +29,16 @@ class AttendeePage extends StatelessWidget
         padding: const EdgeInsets.all(16.0),
         child: BlocBuilder<AttendeeBloc, AttendeeState>(
           builder: (context, state) {
-            return state.maybeWhen(
-                empty: (schoolId) => buildFileUploadComponent(schoolId),
-                loaded: (attendees, schoolId) =>
-                    _buildAttendeeTable(context, attendees, schoolId),
-                orElse: () => _buildAttendeeTable(
-                    context, PaginatedList(items: []), null));
+            return switch (state) {
+              AttendeeStateEmpty(:final int? schoolId) =>
+                buildFileUploadComponent(schoolId),
+              AttendeeStateLoaded(
+                :final PaginatedList<Attendee> attendees,
+                :final int? schoolId
+              ) =>
+                _buildAttendeeTable(context, attendees, schoolId),
+              _ => _buildAttendeeTable(context, PaginatedList(items: []), null),
+            };
           },
         ),
       ),
@@ -99,16 +103,26 @@ class AttendeePage extends StatelessWidget
               );
 
           final newState = await context.read<AttendeeBloc>().stream.firstWhere(
-                (state) => state.maybeWhen(
-                    loaded: (_, __) => true,
-                    error: (_) => true,
-                    orElse: () => false),
-              );
-          return newState.maybeWhen(
-            loaded: (data, schoolId) => (data.items, data.nextPageToken),
-            error: (message) => (List<Attendee>.empty(), null),
-            orElse: () => (List<Attendee>.empty(), null),
+            (state) {
+              return switch (state) {
+                AttendeeStateLoaded _ => true,
+                AttendeeStateError _ => true,
+                _ => false
+              };
+            },
           );
+          return switch (newState) {
+            AttendeeStateLoaded(
+              :final PaginatedList<Attendee> attendees,
+              :final int? schoolId
+            ) =>
+              (attendees.items, attendees.nextPageToken),
+            AttendeeStateError(:final String message) => (
+                List<Attendee>.empty(),
+                null
+              ),
+            _ => (List<Attendee>.empty(), null),
+          };
         },
         filterBarChild: Flexible(
           child: Row(
@@ -131,10 +145,7 @@ class AttendeePage extends StatelessWidget
                 child: ElevatedButton(
                   onPressed: () {
                     openFileUploadDialog(
-                        context,
-                        "attendees",
-                        "attendees",
-                        schoolId ?? 0);
+                        context, "attendees", "attendees", schoolId ?? 0);
                   },
                   child: Text("Upload Attendee Data",
                       style: TextStyle().buttonLabelStyle(context),

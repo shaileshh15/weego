@@ -22,8 +22,9 @@ class GetLocationStreamUseCase
 }
 
 @freezed
-class GetLocationStreamInput extends BaseInput
+abstract class GetLocationStreamInput extends BaseInput
     with _$GetLocationStreamInput {
+  const GetLocationStreamInput._();
   factory GetLocationStreamInput() = _GetLocationStreamInput;
 }
 //

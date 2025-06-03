@@ -2,6 +2,7 @@ import 'package:admin/src/modules/dashboard/dummy.dart';
 import 'package:admin/src/modules/rides/rides_wrapper.dart';
 import 'package:admin/src/modules/vehicle_tracking/vehicle_tracking_wrapper.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 
 import 'middleware/first_route_guard.dart';
@@ -13,12 +14,25 @@ import 'package:flutter/material.dart';
 part 'app_router.gr.dart';
 
 @LazySingleton()
-@AutoRouterConfig(replaceInRouteName: 'Page,Route')
-class AppRootRouter extends _$AppRootRouter {
-  AppRootRouter({required this.routeGuard, required this.firstTimeRouteGuard});
+@AutoRouterConfig(replaceInRouteName: 'Screen|Page,Route')
+class AppRootRouter extends RootStackRouter {
+  AppRootRouter({
+    required this.routeGuard,
+    required this.firstTimeRouteGuard,
+    required this.isLoggedInUseCase,
+  });
+
+  final IsLoggedInUseCase isLoggedInUseCase;
+
+  String get _jwtToken {
+    return isLoggedInUseCase.execute(const IsLoggedInInput()).token;
+  }
 
   RouteGuard routeGuard;
   FirstTimeRouteGuard firstTimeRouteGuard;
+
+  @override
+  RouteType get defaultRouteType => RouteType.material();
 
   @override
   List<AutoRoute> get routes => [

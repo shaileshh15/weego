@@ -22,14 +22,15 @@ class StartTrackingUseCase extends BaseFutureUseCase<StartTrackingInput, StartTr
 }
 
 @freezed
-class StartTrackingInput extends BaseInput with _$StartTrackingInput {
+abstract class StartTrackingInput extends BaseInput with _$StartTrackingInput {
+  const StartTrackingInput._();
   factory StartTrackingInput({
     required int vehicleId,
   }) = _StartTrackingInput;
 }
 
 @freezed
-class StartTrackingOutput extends BaseOutput with _$StartTrackingOutput {
+abstract class StartTrackingOutput extends BaseOutput with _$StartTrackingOutput {
   const StartTrackingOutput._();
 
   const factory StartTrackingOutput({@Default(false) bool success}) = _StartTrackingOutput;

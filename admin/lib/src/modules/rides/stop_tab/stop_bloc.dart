@@ -15,11 +15,13 @@ class StopBloc extends Bloc<StopEvent, StopState> with LogMixin {
   StopBloc(this._getStopsUseCase) : super(const StopState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<StopEvent>((event, emit) async {
-      await event.map(
-        started: (e) async => _initial(e, emit),
-        fetchAllStop: (e) async => _fetchAllStops(e, emit),
-        withAllStops: (e) async => _withAllStops(e, emit),
-      );
+     if (event is _Started) {
+        await _initial(event, emit);
+      } else if (event is _FetchAllStop) {
+        await _fetchAllStops(event, emit);
+      } else if (event is _WithAllStops) {
+        await _withAllStops(event, emit);
+      }
     });
   }
 

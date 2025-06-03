@@ -94,58 +94,61 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
           return '${minutes.toString().padLeft(1, '0')}:${remainingSeconds.toString().padLeft(2, '0')}';
         }
 
-        return state.when(
-          initial: (remainingSeconds, _) => TextButton(
-            onPressed: remainingSeconds > 0
-                ? null
-                : () {
-                    context
-                        .read<OtpVerificationBloc>()
-                        .add(const OtpVerificationEvent.resend());
-                  },
-            child: Text(
-              remainingSeconds > 0
-                  ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
-                  : 'Resend OTP',
-              style: TextStyle().styleProximaNova(
-                context,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: remainingSeconds > 0
-                    ? context.theme.colorScheme.onSurface.withValues(alpha: 0.8)
-                    : context.theme.colorScheme.primary,
+       return switch (state) {
+          OtpVerificationInitialState(:var remainingSeconds, :var currentOtp) => TextButton(
+              onPressed: remainingSeconds > 0
+                  ? null
+                  : () {
+                      context
+                          .read<OtpVerificationBloc>()
+                          .add(const OtpVerificationEvent.resend());
+                    },
+              child: Text(
+                remainingSeconds > 0
+                    ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
+                    : 'Resend OTP',
+                style: TextStyle().styleProximaNova(
+                  context,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: remainingSeconds > 0
+                      ? context.theme.colorScheme.onSurface
+                          .withValues(alpha: 0.8)
+                      : context.theme.colorScheme.primary,
+                ),
               ),
             ),
-          ),
-          loading: (_) => Text(
-            'Sending...',
-            textAlign: TextAlign.center,
-            style: TextStyle().styleProximaNova(context,
-                color:
-                    context.theme.colorScheme.onSurface.withValues(alpha: 0.8)),
-          ),
-          success: () => const SizedBox.shrink(),
-          error: (message, remainingSeconds, _) => TextButton(
-            onPressed: remainingSeconds > 0
-                ? null
-                : () {
-                    context
-                        .read<OtpVerificationBloc>()
-                        .add(const OtpVerificationEvent.resend());
-                  },
-            child: Text(
-              remainingSeconds > 0
-                  ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
-                  : 'Resend OTP',
-              style: TextStyle().styleProximaNova(
-                context,
-                color: remainingSeconds > 0
-                    ? context.theme.colorScheme.onSurface.withValues(alpha: 0.8)
-                    : context.theme.colorScheme.primary,
+          OtpVerificationLoadingState() => Text(
+              'Sending...',
+              textAlign: TextAlign.center,
+              style: TextStyle().styleProximaNova(context,
+                  color: context.theme.colorScheme.onSurface
+                      .withValues(alpha: 0.8)),
+            ),
+          OtpVerificationSuccessState() => const SizedBox.shrink(),
+          OtpVerificationErrorState(:var message, :var remainingSeconds, :var currentOtp) =>
+            TextButton(
+              onPressed: remainingSeconds > 0
+                  ? null
+                  : () {
+                      context
+                          .read<OtpVerificationBloc>()
+                          .add(const OtpVerificationEvent.resend());
+                    },
+              child: Text(
+                remainingSeconds > 0
+                    ? 'Resend OTP (${formatTime(remainingSeconds)} Sec)'
+                    : 'Resend OTP',
+                style: TextStyle().styleProximaNova(
+                  context,
+                  color: remainingSeconds > 0
+                      ? context.theme.colorScheme.onSurface
+                          .withValues(alpha: 0.8)
+                      : context.theme.colorScheme.primary,
+                ),
               ),
             ),
-          ),
-        );
+        };
       },
     );
   }
@@ -154,49 +157,36 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
     return BlocBuilder<OtpVerificationBloc, OtpVerificationState>(
       builder: (context, state) {
         return ElevatedButton(
-          onPressed: state.maybeWhen(
-            loading: (_) => null,
-            initial: (remainingSeconds, currentOtp) {
-              // Auto-submit if OTP is complete
-              if (currentOtp.length == 6) {
-                return () {
+         onPressed: switch (state) {
+            OtpVerificationLoadingState() => null,
+            OtpVerificationInitialState(:String currentOtp) => currentOtp.length == 6
+              ? () {
                   context
                       .read<OtpVerificationBloc>()
                       .add(OtpVerificationEvent.submit(currentOtp));
-                };
-              }
-              return null;
-            },
-            // error: (errorMessage, remainingSeconds, currentOtp) {
-            //   // Auto-submit if OTP is complete
-            //   if (currentOtp.length == 6) {
-            //     return () {
-            //       context
-            //           .read<OtpVerificationBloc>()
-            //           .add(OtpVerificationEvent.submit(currentOtp));
-            //     };
-            //   }
-            //   return null;
-            // },
-            success: () {
-              context.router.replaceAll([DashboardRoute()]);
-              return null;
-            },
-            orElse: () => () {
-              // Manual verification trigger
-              context
-                  .read<OtpVerificationBloc>()
-                  .add(OtpVerificationEvent.submit(""));
-            },
-          ),
-          child: state.when(
-            loading: (_) => CircularProgressIndicator(
+                }
+              : null,
+            OtpVerificationSuccessState() => () {
+                context.router.replaceAll([DashboardRoute()]);
+                return null;
+              },
+            OtpVerificationErrorState(:String currentOtp) => currentOtp.length == 6
+              ? () {
+                  context
+                      .read<OtpVerificationBloc>()
+                      .add(OtpVerificationEvent.submit(currentOtp));
+                }
+              : () {
+                  // Manual verification trigger
+                  context
+                      .read<OtpVerificationBloc>()
+                      .add(OtpVerificationEvent.submit(""));
+                },
+          },
+        child: switch (state) {
+            OtpVerificationLoadingState(:String currentOtp) => CircularProgressIndicator(
                 color: context.theme.colorScheme.onPrimary),
-            initial: (
-              _,
-              __,
-            ) =>
-                Text(
+            OtpVerificationInitialState(:int remainingSeconds, :String currentOtp) => Text(
               'Verify',
               style: TextStyle().descriptionStyle(
                 context,
@@ -204,21 +194,21 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
                 color: context.theme.colorScheme.onPrimary,
               ),
             ),
-            success: () => const Text(
+            OtpVerificationSuccessState() => const Text(
               'Verify',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
               ),
             ),
-            error: (_, __, ___) => const Text(
+            OtpVerificationErrorState(:String message, :int remainingSeconds, :String currentOtp) => const Text(
               'Verify',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
               ),
             ),
-          ),
+          },
         );
       },
     );
@@ -227,26 +217,23 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
   Widget _errorWidget(BuildContext context) {
     return BlocBuilder<OtpVerificationBloc, OtpVerificationState>(
       builder: (BuildContext context, OtpVerificationState state) {
-        return state.maybeWhen(
-          error: (errorMessage, _, __) {
-            // print("error state loading. $state");
-            return Card(
-              color: context.theme.colorScheme.errorContainer,
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(
-                  errorMessage,
-                  style: TextStyle(
-                    color: context.theme.colorScheme.onErrorContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
+       return switch (state) {
+         OtpVerificationErrorState(:String message, :int remainingSeconds, :String currentOtp) => Card(
+            color: context.theme.colorScheme.errorContainer,
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: context.theme.colorScheme.onErrorContainer,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            );
-          },
-          orElse: () => const SizedBox.shrink(),
-        );
+            ),
+          ),
+          _ => const SizedBox.shrink(),
+        };
       },
     );
   }
@@ -254,9 +241,8 @@ class OtpVerificationPage extends StatelessWidget implements AutoRouteWrapper {
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
-      create: (context) => GetIt.instance
-          .get<OtpVerificationBloc>()
-          ..add(OtpVerificationEvent.started(phoneNumber)),
+      create: (context) => GetIt.instance.get<OtpVerificationBloc>()
+        ..add(OtpVerificationEvent.started(phoneNumber)),
       child: this, // this as the child Important!
     );
   }

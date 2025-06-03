@@ -8,7 +8,7 @@ part 'absence.freezed.dart';
 part 'absence.g.dart';
 
 @freezed
-class Absence with _$Absence {
+sealed class Absence with _$Absence {
   const factory Absence({
     required DateTime date,
     required AbsenceCategory category,

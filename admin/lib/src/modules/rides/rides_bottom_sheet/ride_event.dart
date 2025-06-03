@@ -1,7 +1,7 @@
 part of 'ride_bloc.dart';
 
 @freezed
-class RideEvent with _$RideEvent {
+sealed class RideEvent with _$RideEvent {
   const factory RideEvent.fetchRide({required int rideId}) = _FetchRide;
   const factory RideEvent.updateRideStatus({required String status}) = _UpdateRideStatus;
   const factory RideEvent.pickupStudent({

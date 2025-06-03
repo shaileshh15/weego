@@ -5,7 +5,7 @@ import '../../../domain.dart';
 part 'upload_file_model.freezed.dart';
 
 @freezed
-class UploadFile with _$UploadFile {
+sealed class UploadFile with _$UploadFile {
   const factory UploadFile({
     required String fileName,
     required String fileSize,

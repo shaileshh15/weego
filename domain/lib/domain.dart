@@ -22,8 +22,6 @@ export 'src/usecase/auth/register_use_case.dart';
 export 'src/usecase/save_is_dark_mode_use_case.dart';
 export 'src/usecase/save_language_code_use_case.dart';
 export 'src/usecase/profile/profile_use_case.dart';
-export 'src/usecase/forms/get_all_forms_use_case.dart';
-export 'src/usecase/forms/get_form_by_id_use_case.dart';
 export 'src/usecase/auth/save_session_use_case.dart';
 export 'src/usecase/is_first_time_launch_use_case.dart';
 export 'src/usecase/students/get_students_use_case.dart';

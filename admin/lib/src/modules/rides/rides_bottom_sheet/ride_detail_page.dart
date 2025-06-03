@@ -16,6 +16,7 @@ class RideDetailPage extends StatelessWidget implements AutoRouteWrapper {
     super.key,
     required this.rideId,
   });
+
   final scrollController = ScrollController();
 
   @override
@@ -30,18 +31,21 @@ class RideDetailPage extends StatelessWidget implements AutoRouteWrapper {
   Widget build(BuildContext context) {
     return BlocBuilder<RideBloc, RideState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          initial: () => const Center(child: Text('Loading...')),
-          loading: () => Center(child: CircularProgressIndicator()),
-          error: (message) => Center(
-            child: Text(
-              'Error: $message',
-              style: const TextStyle(color: Colors.red),
-            ),
-          ),
-          loaded: (ride) => _loadedView(context, ride),
-          orElse: () => SizedBox.shrink(),
-        );
+        switch (state) {
+          case Initial _:
+            return const Center(child: Text('Loading...'));
+          case Loading _:
+            return Center(child: CircularProgressIndicator());
+          case Error(:final String message):
+            return Center(
+              child: Text(
+                'Error: $message',
+                style: const TextStyle(color: Colors.red),
+              ),
+            );
+          case Loaded(ride: final ride):
+            return _loadedView(context, ride);
+        }
       },
     );
   }
@@ -51,16 +55,18 @@ class RideDetailPage extends StatelessWidget implements AutoRouteWrapper {
     return DefaultTabController(
       length: 2,
       child: SingleChildScrollView(
-        controller: scrollController ,
+        controller: scrollController,
         child: Column(
           children: [
             // Ride Information Panel
             BlocBuilder<RideBloc, RideState>(
               builder: (context, state) {
-                return state.maybeWhen(
-                  loaded: (ride) => _buildRideInfoPanel(ride),
-                  orElse: () => const SizedBox.shrink(),
-                );
+                switch (state) {
+                  case Loaded(ride: final ride):
+                    return _buildRideInfoPanel(ride);
+                  default:
+                    return const SizedBox.shrink();
+                }
               },
             ),
 
@@ -126,7 +132,7 @@ class RideDetailPage extends StatelessWidget implements AutoRouteWrapper {
               const SizedBox(width: 16),
               Container(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.green.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(16),
@@ -253,11 +259,14 @@ class RideDetailPage extends StatelessWidget implements AutoRouteWrapper {
   Widget _buildRideLogTab() {
     return BlocBuilder<RideBloc, RideState>(
       builder: (context, state) {
-        return state.when(
-          initial: () => const Center(child: Text('Loading...')),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (message) => Center(child: Text('Error: $message')),
-          loaded: (ride) {
+       switch (state) {
+          case Initial _:
+            return const Center(child: Text('Loading...'));
+          case Loading _:
+            return const Center(child: CircularProgressIndicator());
+          case Error(:final String message):
+            return Center(child: Text('Error: $message'));
+          case Loaded(ride: final ride):
             // Here we would show a log of events that happened during the ride
             // For now, we'll use a simple placeholder
             return Center(
@@ -283,8 +292,7 @@ class RideDetailPage extends StatelessWidget implements AutoRouteWrapper {
                 ],
               ),
             );
-          },
-        );
+        }
       },
     );
   }

@@ -6,7 +6,7 @@ part 'grade.freezed.dart';
 part 'grade.g.dart';
 
 @freezed
-class Grade with _$Grade {
+sealed class Grade with _$Grade {
   const factory Grade({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'grade') @Default('') String grade,
