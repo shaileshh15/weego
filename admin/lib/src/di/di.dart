@@ -5,7 +5,11 @@ import 'di.config.dart';
 
 final GetIt getIt = GetIt.instance;
 
-@injectableInit
+@InjectableInit(
+  initializerName: 'init', // default
+  preferRelativeImports: true, // default
+  asExtension: true, // default
+)
 void configureInjection() async {
   getIt.init();
   //await NetworkUtil().initGoogleMapsApi(GoogleConstant.googleApiKey2);

@@ -24,10 +24,12 @@ sealed class AddStudentFormState with _$AddStudentFormState {
     required Map<String, String?> fieldErrors,
     required Option<String> errorMessage,
     required bool isFormValid,
+    required Map<String, TextEditingController> controllers,
   }) = _AddStudentFormState;
 
   factory AddStudentFormState.initial() => AddStudentFormState(
         studentInfo: StudentInfo(
+          firstName: "State Name",
           parents: [
             Parents(id: 1, guardianLabel: "Father/Guardian", iOptional: false),
             Parents(id: 2, guardianLabel: "Mother", iOptional: true)
@@ -41,5 +43,10 @@ sealed class AddStudentFormState with _$AddStudentFormState {
         fieldErrors: {},
         errorMessage: none(),
         isFormValid: false,
+        controllers: {
+          'firstName': TextEditingController(),
+          'lastName': TextEditingController(),
+          'rollNumber': TextEditingController(),
+        },
       );
 }

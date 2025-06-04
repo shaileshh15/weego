@@ -17,8 +17,9 @@ sealed class StudentInfo with _$StudentInfo {
     @JsonKey(name: 'age') @Default(0) int age,
     @JsonKey(name: 'date_of_birth') @Default('') String dateOfBirth,
     @JsonKey(name: 'grade_section_label') @Default('') String grade,
-    @JsonKey(name: 'grade_section_id') @Default(0) int gradeId,
+    @JsonKey(name: 'grade_section_id') int? gradeId,
     @JsonKey(name: 'roll_number') @Default('') String rollNumber,
+    @JsonKey(name: 'admission_number') @Default('') String admissionNumber,
     @JsonKey(name: 'gender') @Default(Gender.empty) Gender gender,
     @JsonKey(name: 'parents') @Default([]) List<Parents?> parents,
     @JsonKey(name: 'address') Address? address,
@@ -44,7 +45,8 @@ extension StudentInfoExtension on StudentInfo {
   Map<String, dynamic> toFilteredJson({bool ignoreId = false}) {
     final data = toJson();
     if (ignoreId) {
-      final updatedParents  = parents.map((item) => item?.toFilteredJson(ignoreId: true)).toList();
+      final updatedParents =
+          parents.map((item) => item?.toFilteredJson(ignoreId: true)).toList();
       data['parents'] = updatedParents;
       data.remove('id');
     }
@@ -55,34 +57,50 @@ extension StudentInfoExtension on StudentInfo {
     return dateOfBirth.parseDate('yyyy-MM-dd');
   }
 
-  // int age() {
-  //   final dob = getBirthDate();
-  //   DateTime currentDate = DateTime.now();
-  //   int age = currentDate.year - dob.year;
-  //   int month1 = currentDate.month;
-  //   int month2 = dob.month;
-  //   if (month2 > month1) {
-  //     age--;
-  //   } else if (month1 == month2) {
-  //     int day1 = currentDate.day;
-  //     int day2 = dob.day;
-  //     if (day2 > day1) {
-  //       age--;
-  //     }
-  //   }
-  //   return age;
-  //   // final year = today.year - dob.year;
-  //   // final mth = today.month - dob.month;
-  //   // final days = today.day - dob.day;
-  //   // if(mth < 0){
-  //   //   /// negative month means it's still upcoming
-  //   //   print('you buns is ${year-1}');
-  //   //   print('turning $year in ${mth.abs()} months and $days days');
-  //   // }
-  //   // else {
-  //   //   print('your next bday is ${12-mth}months and ${28 -days} days away');
-  //   // }
-  // }
+  /// Extracts first name and last name from the full name string
+  /// Returns a new StudentInfo object with updated name fields
+  StudentInfo extractNamesFromFullName() {
+    if (fullName.isEmpty) return this;
+
+    final nameParts = fullName.trim().split(' ');
+    if (nameParts.isEmpty) return this;
+
+    final extractedFirstName = nameParts.first;
+    final extractedLastName =
+        nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+    return copyWith(
+      firstName: extractedFirstName,
+      lastName: extractedLastName,
+    );
+  }
+// int age() {
+//   final dob = getBirthDate();
+//   DateTime currentDate = DateTime.now();
+//   int age = currentDate.year - dob.year;
+//   int month1 = currentDate.month;
+//   int month2 = dob.month;
+//   if (month2 > month1) {
+//     age--;
+//   } else if (month1 == month2) {
+//     int day1 = currentDate.day;
+//     int day2 = dob.day;
+//     if (day2 > day1) {
+//       age--;
+//     }
+//   }
+//   return age;
+//   // final year = today.year - dob.year;
+//   // final mth = today.month - dob.month;
+//   // final days = today.day - dob.day;
+//   // if(mth < 0){
+//   //   /// negative month means it's still upcoming
+//   //   print('you buns is ${year-1}');
+//   //   print('turning $year in ${mth.abs()} months and $days days');
+//   // }
+//   // else {
+//   //   print('your next bday is ${12-mth}months and ${28 -days} days away');
+//   // }
+// }
 }
 //
 // @freezed
@@ -144,6 +162,22 @@ extension ParentsExtension on Parents {
     }
     return data;
   }
+
+  Parents extractNamesFromFullName() {
+    if (fullName.isEmpty) return this;
+    print('fullName: $fullName');
+    final nameParts = fullName.trim().split(' ');
+    if (nameParts.isEmpty) return this;
+
+    final extractedFirstName = nameParts.first;
+    final extractedLastName =
+        nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+    print('firstName: $extractedFirstName lastName: $extractedLastName');
+    return copyWith(
+      firstName: extractedFirstName,
+      lastName: extractedLastName,
+    );
+  }
 }
 
 enum Relationship {
@@ -155,6 +189,10 @@ enum Relationship {
   guardian,
   @JsonValue("")
   empty
+
+  // const Relationship(this.serverValue);
+  //
+  // final String serverValue;
 }
 
 // enum Gender {
@@ -186,8 +224,9 @@ sealed class StudentRoute with _$StudentRoute {
     @JsonKey(name: 'total_duration_text') @Default('') String totalDurationText,
     @JsonKey(name: 'total_distance_text') @Default('') String totalDistanceText,
     @JsonKey(name: 'depot_latitude') @Default('0.0') String routeStartLatitude,
-    @JsonKey(name: 'depot_longitude') @Default('0.0') String routeStartLongitude,
-
+    @JsonKey(name: 'depot_longitude')
+    @Default('0.0')
+    String routeStartLongitude,
   }) = _StudentRoute;
 
   factory StudentRoute.fromJson(Map<String, Object?> json) =>

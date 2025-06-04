@@ -38,8 +38,8 @@ class StudentsRepositoryImpl with LogMixin implements StudentsRepository {
   }
 
   @override
-  Future<void> updateStudent(int? schoolId, int studentId) async {
-    await _appApiService.updateStudent(studentId);
+  Future<void> updateStudent(int? schoolId, StudentInfo student) async {
+    await _appApiService.updateStudent(schoolId, student);
   }
 
   @override

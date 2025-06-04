@@ -242,10 +242,25 @@ class AppApiService with LogMixin {
     );
   }
 
-  Future<DataResponse<StudentInfo>> updateStudent(int studentId) async {
+  Future<DataResponse<StudentInfo>> updateStudent(int? schoolId, StudentInfo student) async {
     return _authAppServerApiClient.request(
       method: RestMethod.put,
-      path: '/students/$studentId',
+      path: '/students/${student.id}',
+      body: removeNullValues({
+        "first_name": student.firstName,
+        "last_name": student.lastName,
+        "date_of_birth": student.dateOfBirth,
+        "admission_number": student.admissionNumber,
+        "gender": student.gender.serverValue,
+        "latitude": student.latitude,
+        "longitude": student.longitude,
+        "profile_image": student.profileImage,
+        "grade_section_id": student.gradeSection?.id,
+        "address": student.address?.toJson(),
+        "parents": student.parents
+            .map((parent) => parent?.toFilteredJson(ignoreId: false))
+            .toList(),
+      }),
       successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: StudentInfo.fromJson,
@@ -743,3 +758,4 @@ class AppApiService with LogMixin {
 //   );
 // }
 }
+

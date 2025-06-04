@@ -1,3 +1,4 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:domain/domain.dart';
@@ -6,9 +7,7 @@ import 'package:phone_form_field/phone_form_field.dart';
 import 'package:shared/shared.dart';
 
 part 'add_driver_form_event.dart';
-
 part 'add_driver_form_state.dart';
-
 part 'add_driver_form_bloc.freezed.dart';
 
 @Injectable()

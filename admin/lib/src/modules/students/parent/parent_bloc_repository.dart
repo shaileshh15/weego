@@ -13,7 +13,7 @@ class ParentBlocRepository {
 
   ParentBloc getOrCreate(Parents parent) {
     if (!_blocs.containsKey(parent.id)) {
-      _blocs[parent.id] = ParentBloc(parent: parent);
+      _blocs[parent.id] = ParentBloc(parent: parent.extractNamesFromFullName());
     }
     return _blocs[parent.id]!;
   }

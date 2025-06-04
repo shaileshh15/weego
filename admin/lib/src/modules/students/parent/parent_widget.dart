@@ -20,8 +20,7 @@ import '../../common/phone_number/phone_number_text_field.dart';
 class ParentWidget extends StatelessWidget
     with Validator
     implements AutoRouteWrapper {
-  ParentWidget(
-      {super.key, required this.parentLabel, this.isOptional = true});
+  ParentWidget({super.key, required this.parentLabel, this.isOptional = true});
 
   final double intrinsicWidth = 300;
   final String parentLabel;
@@ -48,7 +47,8 @@ class ParentWidget extends StatelessWidget
                         ParentEvent.firstNameChanged(value ?? ""),
                       );
                 },
-                value: state.parentInfo.firstName,
+                controller: state.controllers['firstName'],
+                // value: state.parentInfo.firstName,
                 validator: (value) => isOptional
                     ? null
                     : validateIsEmpty(value, "$parentLabel First Name")),
@@ -57,10 +57,11 @@ class ParentWidget extends StatelessWidget
                 placeholder: "Enter $parentLabel's Last Name",
                 onChanged: (value) {
                   context.read<ParentBloc>().add(
-                    ParentEvent.lastNameChanged(value ?? ""),
-                  );
+                        ParentEvent.lastNameChanged(value ?? ""),
+                      );
                 },
-                value: state.parentInfo.lastName,
+                // value: state.parentInfo.lastName,
+                controller: state.controllers['lastName'],
                 validator: (value) => isOptional
                     ? null
                     : validateIsEmpty(value, "$parentLabel Last Name")),
@@ -68,11 +69,14 @@ class ParentWidget extends StatelessWidget
               label: "$parentLabel Phone",
               placeholder: "Enter $parentLabel's Phone",
               errorMsg: null,
-              value: state.parentInfo.phoneNumber,
+              // value: state.parentInfo.phoneNumber,
+              controller: state.phoneController,
               validator: (value) => isOptional
                   ? null
                   : validateIsEmpty(value?.nsn, "$parentLabel Name"),
               onChanged: (value) {
+                state.phoneController.value = value ??
+                    PhoneNumber(isoCode: IsoCode.IN, nsn: "");
                 context.read<ParentBloc>().add(
                       ParentEvent.phoneNumberChanged(value),
                     );
@@ -87,7 +91,8 @@ class ParentWidget extends StatelessWidget
                         ParentEvent.emailChanged(value ?? ""),
                       );
                 },
-                value: state.parentInfo.email,
+                // value: state.parentInfo.email,
+                controller: state.controllers['email'],
                 validator: isOptional ? null : validateEmail),
             IntrinsicWidth(
               stepWidth: intrinsicWidth,
@@ -141,7 +146,8 @@ class ParentWidget extends StatelessWidget
     required String value,
     String? Function(PhoneNumber?)? validator,
     required Function(PhoneNumber?)? onChanged,
-    Function()? onTap, // Add validator parameter
+    Function()? onTap,
+    required PhoneController controller, // Add validator parameter
   }) {
     return PhoneNumberTextField(
       label: label,
@@ -150,6 +156,7 @@ class ParentWidget extends StatelessWidget
       value: value,
       validator: validator,
       onChanged: onChanged,
+      controller: controller,
       onTap: onTap,
     );
   }

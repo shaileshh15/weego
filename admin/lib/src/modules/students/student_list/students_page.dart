@@ -337,8 +337,7 @@ class StudentsPage extends StatelessWidget
                   PopupMenuItem(
                     child: const Text("Edit"),
                     onTap: () {
-                      // debugPrint(tableController.selectedRows.toString());
-                      // debugPrint(tableController.selectedItems.toString());
+                      context.pushRoute(AddStudentFormRoute(student: item));
                     },
                   ),
                   PopupMenuItem(

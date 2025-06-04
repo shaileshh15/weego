@@ -35,6 +35,7 @@ export 'src/usecase/routes/auto_assign_students_use_case.dart';
 export 'src/usecase/rides/send_absence_notification_use_case.dart';
 // export 'src/usecase/rides/get_marked_dates_use_case.dart';
 export 'src/usecase/submit_absence//submit_absence_use_case.dart';
+export 'src/usecase/students/update_student_use_case.dart';
 
 // export 'src/usecase/students/update_student_use_case.dart';
 // export 'src/usecase/students/delete_student_use_case.dart';

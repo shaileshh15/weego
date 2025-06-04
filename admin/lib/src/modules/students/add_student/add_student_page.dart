@@ -30,7 +30,9 @@ class AddStudentFormPage extends StatelessWidget
     implements AutoRouteWrapper {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  AddStudentFormPage({super.key});
+  AddStudentFormPage({super.key, this.student});
+
+  final StudentInfo? student; // Optional parameter for edit mode
 
   final double intrinsicWidth = 300;
 
@@ -83,6 +85,7 @@ class AddStudentFormPage extends StatelessWidget
 
   FocusNode focusNode = FocusNode();
   final TextEditingController _controller = TextEditingController();
+
   // final PlaceSuggestion _selectedPlace = PlaceSuggestion(
   //     description: '', placeId: '', mainText: '', secondaryText: '');
 
@@ -106,10 +109,20 @@ class AddStudentFormPage extends StatelessWidget
             if (state.isSuccess) {
               successToast(context,
                   title: "",
-                  description: "Student information saved successfully");
+                  description: student != null
+                      ? "Student information updated successfully"
+                      : "Student information saved successfully");
               context.router.back();
             }
           },
+          buildWhen: (previous, current) =>
+              previous.isSubmitting != current.isSubmitting ||
+              previous.isLoading != current.isLoading ||
+              previous.isSuccess != current.isSuccess ||
+              previous.studentInfo != current.studentInfo ||
+              previous.studentInfo.id != current.studentInfo.id ||
+              previous.listOfGrades != current.listOfGrades ||
+              previous.fieldErrors != current.fieldErrors,
           builder: (context, state) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,6 +180,7 @@ class AddStudentFormPage extends StatelessWidget
                               // First Name
                               TextFieldWithLabel(
                                   label: S.current.studentFirstNameLabel,
+                                  controller: state.controllers['firstName'],
                                   placeholder:
                                       S.current.studentFirstNamePlaceholder,
                                   onChanged: (value) {
@@ -176,7 +190,9 @@ class AddStudentFormPage extends StatelessWidget
                                                   value ?? ""),
                                         );
                                   },
-                                  value: state.studentInfo.firstName,
+                                  // value: state.studentInfo.firstName.isEmpty
+                                  //     ? "Empty"
+                                  //     : state.studentInfo.firstName,
                                   autoValidateMode:
                                       AutovalidateMode.onUserInteraction,
                                   validator: (value) =>
@@ -187,6 +203,7 @@ class AddStudentFormPage extends StatelessWidget
                               // Last Name
                               TextFieldWithLabel(
                                   label: S.current.studentLastNameLabel,
+                                  controller: state.controllers['lastName'],
                                   placeholder:
                                       S.current.studentLastNamePlaceholder,
                                   onChanged: (value) {
@@ -196,7 +213,7 @@ class AddStudentFormPage extends StatelessWidget
                                                   value ?? ""),
                                         );
                                   },
-                                  value: state.studentInfo.lastName,
+                                  // value: state.studentInfo.lastName,
                                   autoValidateMode:
                                       AutovalidateMode.onUserInteraction,
                                   validator: (value) =>
@@ -207,6 +224,7 @@ class AddStudentFormPage extends StatelessWidget
                               // Roll Number
                               TextFieldWithLabel(
                                   label: S.current.studentRollNoLabel,
+                                  controller: state.controllers['rollNumber'],
                                   placeholder: S.current.rollNoPlaceHolder,
                                   onChanged: (value) {
                                     context.read<AddStudentFormBloc>().add(
@@ -219,7 +237,7 @@ class AddStudentFormPage extends StatelessWidget
                                   textInputFormatter: [
                                     FilteringTextInputFormatter.digitsOnly,
                                   ],
-                                  value: state.studentInfo.rollNumber,
+                                  // value: state.studentInfo.admissionNumber,
                                   autoValidateMode:
                                       AutovalidateMode.onUserInteraction,
                                   validator: (value) =>
@@ -309,7 +327,10 @@ class AddStudentFormPage extends StatelessWidget
                                       ? state.listOfGrades.firstWhere(
                                           (element) =>
                                               element.id ==
-                                              state.studentInfo.gradeId,
+                                              (state.studentInfo.gradeId ??
+                                                  state.studentInfo.gradeSection
+                                                      ?.id ??
+                                                  0),
                                         )
                                       : null,
                                   autovalidateMode:
@@ -404,7 +425,6 @@ class AddStudentFormPage extends StatelessWidget
     );
   }
 
-
   // Future<void> _showPlacesDialog(BuildContext context) async {
   //   final result = await PlacesAutocompleteDialog.show(
   //     context: context,
@@ -443,7 +463,7 @@ class AddStudentFormPage extends StatelessWidget
                   ? CircularProgressIndicator(
                       color: context.theme.colorScheme.onPrimary,
                     )
-                  : Text('Save'),
+                  : Text(student != null ? 'Update' : 'Save'),
             ),
           ),
         ],
@@ -480,17 +500,24 @@ class AddStudentFormPage extends StatelessWidget
       //   return parent;
       // }
     }).toList();
-    context.read<AddStudentFormBloc>().add(
-          AddStudentFormEvent.submitted(
-              state.studentInfo.copyWith(parents: updatedParents)),
-        );
+    student == null
+        ? context.read<AddStudentFormBloc>().add(
+              AddStudentFormEvent.submitted(
+                  state.studentInfo.copyWith(parents: updatedParents)),
+            )
+        : context.read<AddStudentFormBloc>().add(
+              AddStudentFormEvent.updateStudent(
+                  state.studentInfo.copyWith(parents: updatedParents)),
+            );
   }
 
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
       create: (context) => GetIt.instance.get<AddStudentFormBloc>()
-        ..add(AddStudentFormEvent.started()),
+        ..add(student != null
+            ? AddStudentFormEvent.loadStudent(student!)
+            : AddStudentFormEvent.started()),
       child: this, // this as the child Important!
     );
   }

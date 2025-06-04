@@ -9,7 +9,7 @@ abstract class StudentsRepository {
 
   Future<StudentInfo> getStudent(int? schoolId, int studentId);
 
-  Future<void> updateStudent(int? schoolId, int studentId);
+  Future<void> updateStudent(int? schoolId, StudentInfo student);
 
   Future<void> deleteStudent(int? schoolId, int studentId);
 
