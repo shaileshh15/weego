@@ -393,13 +393,15 @@ class AppApiService with LogMixin {
 }
 
   Future<DataListResponse<Ride>> fetchAllRides(
-      int? schoolId, String? search, int page, int perPage) async {
+      int? schoolId, Status? status, int? routeId, int? vehicleId, int page, int perPage) async {
     return _authAppServerApiClient.request(
       method: RestMethod.get,
       path: '/trips',
       queryParameters: removeNullValues({
         "school_id": schoolId,
-        "status": search,
+        "route_id" : routeId,
+        "vehicle_id": vehicleId,
+        "status": status?.serverValue,
         "page": page,
         "per_page": perPage
       }),

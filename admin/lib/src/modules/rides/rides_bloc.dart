@@ -31,7 +31,9 @@ class RidesBloc extends Bloc<RidesEvent, RidesState> {
     return runBlocCatching(action: () async {
       final response = await _getRidesUseCase.execute(GetRidesInput(
           schoolId: getSchoolId(_roleUseCase),
-          search: e.searchQuery,
+          status: e.status,
+          routeId: null,
+          vehicleId: null,
           page: int.tryParse(e.pageToken ?? "1") ?? 1,
           perPage: e.pageSize));
       query = response.rides;

@@ -2,7 +2,7 @@ import 'package:data/data.dart';
 import 'package:domain/domain.dart';
 
 abstract class RidesRepository {
-  Future<PagedList<Ride>> fetchRides(int? schoolId, String? searchText, int page, int perPage);
+  Future<PagedList<Ride>> fetchRides(int? schoolId, Status? status, int? routeId, int? vehicleId, int page, int perPage);
 
   Future<void> addRide(int? schoolId, Ride student);
 

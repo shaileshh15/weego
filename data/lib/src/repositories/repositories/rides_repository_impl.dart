@@ -24,10 +24,10 @@ class RidesRepositoryImpl with LogMixin implements RidesRepository {
   }
 
   @override
-  Future<PagedList<Ride>> fetchRides(
-      int? schoolId, String? searchText, int page, int perPage) async {
-    final output =
-        await _appApiService.fetchAllRides(schoolId, searchText, page, perPage);
+  Future<PagedList<Ride>> fetchRides(int? schoolId, Status? status,
+      int? routeId, int? vehicleId, int page, int perPage) async {
+    final output = await _appApiService.fetchAllRides(
+        schoolId, status, routeId, vehicleId, page, perPage);
     return PagedList(
         data: output.data ?? [],
         nextPage: output.meta?.nextPage,
@@ -39,7 +39,7 @@ class RidesRepositoryImpl with LogMixin implements RidesRepository {
 
   @override
   Future<void> markAbsentStudentsForDay(List<int> studentIds) async {
-     await _appApiService.markAbsentStudentsForDay(studentIds);
+    await _appApiService.markAbsentStudentsForDay(studentIds);
   }
 
   @override

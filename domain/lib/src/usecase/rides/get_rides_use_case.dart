@@ -13,7 +13,7 @@ class GetRidesUseCase extends BaseFutureUseCase<GetRidesInput, GetRidesOutput> {
   @protected
   @override
   Future<GetRidesOutput> buildUseCase(GetRidesInput input) async {
-    final output = await _repository.fetchRides(input.schoolId, input.search, input.page, input.perPage);
+    final output = await _repository.fetchRides(input.schoolId, input.status, input.routeId, input.vehicleId, input.page, input.perPage);
     return GetRidesOutput(rides: output.data, nextPageToken: output.nextPage?.toString());
   }
 }
@@ -23,7 +23,9 @@ abstract class GetRidesInput extends BaseInput with _$GetRidesInput {
   const GetRidesInput._();
   factory GetRidesInput({
     required int? schoolId,
-    required String? search,
+    Status? status,
+    int? routeId,
+    int? vehicleId,
     required int page,
     required int perPage,
   }) = _GetRidesInput;

@@ -14,6 +14,10 @@ sealed class Ride with _$Ride {
     @JsonKey(name: 'scheduled_at') DateTime? scheduledAt,
     @JsonKey(name: 'started_at') DateTime? startedAt,
     @JsonKey(name: 'ended_at') DateTime? endedAt,
+    @JsonKey(name: 'start_latitude') @Default('') String startLatitude,
+    @JsonKey(name: 'start_longitude') @Default('') String startLongitude,
+    @JsonKey(name: 'end_latitude') @Default('') String endLatitude,
+    @JsonKey(name: 'end_longitude') @Default('') String endLongitude,
     @JsonKey(name: 'total_stops') @Default(0) int totalStops,
     @JsonKey(name: 'total_students') @Default(0) int totalStudents,
     @JsonKey(name: 'route') Routes? route,
@@ -26,7 +30,6 @@ sealed class Ride with _$Ride {
 }
 
 extension RideInfoExtension on Ride {
-
   // Custom toJson with condition
   Map<String, dynamic> toFilteredJson({bool ignoreId = false}) {
     final data = toJson();

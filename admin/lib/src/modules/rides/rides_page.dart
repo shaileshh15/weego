@@ -54,19 +54,22 @@ class RidesPage extends StatelessWidget
               final newState =
                   await context.read<RidesBloc>().stream.firstWhere(
                         (state) => switch (state) {
-                        Loaded() => true,
-                        Error() => true,
-                        Empty() => true,
-                        _ => false,
-                      },
+                          Loaded() => true,
+                          Error() => true,
+                          Empty() => true,
+                          _ => false,
+                        },
                       );
 
-            return switch (newState) {
-              Loaded(:final PaginatedList<Ride> rides) => (rides.items, rides.nextPageToken),
-              Error(message: _) => (List<Ride>.empty(), null),
-              Empty _ => (List<Ride>.empty(), null),
-              _ => (List<Ride>.empty(), null),
-            };
+              return switch (newState) {
+                Loaded(:final PaginatedList<Ride> rides) => (
+                    rides.items,
+                    rides.nextPageToken
+                  ),
+                Error(message: _) => (List<Ride>.empty(), null),
+                Empty _ => (List<Ride>.empty(), null),
+                _ => (List<Ride>.empty(), null),
+              };
             },
             filterBarChild: Flexible(
               child: Row(
@@ -86,14 +89,17 @@ class RidesPage extends StatelessWidget
                     width: 8,
                   ),
                   Flexible(
-                    child: CustomDropdown<String>(
-                      items: ["scheduled", "started", "ended", "cancelled"],
-                      hint: 'Select an option',
-                      label: 'Option',
+                    child: CustomDropdown<Status>(
+                      items: [
+                        Status.scheduled,
+                        Status.started,
+                        Status.ended,
+                        Status.cancelled
+                      ],
+                      hint: 'Select status',
+                      label: 'Status',
                       isRequired: false,
-                      itemLabelGenerator: (item) => item.toTitleCase,
-                      // prefixIcon: const Icon(Icons.category),
-                      // isSearchable: true,
+                      itemLabelGenerator: (item) => item.name.toTitleCase,
                       onChanged: (selectedItem) {
                         if (selectedItem != null) {
                           tableController.setFilter(
@@ -102,7 +108,7 @@ class RidesPage extends StatelessWidget
                       },
                       validator: (value) {
                         if (value == null) {
-                          return 'Please select an option';
+                          return 'Please select a status';
                         }
                         return null;
                       },
@@ -256,8 +262,8 @@ class RidesPage extends StatelessWidget
                           Assets.icons.rides.svg(
                               width: 16,
                               height: 16,
-                              colorFilter:
-                                  ColorFilter.mode(Colors.red, BlendMode.srcIn)),
+                              colorFilter: ColorFilter.mode(
+                                  Colors.red, BlendMode.srcIn)),
                           Text(item.endedAt?.format("hh:mm a") ?? ""),
                         ],
                       ),

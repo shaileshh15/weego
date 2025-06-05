@@ -7,7 +7,7 @@ sealed class RidesEvent with _$RidesEvent {
   const factory RidesEvent.fetchAllRides(
       int pageSize,
       String? pageToken,
-      String? searchQuery,
+      Status? status,
       String? sortBy,
       bool sortDescending) = _FetchAllRides;
 }
