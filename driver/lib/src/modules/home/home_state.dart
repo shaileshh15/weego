@@ -2,8 +2,8 @@ part of 'home_bloc.dart';
 
 @freezed
 class HomeState with _$HomeState {
-  const factory HomeState.initial() = _Initial;
-  const factory HomeState.loading() = _Loading;
+  const factory HomeState.initial() = Initial;
+  const factory HomeState.loading() = Loading;
   const factory HomeState.loaded({
     required String driverName,
     required String busId,
@@ -11,6 +11,6 @@ class HomeState with _$HomeState {
     required double rating,
     Ride? todayRide,
     Ride? upcomingRide,
-  }) = _Loaded;
-  const factory HomeState.error({required String message}) = _Error;
+  }) = Loaded;
+  const factory HomeState.error({required String message}) = Error;
 }

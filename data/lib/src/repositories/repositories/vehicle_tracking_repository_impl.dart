@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
+import '../source/location/location_data_source.dart';
 import '../source/web_socket/websocket_data_source.dart';
 
 @Injectable(as: VehicleTrackingRepository)
@@ -10,8 +11,9 @@ class VehicleTrackingRepositoryImpl
     with LogMixin
     implements VehicleTrackingRepository {
   final WebSocketDataSource _webSocketDataSource;
+  final LocationDataSource _locationDataSource;
 
-  VehicleTrackingRepositoryImpl(this._webSocketDataSource);
+  VehicleTrackingRepositoryImpl(this._webSocketDataSource, this._locationDataSource);
 
   @override
   Future<void> startTracking(int tripId) async {
@@ -21,14 +23,37 @@ class VehicleTrackingRepositoryImpl
   }
 
   @override
-  Stream<Location?> getLocationStream() {
+  Stream<Location?> getLocationStream(int tripId) {
+    return _locationDataSource.getLocationStream().map((location) {
+      // Format message in the Action Cable format for Rails
+      final message = {
+        "command": "message",
+        "identifier": json.encode({
+          "channel": "TripLocationUpdateChannel",
+          "trip_id": tripId ?? 0
+        }),
+        "data": json.encode({
+          "latitude": location.latitude,
+          "longitude": location.longitude,
+          "speed": location.speed,
+          "heading": location.heading,
+          "timestamp": location.timestamp ?? DateTime.now().toIso8601String()
+        })
+      };
+
+        // Send data to WebSocket
+        _webSocketDataSource.sendMessage(jsonEncode(message));
+        logD("Location sent to WebSocket: ${location.latitude}, ${location.longitude}");
+      });
+  }
+
+  @override
+  Stream<Location?> getRemoteLocationStream() {
     return _webSocketDataSource.stream.map((data) {
-      // logD("WebSocket data received: $data");
       if (data is String) {
         try {
           Map<String, dynamic> parsedJson = jsonDecode(data);
-          if (parsedJson.containsKey('type')) {
-          } else if (parsedJson.containsKey('message')) {
+          if (parsedJson.containsKey('message')) {
             return Location(
                 latitude: parsedJson['message']['latitude'].toString(),
                 longitude: parsedJson['message']['longitude'].toString(),
@@ -37,10 +62,14 @@ class VehicleTrackingRepositoryImpl
         } catch (e) {
           logD("Error parsing JSON string: $e");
         }
-      } else {
-        return Location(latitude: "0.0", longitude: "0.0", speed: "0.0");
       }
+      return null;
     });
+  }
+
+  @override
+  Future<Location> getCurrentLocation() {
+    return _locationDataSource.getCurrentLocation();
   }
 
   Map<String, dynamic> parseWebSocketMessage(String jsonString) {

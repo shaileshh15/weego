@@ -22,8 +22,8 @@ class TripSummaryPage extends StatelessWidget
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          GetIt.instance.get<TripSummaryBloc>()..add(const TripSummaryEvent.fetchTrips()),
+      create: (context) => GetIt.instance.get<TripSummaryBloc>()
+        ..add(const TripSummaryEvent.fetchTrips()),
       child: this,
     );
   }
@@ -35,10 +35,16 @@ class TripSummaryPage extends StatelessWidget
         leading: const BackButton(),
         title: BlocBuilder<TripSummaryBloc, TripSummaryState>(
           builder: (context, state) {
-            return state.maybeWhen(
-              loaded: (driverName, busId, _, __) => _buildAppBarTitle(driverName, busId),
-              orElse: () => _buildAppBarTitle('Loading...', 'Bus #--'),
-            );
+            return switch (state) {
+              Loaded(
+                :final driverName,
+                :final busId,
+                :final trips,
+                :final currentLocation
+              ) =>
+                _buildAppBarTitle(driverName, busId),
+              _ => _buildAppBarTitle('Loading...', 'Bus #--'),
+            };
           },
         ),
         actions: [
@@ -58,20 +64,27 @@ class TripSummaryPage extends StatelessWidget
       body: SafeArea(
         child: BlocBuilder<TripSummaryBloc, TripSummaryState>(
           builder: (context, state) {
-            return state.maybeWhen(
-              initial: () => _buildSkeletonView(),
-              loading: () => _buildSkeletonView(),
-              error: (message) => _buildErrorView(message, context),
-              empty: () => _buildEmptyView(context),
-              loaded: (driverName, busId, trips, currentLocation) => _buildLoadedView(
-                context,
-                driverName,
-                busId,
-                trips,
-                currentLocation,
-              ),
-              orElse: () => _buildSkeletonView(),
-            );
+            return switch (state) {
+              Initial _ => _buildSkeletonView(),
+              Loading _ => _buildSkeletonView(),
+              Error(message: final message) =>
+                _buildErrorView(message, context),
+              Empty _ => _buildEmptyView(context),
+              Loaded(
+                :final driverName,
+                :final busId,
+                :final trips,
+                :final currentLocation
+              ) =>
+                _buildLoadedView(
+                  context,
+                  driverName,
+                  busId,
+                  trips,
+                  currentLocation,
+                ),
+              _ => _buildSkeletonView(),
+            };
           },
         ),
       ),
@@ -113,7 +126,7 @@ class TripSummaryPage extends StatelessWidget
     );
   }
 
-List<Ride> _getDummyTrips() {
+  List<Ride> _getDummyTrips() {
     final now = DateTime.now();
     final morningTime = DateTime(now.year, now.month, now.day, 7, 45);
     final eveningTime = DateTime(now.year, now.month, now.day, 17, 45);
@@ -184,7 +197,9 @@ List<Ride> _getDummyTrips() {
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () {
-              context.read<TripSummaryBloc>().add(const TripSummaryEvent.fetchTrips());
+              context
+                  .read<TripSummaryBloc>()
+                  .add(const TripSummaryEvent.fetchTrips());
             },
             child: const Text('Retry'),
           ),
@@ -200,7 +215,6 @@ List<Ride> _getDummyTrips() {
     List<Ride> trips,
     LatLng currentLocation,
   ) {
-
     // if (trips.isEmpty) {
     //   return context == null ? const SizedBox() : _buildEmptyView(context);
     // }
@@ -231,29 +245,30 @@ List<Ride> _getDummyTrips() {
               onTap: () {
                 // Toggle expanded logic can be implemented with BLoC
               },
-              onStartRide: context == null ? null : () {
-                logD("Trip Id ${trip.id}");
-                context.router.navigate(TrackingMapRoute(rideId: trip.id ?? 1));
-                // context.read<TripSummaryBloc>().add(
-                //   TripSummaryEvent.startRide(trip.id),
-                // );
-              },
+              onStartRide: context == null
+                  ? null
+                  : () {
+                      logD("Trip Id ${trip.id}");
+                      context.router
+                          .navigate(TrackingMapRoute(rideId: trip.id ?? 1));
+                      // context.read<TripSummaryBloc>().add(
+                      //   TripSummaryEvent.startRide(trip.id),
+                      // );
+                    },
             );
           }).toList(),
         ],
       ),
     );
   }
+
   Widget _buildEmptyView(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-              Icons.directions_bus_outlined,
-              size: 80,
-              color: Colors.grey.shade400
-          ),
+          Icon(Icons.directions_bus_outlined,
+              size: 80, color: Colors.grey.shade400),
           const SizedBox(height: 24),
           Text(
             "No trips scheduled for today",
@@ -274,7 +289,9 @@ List<Ride> _getDummyTrips() {
           const SizedBox(height: 32),
           ElevatedButton.icon(
             onPressed: () {
-              context.read<TripSummaryBloc>().add(const TripSummaryEvent.fetchTrips());
+              context
+                  .read<TripSummaryBloc>()
+                  .add(const TripSummaryEvent.fetchTrips());
             },
             icon: const Icon(Icons.refresh),
             label: const Text('Refresh'),

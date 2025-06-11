@@ -16,10 +16,12 @@ part 'profile_bloc.freezed.dart';
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc(this._logoutUserUseCase) : super(const ProfileState.initial()) {
     on<ProfileEvent>((event, emit) async {
-      event.map(
-        started:(e) async => _started(e, emit),
-        logout: (e) async => _logout(e, emit),
-      );
+      switch (event) {
+        case _Started():
+          await _started(event, emit);
+        case _Logout():
+          await _logout(event, emit);
+      }
     });
   }
 final LogoutUseCase _logoutUserUseCase;

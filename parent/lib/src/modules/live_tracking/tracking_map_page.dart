@@ -44,6 +44,10 @@ class TrackingMapPage extends StatelessWidget
             previous.polylines != current.polylines ||
             previous.isLoading != current.isLoading ||
             previous.progress != current.progress ||
+            previous.error != current.error ||
+            previous.child != current.child ||
+            previous.plannedRoute != current.plannedRoute ||
+            previous.mapController != current.mapController ||
             previous.socketStatus != current.socketStatus;
       },
       builder: (context, state) {
@@ -82,7 +86,7 @@ class TrackingMapPage extends StatelessWidget
                 onMapCreated: (controller) {
                   // Can store controller if needed for later use
                   context.read<TrackingBloc>().add(
-                      TrackingEvent.mapControllerCreated(controller, tripId));
+                      TrackingEvent.mapControllerCreated(controller, tripId, studentId));
                 },
               ),
               // WebSocket Status Indicator
@@ -116,7 +120,7 @@ class TrackingMapPage extends StatelessWidget
                       controller: scrollController,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           // Drag handle indicator
                           DragHandleWidget(),
 
@@ -127,10 +131,10 @@ class TrackingMapPage extends StatelessWidget
                           BusInfoWidget(),
 
                           // Student info section
-                          StudentInfoWidget(),
+                          StudentInfoWidget(state.child),
 
                           // Trip timeline section
-                          TripTimelineWidget(),
+                          TripTimelineWidget(pickupRide: state.ride, dropOffRide: state.ride ),
                         ],
                       ),
                     ),
@@ -237,7 +241,7 @@ class TrackingMapPage extends StatelessWidget
 
 
 class DragHandleWidget extends StatelessWidget {
-  const DragHandleWidget({Key? key}) : super(key: key);
+  const DragHandleWidget({super.key});
 
   @override
   Widget build(BuildContext context) {

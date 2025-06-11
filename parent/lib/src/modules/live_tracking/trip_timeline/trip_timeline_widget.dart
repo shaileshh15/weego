@@ -1,10 +1,11 @@
-
-
+import 'package:domain/src/entity/rides/ride_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:timelines_plus/timelines_plus.dart';
 
 class TripTimelineWidget extends StatelessWidget {
-  const TripTimelineWidget({super.key});
+  const TripTimelineWidget({ this.pickupRide, this.dropOffRide, super.key});
+final RideDetail? pickupRide;
+  final RideDetail? dropOffRide;
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +26,9 @@ class TripTimelineWidget extends StatelessWidget {
           itemCount: 2,
           contentsBuilder: (_, index) {
             if (index == 0) {
-              return _buildPickupContent();
+              return _buildPickupContent(pickupRide);
             } else {
-              return _buildDropoffContent();
+              return _buildDropoffContent(dropOffRide);
             }
           },
           indicatorBuilder: (_, index) {
@@ -55,21 +56,21 @@ class TripTimelineWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildPickupContent() {
+  Widget _buildPickupContent(RideDetail? pickupRide) {
     return Padding(
       padding: const EdgeInsets.only(left: 16.0, bottom: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Pickup Location",
+          Text(
+            pickupRide?.tripType ?? "",
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
             ),
           ),
-          const Text(
-            "561 green ave",
+          Text(
+            pickupRide?.stops.last.name ?? "",
             style: TextStyle(
               color: Colors.grey,
               fontSize: 14,
@@ -127,7 +128,7 @@ class TripTimelineWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDropoffContent() {
+  Widget _buildDropoffContent(RideDetail? dropOffRide) {
     return Padding(
       padding: const EdgeInsets.only(left: 16.0),
       child: Column(

@@ -79,7 +79,7 @@ class TripCard extends StatelessWidget {
                       const Icon(Icons.access_time, size: 18, color: Colors.grey),
                       const SizedBox(width: 4),
                       Text(
-                        'Time: ${trip.route?.totalDurationText}',
+                        'Time: ${trip.timing}',
                         style: const TextStyle(fontSize: 16),
                       ),
                     ],

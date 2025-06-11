@@ -1,3 +1,4 @@
+// dart format width=80
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint
@@ -9,158 +10,28 @@ part of 'app_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 /// @nodoc
 mixin _$AppState {
-  LanguageCode get languageCode => throw _privateConstructorUsedError;
-  bool get isLoggedIn => throw _privateConstructorUsedError;
-  bool get isDarkTheme => throw _privateConstructorUsedError;
-  AppThemeType get themeType => throw _privateConstructorUsedError;
+  LanguageCode get languageCode;
+  bool get isLoggedIn;
+  bool get isDarkTheme;
+  AppThemeType get themeType;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of AppState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
   $AppStateCopyWith<AppState> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $AppStateCopyWith<$Res> {
-  factory $AppStateCopyWith(AppState value, $Res Function(AppState) then) =
-      _$AppStateCopyWithImpl<$Res, AppState>;
-  @useResult
-  $Res call(
-      {LanguageCode languageCode,
-      bool isLoggedIn,
-      bool isDarkTheme,
-      AppThemeType themeType});
-}
-
-/// @nodoc
-class _$AppStateCopyWithImpl<$Res, $Val extends AppState>
-    implements $AppStateCopyWith<$Res> {
-  _$AppStateCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? languageCode = null,
-    Object? isLoggedIn = null,
-    Object? isDarkTheme = null,
-    Object? themeType = null,
-  }) {
-    return _then(_value.copyWith(
-      languageCode: null == languageCode
-          ? _value.languageCode
-          : languageCode // ignore: cast_nullable_to_non_nullable
-              as LanguageCode,
-      isLoggedIn: null == isLoggedIn
-          ? _value.isLoggedIn
-          : isLoggedIn // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isDarkTheme: null == isDarkTheme
-          ? _value.isDarkTheme
-          : isDarkTheme // ignore: cast_nullable_to_non_nullable
-              as bool,
-      themeType: null == themeType
-          ? _value.themeType
-          : themeType // ignore: cast_nullable_to_non_nullable
-              as AppThemeType,
-    ) as $Val);
-  }
-}
-
-/// @nodoc
-abstract class _$$AppStateImplCopyWith<$Res>
-    implements $AppStateCopyWith<$Res> {
-  factory _$$AppStateImplCopyWith(
-          _$AppStateImpl value, $Res Function(_$AppStateImpl) then) =
-      __$$AppStateImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {LanguageCode languageCode,
-      bool isLoggedIn,
-      bool isDarkTheme,
-      AppThemeType themeType});
-}
-
-/// @nodoc
-class __$$AppStateImplCopyWithImpl<$Res>
-    extends _$AppStateCopyWithImpl<$Res, _$AppStateImpl>
-    implements _$$AppStateImplCopyWith<$Res> {
-  __$$AppStateImplCopyWithImpl(
-      _$AppStateImpl _value, $Res Function(_$AppStateImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? languageCode = null,
-    Object? isLoggedIn = null,
-    Object? isDarkTheme = null,
-    Object? themeType = null,
-  }) {
-    return _then(_$AppStateImpl(
-      languageCode: null == languageCode
-          ? _value.languageCode
-          : languageCode // ignore: cast_nullable_to_non_nullable
-              as LanguageCode,
-      isLoggedIn: null == isLoggedIn
-          ? _value.isLoggedIn
-          : isLoggedIn // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isDarkTheme: null == isDarkTheme
-          ? _value.isDarkTheme
-          : isDarkTheme // ignore: cast_nullable_to_non_nullable
-              as bool,
-      themeType: null == themeType
-          ? _value.themeType
-          : themeType // ignore: cast_nullable_to_non_nullable
-              as AppThemeType,
-    ));
-  }
-}
-
-/// @nodoc
-
-class _$AppStateImpl implements _AppState {
-  const _$AppStateImpl(
-      {this.languageCode = LanguageCode.en,
-      this.isLoggedIn = false,
-      this.isDarkTheme = false,
-      this.themeType = AppThemeType.light});
-
-  @override
-  @JsonKey()
-  final LanguageCode languageCode;
-  @override
-  @JsonKey()
-  final bool isLoggedIn;
-  @override
-  @JsonKey()
-  final bool isDarkTheme;
-  @override
-  @JsonKey()
-  final AppThemeType themeType;
-
-  @override
-  String toString() {
-    return 'AppState(languageCode: $languageCode, isLoggedIn: $isLoggedIn, isDarkTheme: $isDarkTheme, themeType: $themeType)';
-  }
+      _$AppStateCopyWithImpl<AppState>(this as AppState, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$AppStateImpl &&
+            other is AppState &&
             (identical(other.languageCode, languageCode) ||
                 other.languageCode == languageCode) &&
             (identical(other.isLoggedIn, isLoggedIn) ||
@@ -175,30 +46,168 @@ class _$AppStateImpl implements _AppState {
   int get hashCode => Object.hash(
       runtimeType, languageCode, isLoggedIn, isDarkTheme, themeType);
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'AppState(languageCode: $languageCode, isLoggedIn: $isLoggedIn, isDarkTheme: $isDarkTheme, themeType: $themeType)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $AppStateCopyWith<$Res> {
+  factory $AppStateCopyWith(AppState value, $Res Function(AppState) _then) =
+      _$AppStateCopyWithImpl;
+  @useResult
+  $Res call(
+      {LanguageCode languageCode,
+      bool isLoggedIn,
+      bool isDarkTheme,
+      AppThemeType themeType});
+}
+
+/// @nodoc
+class _$AppStateCopyWithImpl<$Res> implements $AppStateCopyWith<$Res> {
+  _$AppStateCopyWithImpl(this._self, this._then);
+
+  final AppState _self;
+  final $Res Function(AppState) _then;
+
+  /// Create a copy of AppState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? languageCode = null,
+    Object? isLoggedIn = null,
+    Object? isDarkTheme = null,
+    Object? themeType = null,
+  }) {
+    return _then(_self.copyWith(
+      languageCode: null == languageCode
+          ? _self.languageCode
+          : languageCode // ignore: cast_nullable_to_non_nullable
+              as LanguageCode,
+      isLoggedIn: null == isLoggedIn
+          ? _self.isLoggedIn
+          : isLoggedIn // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isDarkTheme: null == isDarkTheme
+          ? _self.isDarkTheme
+          : isDarkTheme // ignore: cast_nullable_to_non_nullable
+              as bool,
+      themeType: null == themeType
+          ? _self.themeType
+          : themeType // ignore: cast_nullable_to_non_nullable
+              as AppThemeType,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _AppState extends AppState {
+  const _AppState(
+      {this.languageCode = LanguageCode.en,
+      this.isLoggedIn = false,
+      this.isDarkTheme = false,
+      this.themeType = AppThemeType.light})
+      : super._();
+
+  @override
+  @JsonKey()
+  final LanguageCode languageCode;
+  @override
+  @JsonKey()
+  final bool isLoggedIn;
+  @override
+  @JsonKey()
+  final bool isDarkTheme;
+  @override
+  @JsonKey()
+  final AppThemeType themeType;
+
+  /// Create a copy of AppState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$AppStateCopyWith<_AppState> get copyWith =>
+      __$AppStateCopyWithImpl<_AppState>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _AppState &&
+            (identical(other.languageCode, languageCode) ||
+                other.languageCode == languageCode) &&
+            (identical(other.isLoggedIn, isLoggedIn) ||
+                other.isLoggedIn == isLoggedIn) &&
+            (identical(other.isDarkTheme, isDarkTheme) ||
+                other.isDarkTheme == isDarkTheme) &&
+            (identical(other.themeType, themeType) ||
+                other.themeType == themeType));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, languageCode, isLoggedIn, isDarkTheme, themeType);
+
+  @override
+  String toString() {
+    return 'AppState(languageCode: $languageCode, isLoggedIn: $isLoggedIn, isDarkTheme: $isDarkTheme, themeType: $themeType)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$AppStateCopyWith<$Res>
+    implements $AppStateCopyWith<$Res> {
+  factory _$AppStateCopyWith(_AppState value, $Res Function(_AppState) _then) =
+      __$AppStateCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {LanguageCode languageCode,
+      bool isLoggedIn,
+      bool isDarkTheme,
+      AppThemeType themeType});
+}
+
+/// @nodoc
+class __$AppStateCopyWithImpl<$Res> implements _$AppStateCopyWith<$Res> {
+  __$AppStateCopyWithImpl(this._self, this._then);
+
+  final _AppState _self;
+  final $Res Function(_AppState) _then;
+
+  /// Create a copy of AppState
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$AppStateImplCopyWith<_$AppStateImpl> get copyWith =>
-      __$$AppStateImplCopyWithImpl<_$AppStateImpl>(this, _$identity);
+  $Res call({
+    Object? languageCode = null,
+    Object? isLoggedIn = null,
+    Object? isDarkTheme = null,
+    Object? themeType = null,
+  }) {
+    return _then(_AppState(
+      languageCode: null == languageCode
+          ? _self.languageCode
+          : languageCode // ignore: cast_nullable_to_non_nullable
+              as LanguageCode,
+      isLoggedIn: null == isLoggedIn
+          ? _self.isLoggedIn
+          : isLoggedIn // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isDarkTheme: null == isDarkTheme
+          ? _self.isDarkTheme
+          : isDarkTheme // ignore: cast_nullable_to_non_nullable
+              as bool,
+      themeType: null == themeType
+          ? _self.themeType
+          : themeType // ignore: cast_nullable_to_non_nullable
+              as AppThemeType,
+    ));
+  }
 }
 
-abstract class _AppState implements AppState {
-  const factory _AppState(
-      {final LanguageCode languageCode,
-      final bool isLoggedIn,
-      final bool isDarkTheme,
-      final AppThemeType themeType}) = _$AppStateImpl;
-
-  @override
-  LanguageCode get languageCode;
-  @override
-  bool get isLoggedIn;
-  @override
-  bool get isDarkTheme;
-  @override
-  AppThemeType get themeType;
-  @override
-  @JsonKey(ignore: true)
-  _$$AppStateImplCopyWith<_$AppStateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+// dart format on

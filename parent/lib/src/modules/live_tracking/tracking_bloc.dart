@@ -91,7 +91,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   ) async {
     await _initMarkers();
     emit(state.copyWith(mapController: event.controller));
-    add(TrackingEvent.fetchTripDetails(event.tripId));
+    add(TrackingEvent.fetchTripDetails(event.tripId, event.studentId));
     add(TrackingEvent.startTracking(event.tripId));
   }
 
@@ -310,21 +310,21 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
 
       final child = children.children.firstWhereOrNull(
               (element) => element.student?.id == event.studentId);
-
+      logD("child ${child?.trip?.id}");
       // if (child == null) {
       //   if (!emit.isDone) {
       //     emit(TripState.empty('No trip scheduled found.'));
       //   }
       // } else {
         final result = await _getRideUseCase
-            .execute(GetRideInput(rideId: child?.trip?.id ?? 0));
+            .execute(GetRideInput(rideId: event.tripId ?? 0));
         if (!emit.isDone) {
-          emit(state.copyWith(child: child, ride:  result.ride));
+          emit(state.copyWith(child: child, ride:  result.ride, isLoading: false));
         // }
       }
     } on AppException catch (error, stackTrace) {
       if (!emit.isDone) {
-        emit(state.copyWith(error: exceptionMessageMapper.map(error)));
+        emit(state.copyWith(error: exceptionMessageMapper.map(error),isLoading: false));
         // emit(TripState.error(exceptionMessageMapper.map(error)));
       }
     }

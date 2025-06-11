@@ -1,3 +1,4 @@
+// dart format width=80
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint
@@ -9,136 +10,90 @@ part of 'tracking_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 /// @nodoc
 mixin _$TrackingEvent {
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $TrackingEventCopyWith<$Res> {
-  factory $TrackingEventCopyWith(
-          TrackingEvent value, $Res Function(TrackingEvent) then) =
-      _$TrackingEventCopyWithImpl<$Res, TrackingEvent>;
-}
-
-/// @nodoc
-class _$TrackingEventCopyWithImpl<$Res, $Val extends TrackingEvent>
-    implements $TrackingEventCopyWith<$Res> {
-  _$TrackingEventCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-}
-
-/// @nodoc
-abstract class _$$StartTrackingImplCopyWith<$Res> {
-  factory _$$StartTrackingImplCopyWith(
-          _$StartTrackingImpl value, $Res Function(_$StartTrackingImpl) then) =
-      __$$StartTrackingImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call({int vehicleId});
-}
-
-/// @nodoc
-class __$$StartTrackingImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$StartTrackingImpl>
-    implements _$$StartTrackingImplCopyWith<$Res> {
-  __$$StartTrackingImplCopyWithImpl(
-      _$StartTrackingImpl _value, $Res Function(_$StartTrackingImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
   @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is TrackingEvent);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'TrackingEvent()';
+  }
+}
+
+/// @nodoc
+class $TrackingEventCopyWith<$Res> {
+  $TrackingEventCopyWith(TrackingEvent _, $Res Function(TrackingEvent) __);
+}
+
+/// @nodoc
+
+class _StartTracking implements TrackingEvent {
+  const _StartTracking(this.tripeId);
+
+  final int tripeId;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$StartTrackingCopyWith<_StartTracking> get copyWith =>
+      __$StartTrackingCopyWithImpl<_StartTracking>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _StartTracking &&
+            (identical(other.tripeId, tripeId) || other.tripeId == tripeId));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, tripeId);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.startTracking(tripeId: $tripeId)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$StartTrackingCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$StartTrackingCopyWith(
+          _StartTracking value, $Res Function(_StartTracking) _then) =
+      __$StartTrackingCopyWithImpl;
+  @useResult
+  $Res call({int tripeId});
+}
+
+/// @nodoc
+class __$StartTrackingCopyWithImpl<$Res>
+    implements _$StartTrackingCopyWith<$Res> {
+  __$StartTrackingCopyWithImpl(this._self, this._then);
+
+  final _StartTracking _self;
+  final $Res Function(_StartTracking) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? vehicleId = null,
+    Object? tripeId = null,
   }) {
-    return _then(_$StartTrackingImpl(
-      null == vehicleId
-          ? _value.vehicleId
-          : vehicleId // ignore: cast_nullable_to_non_nullable
+    return _then(_StartTracking(
+      null == tripeId
+          ? _self.tripeId
+          : tripeId // ignore: cast_nullable_to_non_nullable
               as int,
     ));
   }
@@ -146,312 +101,126 @@ class __$$StartTrackingImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$StartTrackingImpl implements _StartTracking {
-  const _$StartTrackingImpl(this.vehicleId);
+class _StopTracking implements TrackingEvent {
+  const _StopTracking(this.tripeId);
 
-  @override
-  final int vehicleId;
+  final int tripeId;
 
-  @override
-  String toString() {
-    return 'TrackingEvent.startTracking(vehicleId: $vehicleId)';
-  }
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$StopTrackingCopyWith<_StopTracking> get copyWith =>
+      __$StopTrackingCopyWithImpl<_StopTracking>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$StartTrackingImpl &&
-            (identical(other.vehicleId, vehicleId) ||
-                other.vehicleId == vehicleId));
+            other is _StopTracking &&
+            (identical(other.tripeId, tripeId) || other.tripeId == tripeId));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, vehicleId);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$StartTrackingImplCopyWith<_$StartTrackingImpl> get copyWith =>
-      __$$StartTrackingImplCopyWithImpl<_$StartTrackingImpl>(this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return startTracking(vehicleId);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return startTracking?.call(vehicleId);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (startTracking != null) {
-      return startTracking(vehicleId);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return startTracking(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return startTracking?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (startTracking != null) {
-      return startTracking(this);
-    }
-    return orElse();
-  }
-}
-
-abstract class _StartTracking implements TrackingEvent {
-  const factory _StartTracking(final int vehicleId) = _$StartTrackingImpl;
-
-  int get vehicleId;
-  @JsonKey(ignore: true)
-  _$$StartTrackingImplCopyWith<_$StartTrackingImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class _$$StopTrackingImplCopyWith<$Res> {
-  factory _$$StopTrackingImplCopyWith(
-          _$StopTrackingImpl value, $Res Function(_$StopTrackingImpl) then) =
-      __$$StopTrackingImplCopyWithImpl<$Res>;
-}
-
-/// @nodoc
-class __$$StopTrackingImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$StopTrackingImpl>
-    implements _$$StopTrackingImplCopyWith<$Res> {
-  __$$StopTrackingImplCopyWithImpl(
-      _$StopTrackingImpl _value, $Res Function(_$StopTrackingImpl) _then)
-      : super(_value, _then);
-}
-
-/// @nodoc
-
-class _$StopTrackingImpl implements _StopTracking {
-  const _$StopTrackingImpl();
+  int get hashCode => Object.hash(runtimeType, tripeId);
 
   @override
   String toString() {
-    return 'TrackingEvent.stopTracking()';
+    return 'TrackingEvent.stopTracking(tripeId: $tripeId)';
   }
+}
+
+/// @nodoc
+abstract mixin class _$StopTrackingCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$StopTrackingCopyWith(
+          _StopTracking value, $Res Function(_StopTracking) _then) =
+      __$StopTrackingCopyWithImpl;
+  @useResult
+  $Res call({int tripeId});
+}
+
+/// @nodoc
+class __$StopTrackingCopyWithImpl<$Res>
+    implements _$StopTrackingCopyWith<$Res> {
+  __$StopTrackingCopyWithImpl(this._self, this._then);
+
+  final _StopTracking _self;
+  final $Res Function(_StopTracking) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? tripeId = null,
+  }) {
+    return _then(_StopTracking(
+      null == tripeId
+          ? _self.tripeId
+          : tripeId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _FetchTripDetail implements TrackingEvent {
+  const _FetchTripDetail(this.tripId);
+
+  final int tripId;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$FetchTripDetailCopyWith<_FetchTripDetail> get copyWith =>
+      __$FetchTripDetailCopyWithImpl<_FetchTripDetail>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$StopTrackingImpl);
+        (other.runtimeType == runtimeType &&
+            other is _FetchTripDetail &&
+            (identical(other.tripId, tripId) || other.tripId == tripId));
   }
 
   @override
-  int get hashCode => runtimeType.hashCode;
+  int get hashCode => Object.hash(runtimeType, tripId);
 
   @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return stopTracking();
+  String toString() {
+    return 'TrackingEvent.fetchTripDetail(tripId: $tripId)';
   }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return stopTracking?.call();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (stopTracking != null) {
-      return stopTracking();
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return stopTracking(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return stopTracking?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (stopTracking != null) {
-      return stopTracking(this);
-    }
-    return orElse();
-  }
-}
-
-abstract class _StopTracking implements TrackingEvent {
-  const factory _StopTracking() = _$StopTrackingImpl;
 }
 
 /// @nodoc
-abstract class _$$FetchTripDetailImplCopyWith<$Res> {
-  factory _$$FetchTripDetailImplCopyWith(_$FetchTripDetailImpl value,
-          $Res Function(_$FetchTripDetailImpl) then) =
-      __$$FetchTripDetailImplCopyWithImpl<$Res>;
+abstract mixin class _$FetchTripDetailCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$FetchTripDetailCopyWith(
+          _FetchTripDetail value, $Res Function(_FetchTripDetail) _then) =
+      __$FetchTripDetailCopyWithImpl;
   @useResult
   $Res call({int tripId});
 }
 
 /// @nodoc
-class __$$FetchTripDetailImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$FetchTripDetailImpl>
-    implements _$$FetchTripDetailImplCopyWith<$Res> {
-  __$$FetchTripDetailImplCopyWithImpl(
-      _$FetchTripDetailImpl _value, $Res Function(_$FetchTripDetailImpl) _then)
-      : super(_value, _then);
+class __$FetchTripDetailCopyWithImpl<$Res>
+    implements _$FetchTripDetailCopyWith<$Res> {
+  __$FetchTripDetailCopyWithImpl(this._self, this._then);
 
+  final _FetchTripDetail _self;
+  final $Res Function(_FetchTripDetail) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
-  @override
   $Res call({
     Object? tripId = null,
   }) {
-    return _then(_$FetchTripDetailImpl(
+    return _then(_FetchTripDetail(
       null == tripId
-          ? _value.tripId
+          ? _self.tripId
           : tripId // ignore: cast_nullable_to_non_nullable
               as int,
     ));
@@ -460,205 +229,23 @@ class __$$FetchTripDetailImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FetchTripDetailImpl implements _FetchTripDetail {
-  const _$FetchTripDetailImpl(this.tripId);
+class _LocationUpdated implements TrackingEvent {
+  const _LocationUpdated(this.location);
 
-  @override
-  final int tripId;
-
-  @override
-  String toString() {
-    return 'TrackingEvent.fetchTripDetail(tripId: $tripId)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$FetchTripDetailImpl &&
-            (identical(other.tripId, tripId) || other.tripId == tripId));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, tripId);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$FetchTripDetailImplCopyWith<_$FetchTripDetailImpl> get copyWith =>
-      __$$FetchTripDetailImplCopyWithImpl<_$FetchTripDetailImpl>(
-          this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return fetchTripDetail(tripId);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return fetchTripDetail?.call(tripId);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (fetchTripDetail != null) {
-      return fetchTripDetail(tripId);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return fetchTripDetail(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return fetchTripDetail?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (fetchTripDetail != null) {
-      return fetchTripDetail(this);
-    }
-    return orElse();
-  }
-}
-
-abstract class _FetchTripDetail implements TrackingEvent {
-  const factory _FetchTripDetail(final int tripId) = _$FetchTripDetailImpl;
-
-  int get tripId;
-  @JsonKey(ignore: true)
-  _$$FetchTripDetailImplCopyWith<_$FetchTripDetailImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class _$$LocationUpdatedImplCopyWith<$Res> {
-  factory _$$LocationUpdatedImplCopyWith(_$LocationUpdatedImpl value,
-          $Res Function(_$LocationUpdatedImpl) then) =
-      __$$LocationUpdatedImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call({Location location});
-
-  $LocationCopyWith<$Res> get location;
-}
-
-/// @nodoc
-class __$$LocationUpdatedImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$LocationUpdatedImpl>
-    implements _$$LocationUpdatedImplCopyWith<$Res> {
-  __$$LocationUpdatedImplCopyWithImpl(
-      _$LocationUpdatedImpl _value, $Res Function(_$LocationUpdatedImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? location = null,
-  }) {
-    return _then(_$LocationUpdatedImpl(
-      null == location
-          ? _value.location
-          : location // ignore: cast_nullable_to_non_nullable
-              as Location,
-    ));
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $LocationCopyWith<$Res> get location {
-    return $LocationCopyWith<$Res>(_value.location, (value) {
-      return _then(_value.copyWith(location: value));
-    });
-  }
-}
-
-/// @nodoc
-
-class _$LocationUpdatedImpl implements _LocationUpdated {
-  const _$LocationUpdatedImpl(this.location);
-
-  @override
   final Location location;
 
-  @override
-  String toString() {
-    return 'TrackingEvent.locationUpdated(location: $location)';
-  }
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$LocationUpdatedCopyWith<_LocationUpdated> get copyWith =>
+      __$LocationUpdatedCopyWithImpl<_LocationUpdated>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$LocationUpdatedImpl &&
+            other is _LocationUpdated &&
             (identical(other.location, location) ||
                 other.location == location));
   }
@@ -666,150 +253,116 @@ class _$LocationUpdatedImpl implements _LocationUpdated {
   @override
   int get hashCode => Object.hash(runtimeType, location);
 
-  @JsonKey(ignore: true)
   @override
-  @pragma('vm:prefer-inline')
-  _$$LocationUpdatedImplCopyWith<_$LocationUpdatedImpl> get copyWith =>
-      __$$LocationUpdatedImplCopyWithImpl<_$LocationUpdatedImpl>(
-          this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return locationUpdated(location);
+  String toString() {
+    return 'TrackingEvent.locationUpdated(location: $location)';
   }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return locationUpdated?.call(location);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (locationUpdated != null) {
-      return locationUpdated(location);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return locationUpdated(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return locationUpdated?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (locationUpdated != null) {
-      return locationUpdated(this);
-    }
-    return orElse();
-  }
-}
-
-abstract class _LocationUpdated implements TrackingEvent {
-  const factory _LocationUpdated(final Location location) =
-      _$LocationUpdatedImpl;
-
-  Location get location;
-  @JsonKey(ignore: true)
-  _$$LocationUpdatedImplCopyWith<_$LocationUpdatedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class _$$ProgressUpdatedImplCopyWith<$Res> {
-  factory _$$ProgressUpdatedImplCopyWith(_$ProgressUpdatedImpl value,
-          $Res Function(_$ProgressUpdatedImpl) then) =
-      __$$ProgressUpdatedImplCopyWithImpl<$Res>;
+abstract mixin class _$LocationUpdatedCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$LocationUpdatedCopyWith(
+          _LocationUpdated value, $Res Function(_LocationUpdated) _then) =
+      __$LocationUpdatedCopyWithImpl;
+  @useResult
+  $Res call({Location location});
+
+  $LocationCopyWith<$Res> get location;
+}
+
+/// @nodoc
+class __$LocationUpdatedCopyWithImpl<$Res>
+    implements _$LocationUpdatedCopyWith<$Res> {
+  __$LocationUpdatedCopyWithImpl(this._self, this._then);
+
+  final _LocationUpdated _self;
+  final $Res Function(_LocationUpdated) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? location = null,
+  }) {
+    return _then(_LocationUpdated(
+      null == location
+          ? _self.location
+          : location // ignore: cast_nullable_to_non_nullable
+              as Location,
+    ));
+  }
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $LocationCopyWith<$Res> get location {
+    return $LocationCopyWith<$Res>(_self.location, (value) {
+      return _then(_self.copyWith(location: value));
+    });
+  }
+}
+
+/// @nodoc
+
+class _ProgressUpdated implements TrackingEvent {
+  const _ProgressUpdated(this.progress);
+
+  final double progress;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ProgressUpdatedCopyWith<_ProgressUpdated> get copyWith =>
+      __$ProgressUpdatedCopyWithImpl<_ProgressUpdated>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _ProgressUpdated &&
+            (identical(other.progress, progress) ||
+                other.progress == progress));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, progress);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.progressUpdated(progress: $progress)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ProgressUpdatedCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$ProgressUpdatedCopyWith(
+          _ProgressUpdated value, $Res Function(_ProgressUpdated) _then) =
+      __$ProgressUpdatedCopyWithImpl;
   @useResult
   $Res call({double progress});
 }
 
 /// @nodoc
-class __$$ProgressUpdatedImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$ProgressUpdatedImpl>
-    implements _$$ProgressUpdatedImplCopyWith<$Res> {
-  __$$ProgressUpdatedImplCopyWithImpl(
-      _$ProgressUpdatedImpl _value, $Res Function(_$ProgressUpdatedImpl) _then)
-      : super(_value, _then);
+class __$ProgressUpdatedCopyWithImpl<$Res>
+    implements _$ProgressUpdatedCopyWith<$Res> {
+  __$ProgressUpdatedCopyWithImpl(this._self, this._then);
 
+  final _ProgressUpdated _self;
+  final $Res Function(_ProgressUpdated) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
-  @override
   $Res call({
     Object? progress = null,
   }) {
-    return _then(_$ProgressUpdatedImpl(
+    return _then(_ProgressUpdated(
       null == progress
-          ? _value.progress
+          ? _self.progress
           : progress // ignore: cast_nullable_to_non_nullable
               as double,
     ));
@@ -818,172 +371,68 @@ class __$$ProgressUpdatedImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$ProgressUpdatedImpl implements _ProgressUpdated {
-  const _$ProgressUpdatedImpl(this.progress);
+class _PlannedRouteLoaded implements TrackingEvent {
+  const _PlannedRouteLoaded(final List<Location> route) : _route = route;
 
-  @override
-  final double progress;
-
-  @override
-  String toString() {
-    return 'TrackingEvent.progressUpdated(progress: $progress)';
+  final List<Location> _route;
+  List<Location> get route {
+    if (_route is EqualUnmodifiableListView) return _route;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_route);
   }
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$PlannedRouteLoadedCopyWith<_PlannedRouteLoaded> get copyWith =>
+      __$PlannedRouteLoadedCopyWithImpl<_PlannedRouteLoaded>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$ProgressUpdatedImpl &&
-            (identical(other.progress, progress) ||
-                other.progress == progress));
+            other is _PlannedRouteLoaded &&
+            const DeepCollectionEquality().equals(other._route, _route));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, progress);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ProgressUpdatedImplCopyWith<_$ProgressUpdatedImpl> get copyWith =>
-      __$$ProgressUpdatedImplCopyWithImpl<_$ProgressUpdatedImpl>(
-          this, _$identity);
+  int get hashCode =>
+      Object.hash(runtimeType, const DeepCollectionEquality().hash(_route));
 
   @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return progressUpdated(progress);
+  String toString() {
+    return 'TrackingEvent.plannedRouteLoaded(route: $route)';
   }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return progressUpdated?.call(progress);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (progressUpdated != null) {
-      return progressUpdated(progress);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return progressUpdated(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return progressUpdated?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (progressUpdated != null) {
-      return progressUpdated(this);
-    }
-    return orElse();
-  }
-}
-
-abstract class _ProgressUpdated implements TrackingEvent {
-  const factory _ProgressUpdated(final double progress) = _$ProgressUpdatedImpl;
-
-  double get progress;
-  @JsonKey(ignore: true)
-  _$$ProgressUpdatedImplCopyWith<_$ProgressUpdatedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class _$$PlannedRouteLoadedImplCopyWith<$Res> {
-  factory _$$PlannedRouteLoadedImplCopyWith(_$PlannedRouteLoadedImpl value,
-          $Res Function(_$PlannedRouteLoadedImpl) then) =
-      __$$PlannedRouteLoadedImplCopyWithImpl<$Res>;
+abstract mixin class _$PlannedRouteLoadedCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$PlannedRouteLoadedCopyWith(
+          _PlannedRouteLoaded value, $Res Function(_PlannedRouteLoaded) _then) =
+      __$PlannedRouteLoadedCopyWithImpl;
   @useResult
   $Res call({List<Location> route});
 }
 
 /// @nodoc
-class __$$PlannedRouteLoadedImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$PlannedRouteLoadedImpl>
-    implements _$$PlannedRouteLoadedImplCopyWith<$Res> {
-  __$$PlannedRouteLoadedImplCopyWithImpl(_$PlannedRouteLoadedImpl _value,
-      $Res Function(_$PlannedRouteLoadedImpl) _then)
-      : super(_value, _then);
+class __$PlannedRouteLoadedCopyWithImpl<$Res>
+    implements _$PlannedRouteLoadedCopyWith<$Res> {
+  __$PlannedRouteLoadedCopyWithImpl(this._self, this._then);
 
+  final _PlannedRouteLoaded _self;
+  final $Res Function(_PlannedRouteLoaded) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
-  @override
   $Res call({
     Object? route = null,
   }) {
-    return _then(_$PlannedRouteLoadedImpl(
+    return _then(_PlannedRouteLoaded(
       null == route
-          ? _value._route
+          ? _self._route
           : route // ignore: cast_nullable_to_non_nullable
               as List<Location>,
     ));
@@ -992,178 +441,62 @@ class __$$PlannedRouteLoadedImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$PlannedRouteLoadedImpl implements _PlannedRouteLoaded {
-  const _$PlannedRouteLoadedImpl(final List<Location> route) : _route = route;
+class _ErrorOccurred implements TrackingEvent {
+  const _ErrorOccurred(this.message);
 
-  final List<Location> _route;
-  @override
-  List<Location> get route {
-    if (_route is EqualUnmodifiableListView) return _route;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_route);
-  }
+  final String message;
 
-  @override
-  String toString() {
-    return 'TrackingEvent.plannedRouteLoaded(route: $route)';
-  }
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ErrorOccurredCopyWith<_ErrorOccurred> get copyWith =>
+      __$ErrorOccurredCopyWithImpl<_ErrorOccurred>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$PlannedRouteLoadedImpl &&
-            const DeepCollectionEquality().equals(other._route, _route));
+            other is _ErrorOccurred &&
+            (identical(other.message, message) || other.message == message));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(_route));
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$PlannedRouteLoadedImplCopyWith<_$PlannedRouteLoadedImpl> get copyWith =>
-      __$$PlannedRouteLoadedImplCopyWithImpl<_$PlannedRouteLoadedImpl>(
-          this, _$identity);
+  int get hashCode => Object.hash(runtimeType, message);
 
   @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return plannedRouteLoaded(route);
+  String toString() {
+    return 'TrackingEvent.errorOccurred(message: $message)';
   }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return plannedRouteLoaded?.call(route);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (plannedRouteLoaded != null) {
-      return plannedRouteLoaded(route);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return plannedRouteLoaded(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return plannedRouteLoaded?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (plannedRouteLoaded != null) {
-      return plannedRouteLoaded(this);
-    }
-    return orElse();
-  }
-}
-
-abstract class _PlannedRouteLoaded implements TrackingEvent {
-  const factory _PlannedRouteLoaded(final List<Location> route) =
-      _$PlannedRouteLoadedImpl;
-
-  List<Location> get route;
-  @JsonKey(ignore: true)
-  _$$PlannedRouteLoadedImplCopyWith<_$PlannedRouteLoadedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class _$$ErrorOccurredImplCopyWith<$Res> {
-  factory _$$ErrorOccurredImplCopyWith(
-          _$ErrorOccurredImpl value, $Res Function(_$ErrorOccurredImpl) then) =
-      __$$ErrorOccurredImplCopyWithImpl<$Res>;
+abstract mixin class _$ErrorOccurredCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$ErrorOccurredCopyWith(
+          _ErrorOccurred value, $Res Function(_ErrorOccurred) _then) =
+      __$ErrorOccurredCopyWithImpl;
   @useResult
   $Res call({String message});
 }
 
 /// @nodoc
-class __$$ErrorOccurredImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$ErrorOccurredImpl>
-    implements _$$ErrorOccurredImplCopyWith<$Res> {
-  __$$ErrorOccurredImplCopyWithImpl(
-      _$ErrorOccurredImpl _value, $Res Function(_$ErrorOccurredImpl) _then)
-      : super(_value, _then);
+class __$ErrorOccurredCopyWithImpl<$Res>
+    implements _$ErrorOccurredCopyWith<$Res> {
+  __$ErrorOccurredCopyWithImpl(this._self, this._then);
 
+  final _ErrorOccurred _self;
+  final $Res Function(_ErrorOccurred) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
-  @override
   $Res call({
     Object? message = null,
   }) {
-    return _then(_$ErrorOccurredImpl(
+    return _then(_ErrorOccurred(
       null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
     ));
@@ -1172,538 +505,415 @@ class __$$ErrorOccurredImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$ErrorOccurredImpl implements _ErrorOccurred {
-  const _$ErrorOccurredImpl(this.message);
+class _MapControllerCreated implements TrackingEvent {
+  const _MapControllerCreated(this.controller, this.tripId);
 
-  @override
-  final String message;
+  final GoogleMapController controller;
+  final int tripId;
 
-  @override
-  String toString() {
-    return 'TrackingEvent.errorOccurred(message: $message)';
-  }
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$MapControllerCreatedCopyWith<_MapControllerCreated> get copyWith =>
+      __$MapControllerCreatedCopyWithImpl<_MapControllerCreated>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$ErrorOccurredImpl &&
-            (identical(other.message, message) || other.message == message));
+            other is _MapControllerCreated &&
+            (identical(other.controller, controller) ||
+                other.controller == controller) &&
+            (identical(other.tripId, tripId) || other.tripId == tripId));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ErrorOccurredImplCopyWith<_$ErrorOccurredImpl> get copyWith =>
-      __$$ErrorOccurredImplCopyWithImpl<_$ErrorOccurredImpl>(this, _$identity);
+  int get hashCode => Object.hash(runtimeType, controller, tripId);
 
   @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return errorOccurred(message);
+  String toString() {
+    return 'TrackingEvent.mapControllerCreated(controller: $controller, tripId: $tripId)';
   }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return errorOccurred?.call(message);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (errorOccurred != null) {
-      return errorOccurred(message);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return errorOccurred(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return errorOccurred?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (errorOccurred != null) {
-      return errorOccurred(this);
-    }
-    return orElse();
-  }
-}
-
-abstract class _ErrorOccurred implements TrackingEvent {
-  const factory _ErrorOccurred(final String message) = _$ErrorOccurredImpl;
-
-  String get message;
-  @JsonKey(ignore: true)
-  _$$ErrorOccurredImplCopyWith<_$ErrorOccurredImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class _$$MapControllerCreatedImplCopyWith<$Res> {
-  factory _$$MapControllerCreatedImplCopyWith(_$MapControllerCreatedImpl value,
-          $Res Function(_$MapControllerCreatedImpl) then) =
-      __$$MapControllerCreatedImplCopyWithImpl<$Res>;
+abstract mixin class _$MapControllerCreatedCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$MapControllerCreatedCopyWith(_MapControllerCreated value,
+          $Res Function(_MapControllerCreated) _then) =
+      __$MapControllerCreatedCopyWithImpl;
   @useResult
-  $Res call({google.GoogleMapController controller});
+  $Res call({GoogleMapController controller, int tripId});
 }
 
 /// @nodoc
-class __$$MapControllerCreatedImplCopyWithImpl<$Res>
-    extends _$TrackingEventCopyWithImpl<$Res, _$MapControllerCreatedImpl>
-    implements _$$MapControllerCreatedImplCopyWith<$Res> {
-  __$$MapControllerCreatedImplCopyWithImpl(_$MapControllerCreatedImpl _value,
-      $Res Function(_$MapControllerCreatedImpl) _then)
-      : super(_value, _then);
+class __$MapControllerCreatedCopyWithImpl<$Res>
+    implements _$MapControllerCreatedCopyWith<$Res> {
+  __$MapControllerCreatedCopyWithImpl(this._self, this._then);
 
+  final _MapControllerCreated _self;
+  final $Res Function(_MapControllerCreated) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
-  @override
   $Res call({
     Object? controller = null,
+    Object? tripId = null,
   }) {
-    return _then(_$MapControllerCreatedImpl(
+    return _then(_MapControllerCreated(
       null == controller
-          ? _value.controller
+          ? _self.controller
           : controller // ignore: cast_nullable_to_non_nullable
-              as google.GoogleMapController,
+              as GoogleMapController,
+      null == tripId
+          ? _self.tripId
+          : tripId // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
 
 /// @nodoc
 
-class _$MapControllerCreatedImpl implements _MapControllerCreated {
-  const _$MapControllerCreatedImpl(this.controller);
+class _ToggleDirectionMode implements TrackingEvent {
+  const _ToggleDirectionMode();
 
   @override
-  final google.GoogleMapController controller;
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _ToggleDirectionMode);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
 
   @override
   String toString() {
-    return 'TrackingEvent.mapControllerCreated(controller: $controller)';
+    return 'TrackingEvent.toggleDirectionMode()';
   }
+}
+
+/// @nodoc
+
+class _SocketStatusChanged implements TrackingEvent {
+  const _SocketStatusChanged(this.status);
+
+  final WebSocketStatus status;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$SocketStatusChangedCopyWith<_SocketStatusChanged> get copyWith =>
+      __$SocketStatusChangedCopyWithImpl<_SocketStatusChanged>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$MapControllerCreatedImpl &&
-            (identical(other.controller, controller) ||
-                other.controller == controller));
+            other is _SocketStatusChanged &&
+            (identical(other.status, status) || other.status == status));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, controller);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$MapControllerCreatedImplCopyWith<_$MapControllerCreatedImpl>
-      get copyWith =>
-          __$$MapControllerCreatedImplCopyWithImpl<_$MapControllerCreatedImpl>(
-              this, _$identity);
+  int get hashCode => Object.hash(runtimeType, status);
 
   @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int vehicleId) startTracking,
-    required TResult Function() stopTracking,
-    required TResult Function(int tripId) fetchTripDetail,
-    required TResult Function(Location location) locationUpdated,
-    required TResult Function(double progress) progressUpdated,
-    required TResult Function(List<Location> route) plannedRouteLoaded,
-    required TResult Function(String message) errorOccurred,
-    required TResult Function(google.GoogleMapController controller)
-        mapControllerCreated,
-  }) {
-    return mapControllerCreated(controller);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int vehicleId)? startTracking,
-    TResult? Function()? stopTracking,
-    TResult? Function(int tripId)? fetchTripDetail,
-    TResult? Function(Location location)? locationUpdated,
-    TResult? Function(double progress)? progressUpdated,
-    TResult? Function(List<Location> route)? plannedRouteLoaded,
-    TResult? Function(String message)? errorOccurred,
-    TResult? Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-  }) {
-    return mapControllerCreated?.call(controller);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int vehicleId)? startTracking,
-    TResult Function()? stopTracking,
-    TResult Function(int tripId)? fetchTripDetail,
-    TResult Function(Location location)? locationUpdated,
-    TResult Function(double progress)? progressUpdated,
-    TResult Function(List<Location> route)? plannedRouteLoaded,
-    TResult Function(String message)? errorOccurred,
-    TResult Function(google.GoogleMapController controller)?
-        mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (mapControllerCreated != null) {
-      return mapControllerCreated(controller);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_StartTracking value) startTracking,
-    required TResult Function(_StopTracking value) stopTracking,
-    required TResult Function(_FetchTripDetail value) fetchTripDetail,
-    required TResult Function(_LocationUpdated value) locationUpdated,
-    required TResult Function(_ProgressUpdated value) progressUpdated,
-    required TResult Function(_PlannedRouteLoaded value) plannedRouteLoaded,
-    required TResult Function(_ErrorOccurred value) errorOccurred,
-    required TResult Function(_MapControllerCreated value) mapControllerCreated,
-  }) {
-    return mapControllerCreated(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_StartTracking value)? startTracking,
-    TResult? Function(_StopTracking value)? stopTracking,
-    TResult? Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult? Function(_LocationUpdated value)? locationUpdated,
-    TResult? Function(_ProgressUpdated value)? progressUpdated,
-    TResult? Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult? Function(_ErrorOccurred value)? errorOccurred,
-    TResult? Function(_MapControllerCreated value)? mapControllerCreated,
-  }) {
-    return mapControllerCreated?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_StartTracking value)? startTracking,
-    TResult Function(_StopTracking value)? stopTracking,
-    TResult Function(_FetchTripDetail value)? fetchTripDetail,
-    TResult Function(_LocationUpdated value)? locationUpdated,
-    TResult Function(_ProgressUpdated value)? progressUpdated,
-    TResult Function(_PlannedRouteLoaded value)? plannedRouteLoaded,
-    TResult Function(_ErrorOccurred value)? errorOccurred,
-    TResult Function(_MapControllerCreated value)? mapControllerCreated,
-    required TResult orElse(),
-  }) {
-    if (mapControllerCreated != null) {
-      return mapControllerCreated(this);
-    }
-    return orElse();
+  String toString() {
+    return 'TrackingEvent.socketStatusChanged(status: $status)';
   }
 }
 
-abstract class _MapControllerCreated implements TrackingEvent {
-  const factory _MapControllerCreated(
-      final google.GoogleMapController controller) = _$MapControllerCreatedImpl;
+/// @nodoc
+abstract mixin class _$SocketStatusChangedCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$SocketStatusChangedCopyWith(_SocketStatusChanged value,
+          $Res Function(_SocketStatusChanged) _then) =
+      __$SocketStatusChangedCopyWithImpl;
+  @useResult
+  $Res call({WebSocketStatus status});
+}
 
-  google.GoogleMapController get controller;
-  @JsonKey(ignore: true)
-  _$$MapControllerCreatedImplCopyWith<_$MapControllerCreatedImpl>
-      get copyWith => throw _privateConstructorUsedError;
+/// @nodoc
+class __$SocketStatusChangedCopyWithImpl<$Res>
+    implements _$SocketStatusChangedCopyWith<$Res> {
+  __$SocketStatusChangedCopyWithImpl(this._self, this._then);
+
+  final _SocketStatusChanged _self;
+  final $Res Function(_SocketStatusChanged) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? status = null,
+  }) {
+    return _then(_SocketStatusChanged(
+      null == status
+          ? _self.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as WebSocketStatus,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$TrackingState {
-  bool get isLoading => throw _privateConstructorUsedError;
-  List<Location> get locationHistory => throw _privateConstructorUsedError;
-  Location? get currentLocation => throw _privateConstructorUsedError;
-  Set<Marker> get markers => throw _privateConstructorUsedError;
-  Set<Polyline> get polylines => throw _privateConstructorUsedError;
-  double get progress => throw _privateConstructorUsedError;
-  String? get error =>
-      throw _privateConstructorUsedError; // @Default([]) List<Location> plannedRoute,
-  google.GoogleMapController? get mapController =>
-      throw _privateConstructorUsedError;
+  Set<Marker> get markers;
+  Set<Polyline> get polylines;
+  List<Location> get locationHistory;
+  double get progress;
+  bool get isLoading;
+  bool get directionMode; // Default to true for direction mode
+  Stop? get nextStop; // The next stop on the route
+  List<Stop>? get allStops; // All stops in order
+  String? get nextTurnInstruction; // Next turn instruction
+  String? get estimatedTimeOfArrival; // ETA (e.g., "10 min")
+  String? get estimatedArrivalTime; // Arrival time (e.g., "3:42 am")
+  String? get distanceToDestination; // Distance (e.g., "421 km")
+  WebSocketStatus get socketStatus;
+  Location? get currentLocation;
+  String? get error;
+  GoogleMapController? get mapController;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
   $TrackingStateCopyWith<TrackingState> get copyWith =>
-      throw _privateConstructorUsedError;
+      _$TrackingStateCopyWithImpl<TrackingState>(
+          this as TrackingState, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is TrackingState &&
+            const DeepCollectionEquality().equals(other.markers, markers) &&
+            const DeepCollectionEquality().equals(other.polylines, polylines) &&
+            const DeepCollectionEquality()
+                .equals(other.locationHistory, locationHistory) &&
+            (identical(other.progress, progress) ||
+                other.progress == progress) &&
+            (identical(other.isLoading, isLoading) ||
+                other.isLoading == isLoading) &&
+            (identical(other.directionMode, directionMode) ||
+                other.directionMode == directionMode) &&
+            (identical(other.nextStop, nextStop) ||
+                other.nextStop == nextStop) &&
+            const DeepCollectionEquality().equals(other.allStops, allStops) &&
+            (identical(other.nextTurnInstruction, nextTurnInstruction) ||
+                other.nextTurnInstruction == nextTurnInstruction) &&
+            (identical(other.estimatedTimeOfArrival, estimatedTimeOfArrival) ||
+                other.estimatedTimeOfArrival == estimatedTimeOfArrival) &&
+            (identical(other.estimatedArrivalTime, estimatedArrivalTime) ||
+                other.estimatedArrivalTime == estimatedArrivalTime) &&
+            (identical(other.distanceToDestination, distanceToDestination) ||
+                other.distanceToDestination == distanceToDestination) &&
+            (identical(other.socketStatus, socketStatus) ||
+                other.socketStatus == socketStatus) &&
+            (identical(other.currentLocation, currentLocation) ||
+                other.currentLocation == currentLocation) &&
+            (identical(other.error, error) || other.error == error) &&
+            (identical(other.mapController, mapController) ||
+                other.mapController == mapController));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(markers),
+      const DeepCollectionEquality().hash(polylines),
+      const DeepCollectionEquality().hash(locationHistory),
+      progress,
+      isLoading,
+      directionMode,
+      nextStop,
+      const DeepCollectionEquality().hash(allStops),
+      nextTurnInstruction,
+      estimatedTimeOfArrival,
+      estimatedArrivalTime,
+      distanceToDestination,
+      socketStatus,
+      currentLocation,
+      error,
+      mapController);
+
+  @override
+  String toString() {
+    return 'TrackingState(markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController)';
+  }
 }
 
 /// @nodoc
-abstract class $TrackingStateCopyWith<$Res> {
+abstract mixin class $TrackingStateCopyWith<$Res> {
   factory $TrackingStateCopyWith(
-          TrackingState value, $Res Function(TrackingState) then) =
-      _$TrackingStateCopyWithImpl<$Res, TrackingState>;
+          TrackingState value, $Res Function(TrackingState) _then) =
+      _$TrackingStateCopyWithImpl;
   @useResult
   $Res call(
-      {bool isLoading,
-      List<Location> locationHistory,
-      Location? currentLocation,
-      Set<Marker> markers,
+      {Set<Marker> markers,
       Set<Polyline> polylines,
+      List<Location> locationHistory,
       double progress,
+      bool isLoading,
+      bool directionMode,
+      Stop? nextStop,
+      List<Stop>? allStops,
+      String? nextTurnInstruction,
+      String? estimatedTimeOfArrival,
+      String? estimatedArrivalTime,
+      String? distanceToDestination,
+      WebSocketStatus socketStatus,
+      Location? currentLocation,
       String? error,
-      google.GoogleMapController? mapController});
+      GoogleMapController? mapController});
 
   $LocationCopyWith<$Res>? get currentLocation;
 }
 
 /// @nodoc
-class _$TrackingStateCopyWithImpl<$Res, $Val extends TrackingState>
+class _$TrackingStateCopyWithImpl<$Res>
     implements $TrackingStateCopyWith<$Res> {
-  _$TrackingStateCopyWithImpl(this._value, this._then);
+  _$TrackingStateCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final TrackingState _self;
+  final $Res Function(TrackingState) _then;
 
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? isLoading = null,
-    Object? locationHistory = null,
-    Object? currentLocation = freezed,
     Object? markers = null,
     Object? polylines = null,
+    Object? locationHistory = null,
     Object? progress = null,
+    Object? isLoading = null,
+    Object? directionMode = null,
+    Object? nextStop = freezed,
+    Object? allStops = freezed,
+    Object? nextTurnInstruction = freezed,
+    Object? estimatedTimeOfArrival = freezed,
+    Object? estimatedArrivalTime = freezed,
+    Object? distanceToDestination = freezed,
+    Object? socketStatus = null,
+    Object? currentLocation = freezed,
     Object? error = freezed,
     Object? mapController = freezed,
   }) {
-    return _then(_value.copyWith(
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      locationHistory: null == locationHistory
-          ? _value.locationHistory
-          : locationHistory // ignore: cast_nullable_to_non_nullable
-              as List<Location>,
-      currentLocation: freezed == currentLocation
-          ? _value.currentLocation
-          : currentLocation // ignore: cast_nullable_to_non_nullable
-              as Location?,
+    return _then(_self.copyWith(
       markers: null == markers
-          ? _value.markers
+          ? _self.markers
           : markers // ignore: cast_nullable_to_non_nullable
               as Set<Marker>,
       polylines: null == polylines
-          ? _value.polylines
+          ? _self.polylines
           : polylines // ignore: cast_nullable_to_non_nullable
               as Set<Polyline>,
+      locationHistory: null == locationHistory
+          ? _self.locationHistory
+          : locationHistory // ignore: cast_nullable_to_non_nullable
+              as List<Location>,
       progress: null == progress
-          ? _value.progress
+          ? _self.progress
           : progress // ignore: cast_nullable_to_non_nullable
               as double,
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      directionMode: null == directionMode
+          ? _self.directionMode
+          : directionMode // ignore: cast_nullable_to_non_nullable
+              as bool,
+      nextStop: freezed == nextStop
+          ? _self.nextStop
+          : nextStop // ignore: cast_nullable_to_non_nullable
+              as Stop?,
+      allStops: freezed == allStops
+          ? _self.allStops
+          : allStops // ignore: cast_nullable_to_non_nullable
+              as List<Stop>?,
+      nextTurnInstruction: freezed == nextTurnInstruction
+          ? _self.nextTurnInstruction
+          : nextTurnInstruction // ignore: cast_nullable_to_non_nullable
+              as String?,
+      estimatedTimeOfArrival: freezed == estimatedTimeOfArrival
+          ? _self.estimatedTimeOfArrival
+          : estimatedTimeOfArrival // ignore: cast_nullable_to_non_nullable
+              as String?,
+      estimatedArrivalTime: freezed == estimatedArrivalTime
+          ? _self.estimatedArrivalTime
+          : estimatedArrivalTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      distanceToDestination: freezed == distanceToDestination
+          ? _self.distanceToDestination
+          : distanceToDestination // ignore: cast_nullable_to_non_nullable
+              as String?,
+      socketStatus: null == socketStatus
+          ? _self.socketStatus
+          : socketStatus // ignore: cast_nullable_to_non_nullable
+              as WebSocketStatus,
+      currentLocation: freezed == currentLocation
+          ? _self.currentLocation
+          : currentLocation // ignore: cast_nullable_to_non_nullable
+              as Location?,
       error: freezed == error
-          ? _value.error
+          ? _self.error
           : error // ignore: cast_nullable_to_non_nullable
               as String?,
       mapController: freezed == mapController
-          ? _value.mapController
+          ? _self.mapController
           : mapController // ignore: cast_nullable_to_non_nullable
-              as google.GoogleMapController?,
-    ) as $Val);
+              as GoogleMapController?,
+    ));
   }
 
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $LocationCopyWith<$Res>? get currentLocation {
-    if (_value.currentLocation == null) {
+    if (_self.currentLocation == null) {
       return null;
     }
 
-    return $LocationCopyWith<$Res>(_value.currentLocation!, (value) {
-      return _then(_value.copyWith(currentLocation: value) as $Val);
+    return $LocationCopyWith<$Res>(_self.currentLocation!, (value) {
+      return _then(_self.copyWith(currentLocation: value));
     });
   }
 }
 
 /// @nodoc
-abstract class _$$TrackingStateImplCopyWith<$Res>
-    implements $TrackingStateCopyWith<$Res> {
-  factory _$$TrackingStateImplCopyWith(
-          _$TrackingStateImpl value, $Res Function(_$TrackingStateImpl) then) =
-      __$$TrackingStateImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {bool isLoading,
-      List<Location> locationHistory,
-      Location? currentLocation,
-      Set<Marker> markers,
-      Set<Polyline> polylines,
-      double progress,
-      String? error,
-      google.GoogleMapController? mapController});
 
-  @override
-  $LocationCopyWith<$Res>? get currentLocation;
-}
-
-/// @nodoc
-class __$$TrackingStateImplCopyWithImpl<$Res>
-    extends _$TrackingStateCopyWithImpl<$Res, _$TrackingStateImpl>
-    implements _$$TrackingStateImplCopyWith<$Res> {
-  __$$TrackingStateImplCopyWithImpl(
-      _$TrackingStateImpl _value, $Res Function(_$TrackingStateImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isLoading = null,
-    Object? locationHistory = null,
-    Object? currentLocation = freezed,
-    Object? markers = null,
-    Object? polylines = null,
-    Object? progress = null,
-    Object? error = freezed,
-    Object? mapController = freezed,
-  }) {
-    return _then(_$TrackingStateImpl(
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      locationHistory: null == locationHistory
-          ? _value._locationHistory
-          : locationHistory // ignore: cast_nullable_to_non_nullable
-              as List<Location>,
-      currentLocation: freezed == currentLocation
-          ? _value.currentLocation
-          : currentLocation // ignore: cast_nullable_to_non_nullable
-              as Location?,
-      markers: null == markers
-          ? _value._markers
-          : markers // ignore: cast_nullable_to_non_nullable
-              as Set<Marker>,
-      polylines: null == polylines
-          ? _value._polylines
-          : polylines // ignore: cast_nullable_to_non_nullable
-              as Set<Polyline>,
-      progress: null == progress
-          ? _value.progress
-          : progress // ignore: cast_nullable_to_non_nullable
-              as double,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
-      mapController: freezed == mapController
-          ? _value.mapController
-          : mapController // ignore: cast_nullable_to_non_nullable
-              as google.GoogleMapController?,
-    ));
-  }
-}
-
-/// @nodoc
-
-class _$TrackingStateImpl implements _TrackingState {
-  const _$TrackingStateImpl(
-      {this.isLoading = false,
-      final List<Location> locationHistory = const [],
-      this.currentLocation,
-      final Set<Marker> markers = const {},
+class _TrackingState implements TrackingState {
+  const _TrackingState(
+      {final Set<Marker> markers = const {},
       final Set<Polyline> polylines = const {},
+      final List<Location> locationHistory = const [],
       this.progress = 0.0,
-      this.error = null,
+      this.isLoading = false,
+      this.directionMode = true,
+      this.nextStop,
+      final List<Stop>? allStops,
+      this.nextTurnInstruction,
+      this.estimatedTimeOfArrival,
+      this.estimatedArrivalTime,
+      this.distanceToDestination,
+      this.socketStatus = WebSocketStatus.disconnected,
+      this.currentLocation,
+      this.error,
       this.mapController})
-      : _locationHistory = locationHistory,
-        _markers = markers,
-        _polylines = polylines;
+      : _markers = markers,
+        _polylines = polylines,
+        _locationHistory = locationHistory,
+        _allStops = allStops;
 
-  @override
-  @JsonKey()
-  final bool isLoading;
-  final List<Location> _locationHistory;
-  @override
-  @JsonKey()
-  List<Location> get locationHistory {
-    if (_locationHistory is EqualUnmodifiableListView) return _locationHistory;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_locationHistory);
-  }
-
-  @override
-  final Location? currentLocation;
   final Set<Marker> _markers;
   @override
   @JsonKey()
@@ -1722,37 +932,101 @@ class _$TrackingStateImpl implements _TrackingState {
     return EqualUnmodifiableSetView(_polylines);
   }
 
+  final List<Location> _locationHistory;
+  @override
+  @JsonKey()
+  List<Location> get locationHistory {
+    if (_locationHistory is EqualUnmodifiableListView) return _locationHistory;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_locationHistory);
+  }
+
   @override
   @JsonKey()
   final double progress;
   @override
   @JsonKey()
-  final String? error;
-// @Default([]) List<Location> plannedRoute,
+  final bool isLoading;
   @override
-  final google.GoogleMapController? mapController;
-
+  @JsonKey()
+  final bool directionMode;
+// Default to true for direction mode
   @override
-  String toString() {
-    return 'TrackingState(isLoading: $isLoading, locationHistory: $locationHistory, currentLocation: $currentLocation, markers: $markers, polylines: $polylines, progress: $progress, error: $error, mapController: $mapController)';
+  final Stop? nextStop;
+// The next stop on the route
+  final List<Stop>? _allStops;
+// The next stop on the route
+  @override
+  List<Stop>? get allStops {
+    final value = _allStops;
+    if (value == null) return null;
+    if (_allStops is EqualUnmodifiableListView) return _allStops;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
   }
+
+// All stops in order
+  @override
+  final String? nextTurnInstruction;
+// Next turn instruction
+  @override
+  final String? estimatedTimeOfArrival;
+// ETA (e.g., "10 min")
+  @override
+  final String? estimatedArrivalTime;
+// Arrival time (e.g., "3:42 am")
+  @override
+  final String? distanceToDestination;
+// Distance (e.g., "421 km")
+  @override
+  @JsonKey()
+  final WebSocketStatus socketStatus;
+  @override
+  final Location? currentLocation;
+  @override
+  final String? error;
+  @override
+  final GoogleMapController? mapController;
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$TrackingStateCopyWith<_TrackingState> get copyWith =>
+      __$TrackingStateCopyWithImpl<_TrackingState>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$TrackingStateImpl &&
-            (identical(other.isLoading, isLoading) ||
-                other.isLoading == isLoading) &&
-            const DeepCollectionEquality()
-                .equals(other._locationHistory, _locationHistory) &&
-            (identical(other.currentLocation, currentLocation) ||
-                other.currentLocation == currentLocation) &&
+            other is _TrackingState &&
             const DeepCollectionEquality().equals(other._markers, _markers) &&
             const DeepCollectionEquality()
                 .equals(other._polylines, _polylines) &&
+            const DeepCollectionEquality()
+                .equals(other._locationHistory, _locationHistory) &&
             (identical(other.progress, progress) ||
                 other.progress == progress) &&
+            (identical(other.isLoading, isLoading) ||
+                other.isLoading == isLoading) &&
+            (identical(other.directionMode, directionMode) ||
+                other.directionMode == directionMode) &&
+            (identical(other.nextStop, nextStop) ||
+                other.nextStop == nextStop) &&
+            const DeepCollectionEquality().equals(other._allStops, _allStops) &&
+            (identical(other.nextTurnInstruction, nextTurnInstruction) ||
+                other.nextTurnInstruction == nextTurnInstruction) &&
+            (identical(other.estimatedTimeOfArrival, estimatedTimeOfArrival) ||
+                other.estimatedTimeOfArrival == estimatedTimeOfArrival) &&
+            (identical(other.estimatedArrivalTime, estimatedArrivalTime) ||
+                other.estimatedArrivalTime == estimatedArrivalTime) &&
+            (identical(other.distanceToDestination, distanceToDestination) ||
+                other.distanceToDestination == distanceToDestination) &&
+            (identical(other.socketStatus, socketStatus) ||
+                other.socketStatus == socketStatus) &&
+            (identical(other.currentLocation, currentLocation) ||
+                other.currentLocation == currentLocation) &&
             (identical(other.error, error) || other.error == error) &&
             (identical(other.mapController, mapController) ||
                 other.mapController == mapController));
@@ -1761,51 +1035,170 @@ class _$TrackingStateImpl implements _TrackingState {
   @override
   int get hashCode => Object.hash(
       runtimeType,
-      isLoading,
-      const DeepCollectionEquality().hash(_locationHistory),
-      currentLocation,
       const DeepCollectionEquality().hash(_markers),
       const DeepCollectionEquality().hash(_polylines),
+      const DeepCollectionEquality().hash(_locationHistory),
       progress,
+      isLoading,
+      directionMode,
+      nextStop,
+      const DeepCollectionEquality().hash(_allStops),
+      nextTurnInstruction,
+      estimatedTimeOfArrival,
+      estimatedArrivalTime,
+      distanceToDestination,
+      socketStatus,
+      currentLocation,
       error,
       mapController);
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'TrackingState(markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$TrackingStateCopyWith<$Res>
+    implements $TrackingStateCopyWith<$Res> {
+  factory _$TrackingStateCopyWith(
+          _TrackingState value, $Res Function(_TrackingState) _then) =
+      __$TrackingStateCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {Set<Marker> markers,
+      Set<Polyline> polylines,
+      List<Location> locationHistory,
+      double progress,
+      bool isLoading,
+      bool directionMode,
+      Stop? nextStop,
+      List<Stop>? allStops,
+      String? nextTurnInstruction,
+      String? estimatedTimeOfArrival,
+      String? estimatedArrivalTime,
+      String? distanceToDestination,
+      WebSocketStatus socketStatus,
+      Location? currentLocation,
+      String? error,
+      GoogleMapController? mapController});
+
+  @override
+  $LocationCopyWith<$Res>? get currentLocation;
+}
+
+/// @nodoc
+class __$TrackingStateCopyWithImpl<$Res>
+    implements _$TrackingStateCopyWith<$Res> {
+  __$TrackingStateCopyWithImpl(this._self, this._then);
+
+  final _TrackingState _self;
+  final $Res Function(_TrackingState) _then;
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$TrackingStateImplCopyWith<_$TrackingStateImpl> get copyWith =>
-      __$$TrackingStateImplCopyWithImpl<_$TrackingStateImpl>(this, _$identity);
+  $Res call({
+    Object? markers = null,
+    Object? polylines = null,
+    Object? locationHistory = null,
+    Object? progress = null,
+    Object? isLoading = null,
+    Object? directionMode = null,
+    Object? nextStop = freezed,
+    Object? allStops = freezed,
+    Object? nextTurnInstruction = freezed,
+    Object? estimatedTimeOfArrival = freezed,
+    Object? estimatedArrivalTime = freezed,
+    Object? distanceToDestination = freezed,
+    Object? socketStatus = null,
+    Object? currentLocation = freezed,
+    Object? error = freezed,
+    Object? mapController = freezed,
+  }) {
+    return _then(_TrackingState(
+      markers: null == markers
+          ? _self._markers
+          : markers // ignore: cast_nullable_to_non_nullable
+              as Set<Marker>,
+      polylines: null == polylines
+          ? _self._polylines
+          : polylines // ignore: cast_nullable_to_non_nullable
+              as Set<Polyline>,
+      locationHistory: null == locationHistory
+          ? _self._locationHistory
+          : locationHistory // ignore: cast_nullable_to_non_nullable
+              as List<Location>,
+      progress: null == progress
+          ? _self.progress
+          : progress // ignore: cast_nullable_to_non_nullable
+              as double,
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      directionMode: null == directionMode
+          ? _self.directionMode
+          : directionMode // ignore: cast_nullable_to_non_nullable
+              as bool,
+      nextStop: freezed == nextStop
+          ? _self.nextStop
+          : nextStop // ignore: cast_nullable_to_non_nullable
+              as Stop?,
+      allStops: freezed == allStops
+          ? _self._allStops
+          : allStops // ignore: cast_nullable_to_non_nullable
+              as List<Stop>?,
+      nextTurnInstruction: freezed == nextTurnInstruction
+          ? _self.nextTurnInstruction
+          : nextTurnInstruction // ignore: cast_nullable_to_non_nullable
+              as String?,
+      estimatedTimeOfArrival: freezed == estimatedTimeOfArrival
+          ? _self.estimatedTimeOfArrival
+          : estimatedTimeOfArrival // ignore: cast_nullable_to_non_nullable
+              as String?,
+      estimatedArrivalTime: freezed == estimatedArrivalTime
+          ? _self.estimatedArrivalTime
+          : estimatedArrivalTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      distanceToDestination: freezed == distanceToDestination
+          ? _self.distanceToDestination
+          : distanceToDestination // ignore: cast_nullable_to_non_nullable
+              as String?,
+      socketStatus: null == socketStatus
+          ? _self.socketStatus
+          : socketStatus // ignore: cast_nullable_to_non_nullable
+              as WebSocketStatus,
+      currentLocation: freezed == currentLocation
+          ? _self.currentLocation
+          : currentLocation // ignore: cast_nullable_to_non_nullable
+              as Location?,
+      error: freezed == error
+          ? _self.error
+          : error // ignore: cast_nullable_to_non_nullable
+              as String?,
+      mapController: freezed == mapController
+          ? _self.mapController
+          : mapController // ignore: cast_nullable_to_non_nullable
+              as GoogleMapController?,
+    ));
+  }
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $LocationCopyWith<$Res>? get currentLocation {
+    if (_self.currentLocation == null) {
+      return null;
+    }
+
+    return $LocationCopyWith<$Res>(_self.currentLocation!, (value) {
+      return _then(_self.copyWith(currentLocation: value));
+    });
+  }
 }
 
-abstract class _TrackingState implements TrackingState {
-  const factory _TrackingState(
-      {final bool isLoading,
-      final List<Location> locationHistory,
-      final Location? currentLocation,
-      final Set<Marker> markers,
-      final Set<Polyline> polylines,
-      final double progress,
-      final String? error,
-      final google.GoogleMapController? mapController}) = _$TrackingStateImpl;
-
-  @override
-  bool get isLoading;
-  @override
-  List<Location> get locationHistory;
-  @override
-  Location? get currentLocation;
-  @override
-  Set<Marker> get markers;
-  @override
-  Set<Polyline> get polylines;
-  @override
-  double get progress;
-  @override
-  String? get error;
-  @override // @Default([]) List<Location> plannedRoute,
-  google.GoogleMapController? get mapController;
-  @override
-  @JsonKey(ignore: true)
-  _$$TrackingStateImplCopyWith<_$TrackingStateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+// dart format on

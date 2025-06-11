@@ -34,9 +34,16 @@ class HomePage extends StatelessWidget
         backgroundColor: context.theme.colorScheme.surfaceDim,
         title: BlocBuilder<HomeBloc, HomeState>(
           builder: (context, state) {
-            return state.maybeWhen(
-              loaded: (userInfo, _, __, ___, ____, _____) {
-                return Row(
+            return switch (state) {
+              Loaded(
+                :final User userInfo,
+                :final BusLocation busLocation,
+                :final List<Child> children,
+                :final List<Trip> trips,
+                :final int totalTrips,
+                :final int arrivalTime
+              ) =>
+                Row(
                   children: [
                     Text(
                       "Hello, ${userInfo.displayName}",
@@ -45,13 +52,10 @@ class HomePage extends StatelessWidget
                     ),
                     Spacer()
                   ],
-                );
-              },
-              orElse: () {
-                // Fallback for when user info is not loaded
-                return const Text("Loading...");
-              },
-            );
+                ),
+              _ => const Text(
+                  "Loading..."), // Fallback for when user info is not loaded
+            };
           },
         ),
         actions: [
@@ -108,7 +112,7 @@ class HomePage extends StatelessWidget
                 ],
               ),
               const SizedBox(height: 16),
-              TripTimelineWidget(context),
+              tripTimelineWidget(context),
             ],
           ),
         ),
@@ -119,9 +123,16 @@ class HomePage extends StatelessWidget
   Widget _buildOverviewSection() {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          loaded: (userInfo, busLocation, _, trips, totalTrips, arrivalTime) {
-            return Row(
+        return switch (state) {
+          Loaded(
+            :final User userInfo,
+            :final BusLocation busLocation,
+            :final List<Child> children,
+            :final List<Trip> trips,
+            :final int totalTrips,
+            :final int arrivalTime
+          ) =>
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Expanded(
@@ -195,10 +206,9 @@ class HomePage extends StatelessWidget
                   ),
                 )
               ],
-            );
-          },
-          orElse: () => const Center(child: CircularProgressIndicator()),
-        );
+            ),
+          _ => const Center(child: CircularProgressIndicator()),
+        };
       },
     );
   }
@@ -206,18 +216,25 @@ class HomePage extends StatelessWidget
   Widget _buildChildrenSection(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          loaded: (user, busLocation, children, trips, _, __) {
-            return Column(
+        return switch (state) {
+          Loaded(
+            :final User userInfo,
+            :final BusLocation busLocation,
+            :final List<Child> children,
+            :final List<Trip> trips,
+            :final int totalTrips,
+            :final int arrivalTime
+          ) =>
+            Column(
               children: children
                   .map((child) => _buildChildCard(context, child))
                   .toList(),
-            );
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (message) => Center(child: Text('Error: $message')),
-          orElse: () => const Center(child: Text('No children data available')),
-        );
+            ),
+          Loading() => const Center(child: CircularProgressIndicator()),
+          Error(:final String message) =>
+            Center(child: Text('Error: $message')),
+          _ => const Center(child: Text('No children data available')),
+        };
       },
     );
   }
@@ -227,7 +244,9 @@ class HomePage extends StatelessWidget
 
     return GestureDetector(
       onTap: () {
-        context.router.navigate(StudentProfileRoute(studentId: child.student?.id ?? 0, student: child.student ?? const StudentInfo()));
+        context.router.navigate(StudentProfileRoute(
+            studentId: child.student?.id ?? 0,
+            student: child.student ?? const StudentInfo()));
       },
       child: Card(
         color: context.theme.cardColor,
@@ -313,16 +332,21 @@ class HomePage extends StatelessWidget
     );
   }
 
-  Widget TripTimelineWidget(BuildContext context) {
+  Widget tripTimelineWidget(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          loaded: (_, __, children, trips, ___, ____) {
-            if (trips.isEmpty) {
-              return const Center(child: Text('No trips available'));
-            }
-
-            return FixedTimeline.tileBuilder(
+        return switch (state) {
+          Initial _ => const Center(child: CircularProgressIndicator()),
+          Loading() => const Center(child: CircularProgressIndicator()),
+          Loaded(
+            :final User userInfo,
+            :final BusLocation busLocation,
+            :final List<Child> children,
+            :final List<Trip> trips,
+            :final int totalTrips,
+            :final int arrivalTime
+          ) =>
+            FixedTimeline.tileBuilder(
               theme: TimelineThemeData(
                 nodePosition: 0,
                 color: Colors.grey.shade300,
@@ -339,7 +363,7 @@ class HomePage extends StatelessWidget
                 contentsBuilder: (_, index) {
                   final trip = trips[index];
                   final child = children.firstWhere(
-                        (c) => c.trip?.id == trip.id,
+                    (c) => c.trip?.id == trip.id,
                     orElse: () => Child(student: null, trip: null, status: ''),
                   );
                   return _buildTripCard(context, trip, child);
@@ -354,12 +378,54 @@ class HomePage extends StatelessWidget
                 firstConnectorBuilder: (_) => Container(),
                 lastConnectorBuilder: (_) => Container(),
               ),
-            );
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (message) => Center(child: Text('Error: $message')),
-          orElse: () => const Center(child: Text('No trip data available')),
-        );
+            ),
+          Error(:final String message) =>
+            Center(child: Text('Error: $message')),
+        };
+        // return state.maybeWhen(
+        //   loaded: (_, __, children, trips, ___, ____) {
+        //     if (trips.isEmpty) {
+        //       return const Center(child: Text('No trips available'));
+        //     }
+        //
+        //     return FixedTimeline.tileBuilder(
+        //       theme: TimelineThemeData(
+        //         nodePosition: 0,
+        //         color: Colors.grey.shade300,
+        //         indicatorTheme: const IndicatorThemeData(
+        //           size: 20.0,
+        //         ),
+        //         connectorTheme: const ConnectorThemeData(
+        //           thickness: 2.5,
+        //         ),
+        //       ),
+        //       builder: TimelineTileBuilder.connected(
+        //         connectionDirection: ConnectionDirection.before,
+        //         itemCount: trips.length,
+        //         contentsBuilder: (_, index) {
+        //           final trip = trips[index];
+        //           final child = children.firstWhere(
+        //                 (c) => c.trip?.id == trip.id,
+        //             orElse: () => Child(student: null, trip: null, status: ''),
+        //           );
+        //           return _buildTripCard(context, trip, child);
+        //         },
+        //         indicatorBuilder: (_, index) {
+        //           final trip = trips[index];
+        //           return _buildIndicator(trip);
+        //         },
+        //         connectorBuilder: (_, index, connectorType) {
+        //           return const SolidLineConnector();
+        //         },
+        //         firstConnectorBuilder: (_) => Container(),
+        //         lastConnectorBuilder: (_) => Container(),
+        //       ),
+        //     );
+        //   },
+        //   loading: () => const Center(child: CircularProgressIndicator()),
+        //   error: (message) => Center(child: Text('Error: $message')),
+        //   orElse: () => const Center(child: Text('No trip data available')),
+        //);
       },
     );
   }
@@ -430,86 +496,93 @@ class HomePage extends StatelessWidget
 
     return Padding(
       padding: const EdgeInsets.only(left: 16.0, right: 0, bottom: 16.0),
-      child: Card(
-        elevation: 1,
-        color: context.theme.cardColor,
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    '${_formatDate(trip.scheduledAt)} • $startTime to $endTime',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      _getStatusText(status),
-                      style: TextStyle(
-                        color: statusColor,
-                        fontSize: 12,
+      child: GestureDetector(
+        onTap: () {
+          context.router.navigate(TrackingMapRoute(
+              tripId: child.trip?.id ?? 329,
+              studentId: child.student?.id ?? 0));
+        },
+        child: Card(
+          elevation: 1,
+          color: context.theme.cardColor,
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '${_formatDate(trip.scheduledAt)} • $startTime to $endTime',
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
+                        fontSize: 15,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              if (child.student != null)
-                _buildStudentInfo(context, child),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(Icons.location_on, size: 14, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      'Unknown source',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: statusColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        _getStatusText(status),
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  const Icon(Icons.flag, size: 14, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      trip.endLatitude ?? 'Unknown destination',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              if (isActive) ...[
-                const SizedBox(height: 16),
-                OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(36),
-                  ),
-                  child: const Text('Track Now'),
+                  ],
                 ),
+                const SizedBox(height: 10),
+                if (child.student != null) _buildStudentInfo(context, child),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        'Unknown source',
+                        style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(Icons.flag, size: 14, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        trip.endLatitude ?? 'Unknown destination',
+                        style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                if (isActive) ...[
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: () {},
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(36),
+                    ),
+                    child: const Text('Track Now'),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -589,39 +662,44 @@ class HomePage extends StatelessWidget
   Widget _buildMapSection() {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          loaded: (userInfo, busLocation, _, trips, __, ___) {
-            return Container(
-              height: 300,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    spreadRadius: 1,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10), // For demo purposes
-                child: MapScreen(stops: [
-                  Stop(
-                      name: "stop 1",
-                      latitude: "28.6139",
-                      longitude: "77.2090"),
-                  // Stop(name: "stop 2", latitude:"28.6120", longitude:"77.2050"),
-                  Stop(
-                      name: "stop 3",
-                      latitude: "28.6100",
-                      longitude: "77.2000"),
-                ]),
-              ),
-            );
-          },
-          orElse: () => const Center(child: CircularProgressIndicator()),
-        );
+       return switch (state) {
+          Loaded(
+            :final User userInfo,
+            :final BusLocation busLocation,
+            :final List<Child> children,
+            :final List<Trip> trips,
+            :final int totalTrips,
+            :final int arrivalTime
+          ) => Container(
+            height: 300,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 5,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10), // For demo purposes
+              child: MapScreen(stops: [
+                Stop(
+                    name: "stop 1",
+                    latitude: "28.6139",
+                    longitude: "77.2090"),
+                // Stop(name: "stop 2", latitude:"28.6120", longitude:"77.2050"),
+                Stop(
+                    name: "stop 3",
+                    latitude: "28.6100",
+                    longitude: "77.2000"),
+              ]),
+            ),
+          ),
+          _ => const Center(child: CircularProgressIndicator()),
+        };
       },
     );
   }

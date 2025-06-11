@@ -17,7 +17,7 @@ class GetLocationStreamUseCase
   @protected
   @override
   Stream<Location?> buildUseCase(GetLocationStreamInput input) {
-    return _repository.getLocationStream();
+    return _repository.getLocationStream(input.tripId);
   }
 }
 
@@ -25,7 +25,9 @@ class GetLocationStreamUseCase
 abstract class GetLocationStreamInput extends BaseInput
     with _$GetLocationStreamInput {
   const GetLocationStreamInput._();
-  factory GetLocationStreamInput() = _GetLocationStreamInput;
+  factory GetLocationStreamInput({
+    @Default(0) int tripId,
+  }) = _GetLocationStreamInput;
 }
 //
 // @freezed

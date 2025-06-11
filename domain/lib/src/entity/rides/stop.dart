@@ -12,7 +12,7 @@ part 'stop.freezed.dart';
 sealed class Stop with _$Stop {
   const factory Stop({
     //required int stopNumber,
-    required String? name,
+    @JsonKey(name: 'name') @Default("") String name,
     // required Location location,
     // required List<StudentInfo> students,
     DateTime? scheduledArrival,
@@ -22,6 +22,7 @@ sealed class Stop with _$Stop {
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'latitude') @Default('0.0') String latitude,
     @JsonKey(name: 'longitude') @Default('0.0') String longitude,
+    @JsonKey(name: 'address') @Default('') String address,
     @JsonKey(name: 'skip') @Default(false) bool skip,
     @JsonKey(name: 'reached_at') @Default(null) DateTime? reachedAt,
     @JsonKey(name: 'student_ids') @Default([]) List<int> studentIds,

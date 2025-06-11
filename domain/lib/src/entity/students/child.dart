@@ -24,6 +24,9 @@ sealed class TripStop with _$TripStop {
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'latitude') @Default('') String latitude,
     @JsonKey(name: 'longitude') @Default('') String longitude,
+    @JsonKey(name: 'name') @Default('') String name,
+    @JsonKey(name: 'address') @Default('') String address,
+    @JsonKey(name: 'position') @Default(0) int position,
   }) = _TripStop;
 
   factory TripStop.fromJson(Map<String, Object?> json) => _$TripStopFromJson(json);

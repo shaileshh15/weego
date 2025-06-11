@@ -35,13 +35,18 @@ class HomePage extends StatelessWidget
       body: SafeArea(
         child: BlocBuilder<HomeBloc, HomeState>(
           builder: (context, state) {
-            return state.maybeWhen(
-              initial: () => _buildSkeletonView(),
-              loading: () => _buildSkeletonView(),
-              error: (message) => _buildErrorView(message),
-              loaded: (driverName, busId, completedTrips, rating, todayRide,
-                      upcomingRide) =>
-                  _buildLoadedView(
+            return switch (state) {
+              Initial _ => _buildSkeletonView(),
+              Loading _ => _buildSkeletonView(),
+              Error(message: final message) => _buildErrorView(message),
+              Loaded(
+                driverName: final driverName,
+                busId: final busId,
+                completedTrips: final completedTrips,
+                rating: final rating,
+                todayRide: final todayRide,
+                upcomingRide: final upcomingRide,
+              ) => _buildLoadedView(
                 context,
                 driverName,
                 busId,
@@ -50,8 +55,8 @@ class HomePage extends StatelessWidget
                 todayRide,
                 upcomingRide,
               ),
-              orElse: () => _buildSkeletonView(),
-            );
+              _ => _buildSkeletonView(),
+            };
           },
         ),
       ),

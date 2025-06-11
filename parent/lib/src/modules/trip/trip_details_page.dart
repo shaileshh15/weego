@@ -12,7 +12,9 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'driverinfo/driver_info_widget.dart';
 
 @RoutePage()
-class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRouteWrapper {
+class TripDetailsPage extends StatelessWidget
+    with LogMixin
+    implements AutoRouteWrapper {
   final int studentId;
 
   const TripDetailsPage({
@@ -25,7 +27,8 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          DateTime.now().toStringWithFormat(DateTimeFormatConstants.uiLongDateTime),
+          DateTime.now()
+              .toStringWithFormat(DateTimeFormatConstants.uiLongDateTime),
           style: TextStyle(
             color: Colors.black,
             fontSize: 18,
@@ -44,7 +47,7 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
           return SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: _buildContent(context, tripState ),
+              child: _buildContent(context, tripState),
             ),
           );
         },
@@ -52,55 +55,29 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
     );
   }
 
-  Widget _buildContent(
-      BuildContext context, TripState tripState) {
-    return tripState.maybeWhen(
-      initial: () {
-        return _buildLoadingState();
-      },
-      loaded: (child, ride, location) {
-        return _buildLoadedState(context, ride, location);
-      },
-      loading: () => _buildLoadingState(),
-      error: (error) => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(
-              'Error: $error',
-              style: const TextStyle(color: Colors.red),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                context
-                    .read<TripBloc>()
-                    .add(TripEvent.fetchTripDetails(studentId));
-              },
-              child: const Text('Retry'),
-            ),
-          ],
+  Widget _buildContent(BuildContext context, TripState tripState) {
+    return switch (tripState) {
+      Initial _ => _buildLoadingState(),
+      Loading _ => _buildLoadingState(),
+      Loaded(
+        :final Child child,
+        :final RideDetail ride,
+        :final Location location
+      ) =>
+        _buildLoadedState(context, ride, location),
+      Error(:final String message) => Center(
+          child: Text(
+            'Error: $message',
+            style: const TextStyle(color: Colors.red),
+          ),
         ),
-      ),
-      empty: (message) => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: const TextStyle(color: Colors.red),
-              textAlign: TextAlign.center,
-            ),
-          ],
+      Empty(:final String message) => Center(
+          child: Text(
+            message,
+            style: const TextStyle(color: Colors.red),
+          ),
         ),
-      ),
-      orElse: () => SizedBox(),
-    );
+    };
   }
 
   Widget _buildLoadingState() {
@@ -176,7 +153,7 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
         if (trip.driver != null) ...[
           DriverInfoWidget(driver: trip.driver!),
         ],
-         // StopInfoWidget(trip: trip),
+        // StopInfoWidget(trip: trip),
         TripTimelineWidget(
           ride: trip,
           studentId: studentId,
@@ -185,12 +162,11 @@ class TripDetailsPage extends StatelessWidget with LogMixin implements AutoRoute
     );
   }
 
-
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider<TripBloc>(
       create: (context) =>
-      getIt<TripBloc>()..add(TripEvent.fetchTripDetails(studentId)),
+          getIt<TripBloc>()..add(TripEvent.fetchTripDetails(studentId)),
       child: this,
     );
   }

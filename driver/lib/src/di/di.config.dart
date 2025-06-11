@@ -1,3 +1,4 @@
+// dart format width=80
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // **************************************************************************
@@ -53,14 +54,6 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i380.TripSummaryBloc>(
         () => _i380.TripSummaryBloc(gh<_i494.GetCurrentDriverTripUseCase>()));
-    gh.factory<_i5.TrackingBloc>(() => _i5.TrackingBloc(
-          gh<_i494.StartTrackingUseCase>(),
-          gh<_i494.StopTrackingUseCase>(),
-          gh<_i494.GetLocationStreamUseCase>(),
-          gh<_i494.GetPlannedRouteUseCase>(),
-          gh<_i494.GetRideUseCase>(),
-          gh<_i494.GetStopsUseCase>(),
-        ));
     gh.factory<_i501.ProfileBloc>(
         () => _i501.ProfileBloc(gh<_i494.LogoutUseCase>()));
     gh.factory<_i948.CommonBloc>(
@@ -71,6 +64,15 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.GetInitialAppDataUseCase>(),
           gh<_i494.SaveIsDarkModeUseCase>(),
           gh<_i494.SaveLanguageCodeUseCase>(),
+        ));
+    gh.factory<_i5.TrackingBloc>(() => _i5.TrackingBloc(
+          gh<_i494.StartTrackingUseCase>(),
+          gh<_i494.StopTrackingUseCase>(),
+          gh<_i494.GetLocationStreamUseCase>(),
+          gh<_i494.GetRideUseCase>(),
+          gh<_i494.GetStopsUseCase>(),
+          gh<_i494.GetDeviceLocationStreamUseCase>(),
+          gh<_i494.GetCurrentLocationUseCase>(),
         ));
     gh.factory<_i156.RouteGuard>(
         () => _i156.RouteGuard(gh<_i494.IsLoggedInUseCase>()));

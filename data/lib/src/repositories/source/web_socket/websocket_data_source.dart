@@ -18,6 +18,8 @@ abstract class WebSocketDataSource {
   Future<void> unSubscribeChannel(int tripId);
 
   Stream<dynamic> get stream;
+
+  Future<void> sendMessage(String message);
 }
 
 @LazySingleton(as: WebSocketDataSource)
@@ -95,6 +97,7 @@ class WebSocketDataSourceImpl with LogMixin implements WebSocketDataSource {
         'identifier':
         json.encode({'channel': 'TripLocationUpdateChannel', 'trip_id': tripId})
       };
+      logD("Subcribing ${json.encode(msg)} ");
       _channel?.sink.add(json.encode(msg));
     } else {
       logD("WebSocket channel is not connected.");
@@ -125,6 +128,23 @@ class WebSocketDataSourceImpl with LogMixin implements WebSocketDataSource {
       return _streamController!.stream;
     } else {
       throw Exception('WebSocket channel is not connected.');
+    }
+  }
+
+  @override
+  Future<void> sendMessage(String message) async {
+    if (_channel == null) {
+      logE("Cannot send message: WebSocket is not connected");
+      throw Exception("WebSocket is not connected");
+    }
+
+    try {
+      _channel!.sink.add(message);
+      logD("Message sent to WebSocket: $message");
+      return Future.value();
+    } catch (e) {
+      logE("Error sending message to WebSocket: $e");
+      throw Exception("Failed to send message: $e");
     }
   }
 }

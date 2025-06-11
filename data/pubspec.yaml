@@ -24,6 +24,7 @@ dependencies:
   injectable: ^2.5.0
   get_it: ^8.0.3
   web_socket_channel: ^3.0.2
+  geolocator: ^14.0.1
 #  cross_file: ^0.3.4+2
 #  open_file: ^3.3.2
 

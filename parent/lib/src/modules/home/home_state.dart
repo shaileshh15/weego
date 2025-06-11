@@ -1,9 +1,9 @@
 part of 'home_bloc.dart';
 
 @freezed
-class HomeState with _$HomeState {
-  const factory HomeState.initial() = _Initial;
-  const factory HomeState.loading() = _Loading;
+sealed class HomeState with _$HomeState {
+  const factory HomeState.initial() = Initial;
+  const factory HomeState.loading() = Loading;
   const factory HomeState.loaded({
     required User userInfo,
     required BusLocation busLocation,
@@ -11,6 +11,6 @@ class HomeState with _$HomeState {
     required List<Trip> trips,
     required int totalTrips,
     required int arrivalTime,
-  }) = _Loaded;
-  const factory HomeState.error(String message) = _Error;
+  }) = Loaded;
+  const factory HomeState.error(String message) = Error;
 }

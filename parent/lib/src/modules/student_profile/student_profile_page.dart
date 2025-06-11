@@ -16,7 +16,10 @@ class StudentProfilePage extends StatelessWidget
   final StudentInfo student;
   final int studentId;
 
-  const StudentProfilePage({super.key, @PathParam('studentId') required this.studentId, required this.student});
+  const StudentProfilePage(
+      {super.key,
+      @PathParam('studentId') required this.studentId,
+      required this.student});
 
   @override
   Widget wrappedRoute(BuildContext context) {
@@ -47,36 +50,41 @@ class StudentProfilePage extends StatelessWidget
         title: BlocBuilder<StudentProfileBloc, StudentProfileState>(
           // buildWhen: (previous, current) =>
           //     current is _Loaded || current is _Loading || current is _Initial,
-          buildWhen: (previous, current) =>
-              current.maybeWhen(
-                loading: () => true,
-                loaded: (_) => true,
-                orElse: () => false,
-              ),
+          buildWhen: (previous, current) {
+            switch (current) {
+              case Loading _:
+                return true;
+              case Loaded _:
+                return true;
+              default:
+                return false;
+            }
+          },
           builder: (context, state) {
-            return state.maybeWhen(
-              loaded: (profile) => Text(
-                profile.fullName,
-                style: const TextStyle(color: Colors.black),
-              ),
-              loading: () => const Skeletonizer(
-                enabled: true,
-                child: Text('Student Name'),
-              ),
-              orElse: () => const Text('Profile'),
-            );
+            return switch (state) {
+              Loaded(:final studentProfile) => Text(
+                  studentProfile.fullName,
+                  style: const TextStyle(color: Colors.black),
+                ),
+              Loading _ => const Skeletonizer(
+                  enabled: true,
+                  child: Text('Student Name'),
+                ),
+              _ => const Text('Profile'),
+            };
           },
         ),
       ),
       body: BlocBuilder<StudentProfileBloc, StudentProfileState>(
         builder: (context, state) {
-          return state.maybeWhen(
-            initial: () => const Center(child: Text('Loading...')),
-            loading: () => const _LoadingProfileView(),
-            loaded: (profile) => _LoadedProfileView(profile: profile),
-            error: (message) => Center(child: Text('Error: $message')),
-            orElse: () => const Center(child: Text('Something went wrong')),
-          );
+          return switch (state) {
+            Initial _ => const Center(child: Text('Loading...')),
+            Loading _ => const _LoadingProfileView(),
+            Loaded(:final studentProfile) =>
+              _LoadedProfileView(profile: studentProfile),
+            Error(:final message) => Center(child: Text('Error: $message')),
+            _ => const Center(child: Text('Something went wrong')),
+          };
         },
       ),
     );
@@ -104,7 +112,11 @@ class _LoadedProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parent = Parents(fullName: '', phoneNumber: '', email: '', relationship: Relationship.father);
+    final parent = Parents(
+        fullName: '',
+        phoneNumber: '',
+        email: '',
+        relationship: Relationship.father);
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -125,11 +137,15 @@ class _LoadedProfileView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            ParentInfoSection(parentInfo: profile.parents.isNotEmpty ? profile.parents.first ?? parent : parent),
+            ParentInfoSection(
+                parentInfo: profile.parents.isNotEmpty
+                    ? profile.parents.first ?? parent
+                    : parent),
             const SizedBox(height: 16),
-            _buildAddressSection(profile.address?.addressLine1 ?? 'No address provided'),
+            _buildAddressSection(
+                profile.address?.addressLine1 ?? 'No address provided'),
             const SizedBox(height: 24),
-            _buildDropStatus("Status"),//profile.dropStatus
+            _buildDropStatus("Status"), //profile.dropStatus
             const SizedBox(height: 40),
             _buildAbsenceButton(context),
           ],
@@ -173,40 +189,43 @@ class _LoadedProfileView extends StatelessWidget {
   }
 
   Widget _buildAbsenceButton(BuildContext context) {
-
     return BlocBuilder<StudentProfileBloc, StudentProfileState>(
       // buildWhen: (previous, current) =>
-      //     current is _SendingNotification ||
-      //     current is _NotificationSent ||
-      //     current is _NotificationError ||
-      //     current is _Loaded,
-      buildWhen: (previous, current) =>
-          current.maybeWhen(
-            sendingNotification: (_) => true,
-            notificationSent: (_, __) => true,
-            notificationError: (_, __) => true,
-            loaded: (_) => true,
-            orElse: () => false,
-          ),
+      //     current is SendingNotification ||
+      //     current is NotificationSent ||
+      //     current is NotificationError ||
+      //     current is Loaded,
+      buildWhen: (previous, current) => switch (current) {
+        SendingNotification _ => true,
+        NotificationSent _ => false,
+        NotificationError _ => false,
+        Initial _ => false,
+        Loading _ => false,
+        Loaded _ => false,
+        Error _ => false,
+      },
       builder: (context, state) {
-       // bool isLoading = state is _SendingNotification;
-        bool isLoading = context.select<StudentProfileBloc, bool>(
-              (bloc) => bloc.state.maybeWhen(
-            sendingNotification: (_) => true,
-            notificationSent: (_, __) => false,
-            notificationError: (_, __) => false,
-            orElse: () => false,
-          ),
-        );
+        // bool isLoading = state is _SendingNotification;
+        bool isLoading = context
+            .select<StudentProfileBloc, bool>((bloc) => switch (bloc.state) {
+                  SendingNotification _ => true,
+                  NotificationSent _ => false,
+                  NotificationError _ => false,
+                  Initial _ => false,
+                  Loading _ => false,
+                  Loaded _ => false,
+                  Error _ => false,
+                });
         return ElevatedButton(
           onPressed: isLoading
               ? null
-              :() => context.router.navigate(AbsenceRoute(studentId: profile.id)),
-              // : () => context.read<StudentProfileBloc>().add(
-              //     StudentProfileEvent.sendAbsenceNotification(
-              //       profile.id,
-              //     ),
-              //   ),
+              : () =>
+                  context.router.navigate(AbsenceRoute(studentId: profile.id)),
+          // : () => context.read<StudentProfileBloc>().add(
+          //     StudentProfileEvent.sendAbsenceNotification(
+          //       profile.id,
+          //     ),
+          //   ),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF1F487E),
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -218,7 +237,8 @@ class _LoadedProfileView extends StatelessWidget {
               ? const SizedBox(
                   height: 20,
                   width: 20,
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2),
                 )
               : const Text(
                   'Child absence notification',

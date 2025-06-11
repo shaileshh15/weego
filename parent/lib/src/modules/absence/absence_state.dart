@@ -1,7 +1,7 @@
 part of 'absence_bloc.dart';
 
 @freezed
-class AbsenceState with _$AbsenceState {
+sealed class AbsenceState with _$AbsenceState {
   const AbsenceState._();
 
   const factory AbsenceState({

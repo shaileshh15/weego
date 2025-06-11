@@ -14,8 +14,8 @@ class GetStopsUseCase extends BaseFutureUseCase<GetStopsInput, GetStopsOutput> {
   @protected
   @override
   Future<GetStopsOutput> buildUseCase(GetStopsInput input) async {
-    final output = await _repository.fetchStops(input.rideId);
-    return GetStopsOutput(rideRoutes: output);
+    final output = await _repository.getRide(input.rideId);
+    return GetStopsOutput(rideDetail: output);
   }
 }
 
@@ -32,6 +32,6 @@ abstract class GetStopsOutput extends BaseOutput with _$GetStopsOutput {
   const GetStopsOutput._();
 
   const factory GetStopsOutput({
-    @Default(RideRoutes()) RideRoutes rideRoutes,
+    @Default(RideDetail()) RideDetail rideDetail,
   }) = _GetStopsOutput;
 }

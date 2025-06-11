@@ -17,9 +17,10 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       : super(const TripState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<TripEvent>((event, emit) async {
-      await event.map(
-        fetchTripDetails: (e) => _onFetchTripDetails(e, emit),
-      );
+      switch (event) {
+        case _FetchTripDetails():
+          await _onFetchTripDetails(event, emit);
+      }
     });
   }
 
@@ -28,12 +29,13 @@ class TripBloc extends Bloc<TripEvent, TripState> {
 
   late final ExceptionMessageMapper exceptionMessageMapper;
 
- Future<void> _onFetchTripDetails(
+  Future<void> _onFetchTripDetails(
       _FetchTripDetails event, Emitter<TripState> emit) async {
     emit(const TripState.loading());
 
     try {
-      final children = await _getParentChildrenUseCase.execute(GetParentChildrenInput(
+      final children =
+          await _getParentChildrenUseCase.execute(GetParentChildrenInput(
         status: Status.scheduled,
         perPage: 10,
         page: 1,
@@ -50,10 +52,13 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         final result = await _getRideUseCase
             .execute(GetRideInput(rideId: child.trip?.id ?? 0));
         if (!emit.isDone) {
-          emit(TripState.loaded(child, result.ride, Location(
-            latitude: result.ride.stops.first.latitude,
-            longitude: result.ride.stops.first.latitude,
-          )));
+          emit(TripState.loaded(
+              child,
+              result.ride,
+              Location(
+                latitude: result.ride.stops.first.latitude,
+                longitude: result.ride.stops.first.latitude,
+              )));
         }
       }
     } on AppException catch (error, stackTrace) {

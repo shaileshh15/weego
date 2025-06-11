@@ -63,24 +63,62 @@ class ExceptionMessageMapper with LogMixin {
     };
   }
 
-  // Get all error messages as a single string
-  String? allErrorMessages(ServerError? error) {
-    if (error?.errorArray == null || error?.errorArray?.isEmpty == true) {
-      return null;
-    }
-    if (error?.errorArray is Map<String, String>) {
+// Get all error messages as a single string
+    String? allErrorMessages(ServerError? error) {
+      if (error?.errorArray == null || error?.errorArray?.isEmpty == true) {
+        return null;
+      }
+
+      final errorData = error?.errorArray;
+      if (errorData is Map) {
+        final buffer = StringBuffer();
+        errorData?.forEach((field, messages) {
+          if (messages is List) {
+            buffer.writeln('$field:');
+            for (var message in messages) {
+              buffer.writeln('  - $message');
+            }
+          } else if (messages is String) {
+            buffer.writeln(messages);
+          } else if (messages is Map) {
+            messages.forEach((subField, subMessages) {
+              buffer.writeln('  $subField:');
+              if (subMessages is List) {
+                for (var message in subMessages) {
+                  buffer.writeln('    - $message');
+                }
+              } else {
+                buffer.writeln('    - $subMessages');
+              }
+            });
+          }
+        });
+
+        return buffer.toString().isNotEmpty ? buffer.toString() : error?.generalMessage ?? "";
+      }
+
       return error?.generalMessage ?? "";
     }
-    if (error?.errorArray is Map<String, dynamic>) {
-      final buffer = StringBuffer();
-      error?.errorArray!.forEach((field, messages) {
-        buffer.writeln('$field:');
-        for (var message in messages) {
-          buffer.writeln('  - $message');
-        }
-      });
-      return buffer.toString();
-    }
-    return null;
-  }
 }
+
+
+// Get all error messages as a single string
+// String? allErrorMessages(ServerError? error) {
+//   if (error?.errorArray == null || error?.errorArray?.isEmpty == true) {
+//     return null;
+//   }
+//   if (error?.errorArray is Map<String, dynamic>) {
+//     return error?.generalMessage ?? "";
+//   }
+//   if (error?.errorArray is Map<String, List<String>>) {
+//     final buffer = StringBuffer();
+//     error?.errorArray!.forEach((field, messages) {
+//       buffer.writeln('$field:');
+//       for (var message in messages) {
+//         buffer.writeln('  - $message');
+//       }
+//     });
+//     return buffer.toString();
+//   }
+//   return null;
+// }

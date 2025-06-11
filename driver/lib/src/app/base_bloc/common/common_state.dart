@@ -4,7 +4,8 @@ import 'package:shared/shared.dart';
 
  part 'common_state.freezed.dart';
 @freezed
-class CommonState extends BaseBlocState with _$CommonState{
+abstract class CommonState extends BaseBlocState with _$CommonState{
+  const CommonState._();
   const factory CommonState({
     AppExceptionWrapper? appExceptionWrapper,
     @Default(0) int loadingCount,

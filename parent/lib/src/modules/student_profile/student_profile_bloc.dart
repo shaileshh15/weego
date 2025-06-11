@@ -41,7 +41,7 @@ class StudentProfileBloc
     Emitter<StudentProfileState> emit,
   ) async {
     final currentState = state;
-    if (currentState is! _Loaded) return;
+    if (currentState is! Loaded) return;
 
     emit(StudentProfileState.sendingNotification(currentState.studentProfile));
     try {

@@ -24,6 +24,7 @@ sealed class Ride with _$Ride {
     @JsonKey(name: 'vehicle') Vehicle? vehicle,
     @JsonKey(name: 'driver') Driver? driver,
     @JsonKey(name: 'attendee') Attendee? attendee,
+    String? timing,
   }) = _Ride;
 
   factory Ride.fromJson(Map<String, Object?> json) => _$RideFromJson(json);

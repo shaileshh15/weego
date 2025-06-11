@@ -13,7 +13,7 @@ part 'app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Page,Route')
 @LazySingleton()
-class AppRootRouter extends _$AppRootRouter {
+class AppRootRouter extends RootStackRouter {
   AppRootRouter({required this.routeGuard, required this.firstTimeRouteGuard});
 
   // @override

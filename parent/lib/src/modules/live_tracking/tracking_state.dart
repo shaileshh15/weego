@@ -1,7 +1,7 @@
 part of 'tracking_bloc.dart';
 
 @freezed
-class TrackingState with _$TrackingState {
+sealed class TrackingState with _$TrackingState {
   const factory TrackingState({
     @Default(false) bool isLoading,
     @Default([]) List<Location> locationHistory,

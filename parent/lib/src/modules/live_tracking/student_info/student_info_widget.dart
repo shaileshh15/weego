@@ -1,9 +1,11 @@
 
-
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
 class StudentInfoWidget extends StatelessWidget {
-  const StudentInfoWidget({Key? key}) : super(key: key);
+  const StudentInfoWidget(this.child, {super.key});
+
+  final Child? child;
 
   @override
   Widget build(BuildContext context) {
@@ -21,16 +23,17 @@ class StudentInfoWidget extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
-                  "Alka Pandit",
+                  child?.student?.fullName ?? "",
                   style: TextStyle(
                     fontSize: 18,
+                    color: Colors.black,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  "Grade 5 · Hamilton Middle school 341 Hmilton Dr",
+                  child?.tripStop?.name ?? "",
                   style: TextStyle(
                     color: Colors.grey,
                     fontSize: 14,

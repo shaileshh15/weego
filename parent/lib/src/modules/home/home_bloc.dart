@@ -63,14 +63,28 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         estimatedArrivalTime: 25,
       );
 
-      emit(HomeState.loaded(
-          userInfo: state.mapOrNull(loaded: (state) => state.userInfo) ??
-              _fetchUserInfo(),
+      if (state is Loaded) {
+        // If the state is already loaded, update the bus location
+        emit((state as Loaded).copyWith(busLocation: busLocation));
+      } else {
+        // If the state is not loaded, create a new Loaded state
+        emit(HomeState.loaded(
+          userInfo: _fetchUserInfo(),
           busLocation: busLocation,
-          children: state.mapOrNull(loaded: (state) => state.children) ?? [],
-          trips: state.mapOrNull(loaded: (state) => state.trips) ?? [],
-          totalTrips: 68,
-          arrivalTime: 25));
+          children: [],
+          trips: [],
+          totalTrips: 0,
+          arrivalTime: 0,
+        ));
+      }
+      // emit(HomeState.loaded(
+      //     userInfo: state.mapOrNull(loaded: (state) => state.userInfo) ??
+      //         _fetchUserInfo(),
+      //     busLocation: busLocation,
+      //     children: state.mapOrNull(loaded: (state) => state.children) ?? [],
+      //     trips: state.mapOrNull(loaded: (state) => state.trips) ?? [],
+      //     totalTrips: 68,
+      //     arrivalTime: 25));
     } catch (e) {
       emit(HomeState.error(e.toString()));
     }
@@ -100,23 +114,61 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       //     imageUrl: 'assets/images/boy_avatar.png',
       //   ),
       // ];
-      final children = (state as _Loaded).children.isNotEmpty
-          ? (state as _Loaded).children
+      final children = (state as Loaded).children.isNotEmpty
+          ? (state as Loaded).children
           : await _fetchParentChild();
-      emit(HomeState.loaded(
-        userInfo: state.mapOrNull(loaded: (state) => state.userInfo) ??
-            _fetchUserInfo(),
-        busLocation: state.mapOrNull(loaded: (state) => state.busLocation) ??
-            BusLocation(
-                busId: "dummy",
-                position: const LatLng(0, 0),
-                estimatedArrivalTime: 0),
-        children: children,
-        trips: (state as _Loaded).trips,
-        totalTrips: state.mapOrNull(loaded: (state) => state.totalTrips) ?? 68,
-        arrivalTime:
-            state.mapOrNull(loaded: (state) => state.arrivalTime) ?? 25,
-      ));
+
+      if (state is Loaded) {
+        emit((state as Loaded).copyWith(children: children));
+      } else {
+        emit(HomeState.loaded(
+          userInfo: _fetchUserInfo(),
+          busLocation: BusLocation(
+              busId: "dummy",
+              position: const LatLng(0, 0),
+              estimatedArrivalTime: 0),
+          children: children,
+          trips: [],
+          totalTrips: 68,
+          arrivalTime: 25,
+        ));
+      }
+      // emit(HomeState.loaded(
+      //   userInfo: state is Loaded
+      //       ? state.userInfo
+      //       : _fetchUserInfo(),
+      //   busLocation: state is Loaded
+      //       ? state.busLocation
+      //       : BusLocation(
+      //       busId: "dummy",
+      //       position: const LatLng(0, 0),
+      //       estimatedArrivalTime: 0),
+      //   children: children,
+      //   trips: state is HomeStateLoaded
+      //       ? state.trips
+      //       : [],
+      //   totalTrips: state is HomeStateLoaded
+      //       ? state.totalTrips
+      //       : 68,
+      //   arrivalTime: state is HomeStateLoaded
+      //       ? state.arrivalTime
+      //       : 25,
+      // ));
+
+      // emit(HomeState.loaded(
+      //   userInfo: state.mapOrNull(loaded: (state) => state.userInfo) ??
+      //       _fetchUserInfo(),
+      //   busLocation: state.mapOrNull(loaded: (state) => state.busLocation) ??
+      //       BusLocation(
+      //           busId: "dummy",
+      //           position: const LatLng(0, 0),
+      //           estimatedArrivalTime: 0),
+      //   children: children,
+      //   trips: (state as _Loaded).trips,
+      //   totalTrips: state.mapOrNull(loaded: (state) => state.totalTrips) ?? 68,
+      //   arrivalTime:
+      //       state.mapOrNull(loaded: (state) => state.arrivalTime) ?? 25,
+      // ));
     } catch (e) {
       emit(HomeState.error(e.toString()));
     }
@@ -140,7 +192,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   User _fetchUserInfo() {
     return _getUserInfoUseCase.execute(GetUserInfoInput()).userInfo;
-
   }
 //
 // Future<List<Child>> _fetchParentChilds() async {

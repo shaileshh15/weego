@@ -1,6 +1,6 @@
 part of 'rides_bloc.dart';
 
 @freezed
-class RidesState with _$RidesState {
+sealed class RidesState with _$RidesState {
   const factory RidesState.initial() = _Initial;
 }
