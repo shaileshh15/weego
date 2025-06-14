@@ -18,7 +18,7 @@ dependencies:
   dio_cookie_manager: ^3.2.0
   connectivity_plus: ^6.1.2
   encrypted_shared_preferences: ^3.0.1
-  shared_preferences: ^2.5.1
+  shared_preferences: ^2.5.3
   tuple: ^2.0.2
   json_annotation: ^4.9.0
   injectable: ^2.5.0

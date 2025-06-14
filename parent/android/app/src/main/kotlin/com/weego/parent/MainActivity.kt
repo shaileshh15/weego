@@ -1,4 +1,4 @@
-package com.weego.parent.parent
+package com.weego.parent
 
 import io.flutter.embedding.android.FlutterActivity
 

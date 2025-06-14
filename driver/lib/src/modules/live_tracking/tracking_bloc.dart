@@ -254,8 +254,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     );
   }
 
-  Future<void> _onStartTracking(
-      _StartTracking event, Emitter<TrackingState> emit) async {
+  Future<void> _onStartTracking( _StartTracking event, Emitter<TrackingState> emit) async {
     emit(state.copyWith(socketStatus: WebSocketStatus.connecting));
 
     try {
@@ -274,10 +273,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   }
 
   // Add handler for the WebSocket status event
-  void _onSocketStatusChanged(
-      _SocketStatusChanged event,
-      Emitter<TrackingState> emit,
-      ) {
+  void _onSocketStatusChanged( _SocketStatusChanged event, Emitter<TrackingState> emit, ) {
     emit(state.copyWith(socketStatus: event.status));
   }
 

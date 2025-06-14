@@ -1,10 +1,10 @@
 # melos_managed_dependency_overrides: initializer,shared,data,domain,resources
 dependency_overrides:
-  async: 2.11.0
-  data:
-    path: ../data
-  domain:
-    path: ../domain
+#  async: 2.11.0
+#  data:
+#    path: ../data
+#  domain:
+#    path: ../domain
   intl: 0.19.0
-  resources:
-    path: ../resources
+#  resources:
+#    path: ../resources

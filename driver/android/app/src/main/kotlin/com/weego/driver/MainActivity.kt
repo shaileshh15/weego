@@ -1,4 +1,4 @@
-package com.weego.driver.driver
+package com.weego.driver
 
 import io.flutter.embedding.android.FlutterActivity
 

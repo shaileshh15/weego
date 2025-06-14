@@ -44,6 +44,7 @@ class VehicleTrackingRepositoryImpl
         // Send data to WebSocket
         _webSocketDataSource.sendMessage(jsonEncode(message));
         logD("Location sent to WebSocket: ${location.latitude}, ${location.longitude}");
+        return null;
       });
   }
 
@@ -63,6 +64,7 @@ class VehicleTrackingRepositoryImpl
           logD("Error parsing JSON string: $e");
         }
       }
+      logE("Data $data");
       return null;
     });
   }
