@@ -5,7 +5,7 @@ import '../../../domain.dart';
 
 part 'clear_current_user_data_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class ClearCurrentUserDataUseCase
     extends BaseFutureUseCase<ClearCurrentUserDataInput, ClearCurrentUserDataOutput> {
   const ClearCurrentUserDataUseCase(this._repository);

@@ -120,6 +120,69 @@ class __$StartRideCopyWithImpl<$Res> implements _$StartRideCopyWith<$Res> {
 }
 
 /// @nodoc
+
+class _ExpandTrip implements TripSummaryEvent {
+  const _ExpandTrip(this.index);
+
+  final int index;
+
+  /// Create a copy of TripSummaryEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ExpandTripCopyWith<_ExpandTrip> get copyWith =>
+      __$ExpandTripCopyWithImpl<_ExpandTrip>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _ExpandTrip &&
+            (identical(other.index, index) || other.index == index));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, index);
+
+  @override
+  String toString() {
+    return 'TripSummaryEvent.expandTrip(index: $index)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ExpandTripCopyWith<$Res>
+    implements $TripSummaryEventCopyWith<$Res> {
+  factory _$ExpandTripCopyWith(
+          _ExpandTrip value, $Res Function(_ExpandTrip) _then) =
+      __$ExpandTripCopyWithImpl;
+  @useResult
+  $Res call({int index});
+}
+
+/// @nodoc
+class __$ExpandTripCopyWithImpl<$Res> implements _$ExpandTripCopyWith<$Res> {
+  __$ExpandTripCopyWithImpl(this._self, this._then);
+
+  final _ExpandTrip _self;
+  final $Res Function(_ExpandTrip) _then;
+
+  /// Create a copy of TripSummaryEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? index = null,
+  }) {
+    return _then(_ExpandTrip(
+      null == index
+          ? _self.index
+          : index // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
 mixin _$TripSummaryState {
   @override
   bool operator ==(Object other) {
@@ -208,20 +271,22 @@ class Loaded implements TripSummaryState {
   const Loaded(
       {required this.driverName,
       required this.busId,
-      required final List<Ride> trips,
-      required this.currentLocation})
+      required final List<Trip> trips,
+      required this.currentLocation,
+      required this.expandedTripIndex})
       : _trips = trips;
 
   final String driverName;
   final String busId;
-  final List<Ride> _trips;
-  List<Ride> get trips {
+  final List<Trip> _trips;
+  List<Trip> get trips {
     if (_trips is EqualUnmodifiableListView) return _trips;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_trips);
   }
 
   final LatLng currentLocation;
+  final int expandedTripIndex;
 
   /// Create a copy of TripSummaryState
   /// with the given fields replaced by the non-null parameter values.
@@ -240,16 +305,23 @@ class Loaded implements TripSummaryState {
             (identical(other.busId, busId) || other.busId == busId) &&
             const DeepCollectionEquality().equals(other._trips, _trips) &&
             (identical(other.currentLocation, currentLocation) ||
-                other.currentLocation == currentLocation));
+                other.currentLocation == currentLocation) &&
+            (identical(other.expandedTripIndex, expandedTripIndex) ||
+                other.expandedTripIndex == expandedTripIndex));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, driverName, busId,
-      const DeepCollectionEquality().hash(_trips), currentLocation);
+  int get hashCode => Object.hash(
+      runtimeType,
+      driverName,
+      busId,
+      const DeepCollectionEquality().hash(_trips),
+      currentLocation,
+      expandedTripIndex);
 
   @override
   String toString() {
-    return 'TripSummaryState.loaded(driverName: $driverName, busId: $busId, trips: $trips, currentLocation: $currentLocation)';
+    return 'TripSummaryState.loaded(driverName: $driverName, busId: $busId, trips: $trips, currentLocation: $currentLocation, expandedTripIndex: $expandedTripIndex)';
   }
 }
 
@@ -262,8 +334,9 @@ abstract mixin class $LoadedCopyWith<$Res>
   $Res call(
       {String driverName,
       String busId,
-      List<Ride> trips,
-      LatLng currentLocation});
+      List<Trip> trips,
+      LatLng currentLocation,
+      int expandedTripIndex});
 }
 
 /// @nodoc
@@ -281,6 +354,7 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
     Object? busId = null,
     Object? trips = null,
     Object? currentLocation = null,
+    Object? expandedTripIndex = null,
   }) {
     return _then(Loaded(
       driverName: null == driverName
@@ -294,11 +368,15 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
       trips: null == trips
           ? _self._trips
           : trips // ignore: cast_nullable_to_non_nullable
-              as List<Ride>,
+              as List<Trip>,
       currentLocation: null == currentLocation
           ? _self.currentLocation
           : currentLocation // ignore: cast_nullable_to_non_nullable
               as LatLng,
+      expandedTripIndex: null == expandedTripIndex
+          ? _self.expandedTripIndex
+          : expandedTripIndex // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }

@@ -129,6 +129,55 @@ class DashboardRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [DriverProfilePage]
+class DriverProfileRoute extends PageRouteInfo<DriverProfileRouteArgs> {
+  DriverProfileRoute({
+    Key? key,
+    required int driverId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          DriverProfileRoute.name,
+          args: DriverProfileRouteArgs(key: key, driverId: driverId),
+          initialChildren: children,
+        );
+
+  static const String name = 'DriverProfileRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<DriverProfileRouteArgs>();
+      return WrappedRoute(
+        child: DriverProfilePage(key: args.key, driverId: args.driverId),
+      );
+    },
+  );
+}
+
+class DriverProfileRouteArgs {
+  const DriverProfileRouteArgs({this.key, required this.driverId});
+
+  final Key? key;
+
+  final int driverId;
+
+  @override
+  String toString() {
+    return 'DriverProfileRouteArgs{key: $key, driverId: $driverId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DriverProfileRouteArgs) return false;
+    return key == other.key && driverId == other.driverId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ driverId.hashCode;
+}
+
+/// generated route for
 /// [HomePage]
 class HomeRoute extends PageRouteInfo<void> {
   const HomeRoute({List<PageRouteInfo>? children})

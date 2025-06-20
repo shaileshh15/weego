@@ -21,7 +21,7 @@ class RidesPage extends StatelessWidget
     implements AutoRouteWrapper {
   RidesPage({super.key});
 
-  final tableController = PagedDataTableController<String, Ride>();
+  final tableController = PagedDataTableController<String, Trip>();
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class RidesPage extends StatelessWidget
 
             // rowColor: (index) => index.isEven ? Colors.purple[50] : null,
           ),
-          child: PagedDataTable<String, Ride>(
+          child: PagedDataTable<String, Trip>(
             controller: tableController,
             initialPageSize: PagingConstants.itemsPerPage,
             configuration: const PagedDataTableConfiguration(),
@@ -62,13 +62,13 @@ class RidesPage extends StatelessWidget
                       );
 
               return switch (newState) {
-                Loaded(:final PaginatedList<Ride> rides) => (
+                Loaded(:final PaginatedList<Trip> rides) => (
                     rides.items,
                     rides.nextPageToken
                   ),
-                Error(message: _) => (List<Ride>.empty(), null),
-                Empty _ => (List<Ride>.empty(), null),
-                _ => (List<Ride>.empty(), null),
+                Error(message: _) => (List<Trip>.empty(), null),
+                Empty _ => (List<Trip>.empty(), null),
+                _ => (List<Trip>.empty(), null),
               };
             },
             filterBarChild: Flexible(

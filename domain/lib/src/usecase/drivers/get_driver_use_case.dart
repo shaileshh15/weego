@@ -7,7 +7,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_driver_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetDriverUseCase
     extends BaseFutureUseCase<GetDriverInput, GetDriverOutput> {
   const GetDriverUseCase(this._repository);

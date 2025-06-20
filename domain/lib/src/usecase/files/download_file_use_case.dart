@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 
 part 'download_file_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class DownloadFileUseCase
     extends BaseFutureUseCase<DownloadFileInput, DownloadFileOutput> {
   const DownloadFileUseCase(this._repository);

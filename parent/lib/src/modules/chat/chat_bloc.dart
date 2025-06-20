@@ -6,7 +6,7 @@ part 'chat_event.dart';
 part 'chat_state.dart';
 part 'chat_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
   ChatBloc() : super(const ChatState.initial()) {
     on<ChatEvent>((event, emit) {

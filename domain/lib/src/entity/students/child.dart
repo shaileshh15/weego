@@ -1,4 +1,5 @@
-import 'package:domain/domain.dart';
+import 'package:domain/src/entity/rides/trip.dart';
+import 'package:domain/src/entity/students/student_info.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'child.freezed.dart';
@@ -11,6 +12,8 @@ sealed class Child with _$Child {
     @JsonKey(name: 'boarded_at') @Default('') String boardedAt,
     @JsonKey(name: 'dropped_off_at') @Default('') String droppedOffAt,
     @JsonKey(name: 'student') StudentInfo? student,
+    @JsonKey(name: 'pickup_stop') TripStop? pickupStop,
+    @JsonKey(name: 'drop_off_stop') TripStop? dropOffStop,
     @JsonKey(name: 'trip') Trip? trip,
     @JsonKey(name: 'trip_stop') TripStop? tripStop,
   }) = _Child;
@@ -32,23 +35,23 @@ sealed class TripStop with _$TripStop {
   factory TripStop.fromJson(Map<String, Object?> json) => _$TripStopFromJson(json);
 }
 
-@freezed
-sealed class Trip with _$Trip {
-  const factory Trip({
-    @JsonKey(name: 'id') @Default(0) int id,
-    @JsonKey(name: 'trip_type') @Default('') String tripType,
-    @JsonKey(name: 'status') @Default('') String status,
-    @JsonKey(name: 'scheduled_at') @Default('') String scheduledAt,
-    @JsonKey(name: 'started_at') @Default('') String startedAt,
-    @JsonKey(name: 'ended_at') @Default('') String endedAt,
-    @JsonKey(name: 'start_latitude') @Default('') String startLatitude,
-    @JsonKey(name: 'start_longitude') @Default('') String startLongitude,
-    @JsonKey(name: 'end_latitude') @Default('') String endLatitude,
-    @JsonKey(name: 'end_longitude') @Default('') String endLongitude,
-  }) = _Trip;
-
-  factory Trip.fromJson(Map<String, Object?> json) => _$TripFromJson(json);
-}
+// @freezed
+// sealed class Trip with _$Trip {
+//   const factory Trip({
+//     @JsonKey(name: 'id') @Default(0) int id,
+//     @JsonKey(name: 'trip_type') @Default('') String tripType,
+//     @JsonKey(name: 'status') @Default('') String status,
+//     @JsonKey(name: 'scheduled_at') @Default('') String scheduledAt,
+//     @JsonKey(name: 'started_at') @Default('') String startedAt,
+//     @JsonKey(name: 'ended_at') @Default('') String endedAt,
+//     @JsonKey(name: 'start_latitude') @Default('') String startLatitude,
+//     @JsonKey(name: 'start_longitude') @Default('') String startLongitude,
+//     @JsonKey(name: 'end_latitude') @Default('') String endLatitude,
+//     @JsonKey(name: 'end_longitude') @Default('') String endLongitude,
+//   }) = _Trip;
+//
+//   factory Trip.fromJson(Map<String, Object?> json) => _$TripFromJson(json);
+// }
 //
 // @freezed
 // class Student with _$Student {

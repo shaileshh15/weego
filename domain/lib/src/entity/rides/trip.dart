@@ -1,13 +1,13 @@
 import 'package:domain/domain.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'ride.freezed.dart';
+part 'trip.freezed.dart';
 
-part 'ride.g.dart';
+part 'trip.g.dart';
 
 @freezed
-sealed class Ride with _$Ride {
-  const factory Ride({
+sealed class Trip with _$Trip {
+  const factory Trip({
     @JsonKey(name: 'id') @Default(0) int id,
     @JsonKey(name: 'trip_type') @Default('') String tripType,
     @JsonKey(name: 'status') @Default('') String status,
@@ -27,10 +27,10 @@ sealed class Ride with _$Ride {
     String? timing,
   }) = _Ride;
 
-  factory Ride.fromJson(Map<String, Object?> json) => _$RideFromJson(json);
+  factory Trip.fromJson(Map<String, Object?> json) => _$RideFromJson(json);
 }
 
-extension RideInfoExtension on Ride {
+extension TripInfoExtension on Trip {
   // Custom toJson with condition
   Map<String, dynamic> toFilteredJson({bool ignoreId = false}) {
     final data = toJson();

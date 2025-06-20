@@ -164,7 +164,7 @@ class Loaded implements HomeState {
       {required this.userInfo,
       required this.busLocation,
       required final List<Child> children,
-      required final List<Trip> trips,
+      required final List<Child> trips,
       required this.totalTrips,
       required this.arrivalTime})
       : _children = children,
@@ -179,8 +179,8 @@ class Loaded implements HomeState {
     return EqualUnmodifiableListView(_children);
   }
 
-  final List<Trip> _trips;
-  List<Trip> get trips {
+  final List<Child> _trips;
+  List<Child> get trips {
     if (_trips is EqualUnmodifiableListView) return _trips;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_trips);
@@ -238,7 +238,7 @@ abstract mixin class $LoadedCopyWith<$Res> implements $HomeStateCopyWith<$Res> {
       {User userInfo,
       BusLocation busLocation,
       List<Child> children,
-      List<Trip> trips,
+      List<Child> trips,
       int totalTrips,
       int arrivalTime});
 
@@ -280,7 +280,7 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
       trips: null == trips
           ? _self._trips
           : trips // ignore: cast_nullable_to_non_nullable
-              as List<Trip>,
+              as List<Child>,
       totalTrips: null == totalTrips
           ? _self.totalTrips
           : totalTrips // ignore: cast_nullable_to_non_nullable

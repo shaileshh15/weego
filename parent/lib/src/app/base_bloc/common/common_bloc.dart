@@ -9,7 +9,7 @@ import '../base_bloc.dart';
 import 'common_event.dart';
 import 'common_state.dart';
 
-@Injectable()
+@injectable
 class CommonBloc extends BaseBloc<CommonEvent, CommonState> {
   CommonBloc(this._clearCurrentUserDataUseCase) : super(CommonState()) {
     on<LoadingVisibilityEmitted>(

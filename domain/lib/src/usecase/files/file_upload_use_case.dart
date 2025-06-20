@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 
 part 'file_upload_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class FileUploadUseCase
     extends BaseFutureUseCase<FileUploadInput, FileUploadOutput> {
   const FileUploadUseCase(this._repository);

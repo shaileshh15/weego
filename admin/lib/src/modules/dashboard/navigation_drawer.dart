@@ -39,21 +39,20 @@ class NavigationDrawer extends StatelessWidget with LogMixin {
             isActive: activeIndex == 0,
             onTap: () => _handleItemTap(context, 0),
           ),
-
-          // Vehicle Tracking
+          // Students
           buildNavItem(
             context: context,
-            icon: Assets.icons.routes,
-            title: S.current.rides,
+            icon: Assets.icons.students,
+            title: S.current.students,
             isActive: activeIndex == 1,
             onTap: () => _handleItemTap(context, 1),
           ),
 
-          // Routes
+          // Vehicle
           buildNavItem(
             context: context,
-            icon: Assets.icons.rides,
-            title: S.current.routes,
+            icon: Assets.icons.vehicles,
+            title: S.current.vehicle,
             isActive: activeIndex == 2,
             onTap: () => _handleItemTap(context, 2),
           ),
@@ -67,22 +66,40 @@ class NavigationDrawer extends StatelessWidget with LogMixin {
             onTap: () => _handleItemTap(context, 3),
           ),
 
-          // Students
+          // Vehicle Tracking
           buildNavItem(
             context: context,
-            icon: Assets.icons.students,
-            title: S.current.students,
+            icon: Assets.icons.routes,
+            title: S.current.rides,
             isActive: activeIndex == 4,
             onTap: () => _handleItemTap(context, 4),
           ),
 
-          // Vehicle
+          // Routes
+          buildNavItem(
+            context: context,
+            icon: Assets.icons.rides,
+            title: S.current.routes,
+            isActive: activeIndex == 5,
+            onTap: () => _handleItemTap(context, 5),
+          ),
+
+          // Grade
           buildNavItem(
             context: context,
             icon: Assets.icons.vehicles,
-            title: S.current.vehicle,
-            isActive: activeIndex == 5,
-            onTap: () => _handleItemTap(context, 5),
+            title: S.current.grade,
+            isActive: activeIndex == 6,
+            onTap: () => _handleItemTap(context, 6),
+          ),
+
+          // Attendee
+          buildNavItem(
+            context: context,
+            icon: Assets.icons.vehicles,
+            title: S.current.attendee,
+            isActive: activeIndex == 7,
+            onTap: () => _handleItemTap(context, 7),
           ),
 
           // Reports
@@ -90,8 +107,8 @@ class NavigationDrawer extends StatelessWidget with LogMixin {
             context: context,
             icon: Assets.icons.reports,
             title: S.current.reports,
-            isActive: activeIndex == 6,
-            onTap: () => _handleItemTap(context, 6),
+            isActive: activeIndex == 8,
+            onTap: () => _handleItemTap(context, 8),
           ),
 
           // Configuration
@@ -99,8 +116,8 @@ class NavigationDrawer extends StatelessWidget with LogMixin {
             context: context,
             icon: Assets.icons.settings,
             title: S.current.configuration,
-            isActive: activeIndex == 7,
-            onTap: () => _handleItemTap(context, 7),
+            isActive: activeIndex == 9,
+            onTap: () => _handleItemTap(context, 9),
           ),
 
           SizedBox(height: 24),
@@ -123,8 +140,8 @@ class NavigationDrawer extends StatelessWidget with LogMixin {
             context: context,
             icon: Assets.icons.qa,
             title: S.current.qa,
-            isActive: activeIndex == 8,
-            onTap: () => _handleItemTap(context, 8),
+            isActive: activeIndex == 10,
+            onTap: () => _handleItemTap(context, 10),
           ),
 
           // Support
@@ -132,8 +149,8 @@ class NavigationDrawer extends StatelessWidget with LogMixin {
             context: context,
             icon: Assets.icons.support,
             title: S.current.support,
-            isActive: activeIndex == 9,
-            onTap: () => _handleItemTap(context, 9),
+            isActive: activeIndex == 11,
+            onTap: () => _handleItemTap(context, 11),
           ),
         ],
       ),
@@ -185,18 +202,65 @@ class ExtendedNavigationDrawer extends StatelessWidget with LogMixin {
                       },
                       isCollapsed: state.navBarCollapsed,
                     ),
+                    // Students
+                    buildNavItem(
+                      context: context,
+                      icon: Assets.icons.students,
+                      title: S.current.students,
+                      isActive: activeIndex == 1,
+                      onTap: () {
+                        context
+                            .read<DashboardBloc>()
+                            .add(DashboardEvent.started(S.current.students));
+                        tabsRouter.setActiveIndex(1);
+                        // logD("current Path from students ${context.router.currentPath}");
+                        // logD("current Path from students tabsRouter ${tabsRouter.currentPath}");
+                        // logD("current Path from students tabsRouter ${tabsRouter.stack}");
+                      },
+                      isCollapsed: state.navBarCollapsed,
+                    ),
+
+                    // Vehicle
+                    buildNavItem(
+                      context: context,
+                      icon: Assets.icons.vehicles,
+                      title: S.current.vehicle,
+                      isActive: activeIndex == 2,
+                      onTap: () {
+                        context
+                            .read<DashboardBloc>()
+                            .add(DashboardEvent.started(S.current.vehicle));
+                        tabsRouter.setActiveIndex(2);
+                      },
+                      isCollapsed: state.navBarCollapsed,
+                    ),
+
+                    // Drivers
+                    buildNavItem(
+                      context: context,
+                      icon: Assets.icons.drivers,
+                      title: S.current.drivers,
+                      isActive: activeIndex == 3,
+                      onTap: () {
+                        context
+                            .read<DashboardBloc>()
+                            .add(DashboardEvent.started(S.current.drivers));
+                        tabsRouter.setActiveIndex(3);
+                      },
+                      isCollapsed: state.navBarCollapsed,
+                    ),
 
                     // Ride
                     buildNavItem(
                       context: context,
                       icon: Assets.icons.routes,
                       title: S.current.rides,
-                      isActive: activeIndex == 1,
+                      isActive: activeIndex == 4,
                       onTap: () {
                         context
                             .read<DashboardBloc>()
                             .add(DashboardEvent.started(S.current.rides));
-                        tabsRouter.setActiveIndex(1);
+                        tabsRouter.setActiveIndex(4);
                       },
                       isCollapsed: state.navBarCollapsed,
                     ),
@@ -218,63 +282,17 @@ class ExtendedNavigationDrawer extends StatelessWidget with LogMixin {
                       context: context,
                       icon: Assets.icons.rides,
                       title: S.current.routes,
-                      isActive: activeIndex == 2,
-                      onTap: () {
-                        context
-                            .read<DashboardBloc>()
-                            .add(DashboardEvent.started(S.current.routes));
-                        tabsRouter.setActiveIndex(2);
-                      },
-                      isCollapsed: state.navBarCollapsed,
-                    ),
-
-                    // Drivers
-                    buildNavItem(
-                      context: context,
-                      icon: Assets.icons.drivers,
-                      title: S.current.drivers,
-                      isActive: activeIndex == 3,
-                      onTap: () {
-                        context
-                            .read<DashboardBloc>()
-                            .add(DashboardEvent.started(S.current.drivers));
-                        tabsRouter.setActiveIndex(3);
-                      },
-                      isCollapsed: state.navBarCollapsed,
-                    ),
-
-                    // Students
-                    buildNavItem(
-                      context: context,
-                      icon: Assets.icons.students,
-                      title: S.current.students,
-                      isActive: activeIndex == 4,
-                      onTap: () {
-                        context
-                            .read<DashboardBloc>()
-                            .add(DashboardEvent.started(S.current.students));
-                        tabsRouter.setActiveIndex(4);
-                        // logD("current Path from students ${context.router.currentPath}");
-                        // logD("current Path from students tabsRouter ${tabsRouter.currentPath}");
-                        // logD("current Path from students tabsRouter ${tabsRouter.stack}");
-                      },
-                      isCollapsed: state.navBarCollapsed,
-                    ),
-
-                    // Vehicle
-                    buildNavItem(
-                      context: context,
-                      icon: Assets.icons.vehicles,
-                      title: S.current.vehicle,
                       isActive: activeIndex == 5,
                       onTap: () {
                         context
                             .read<DashboardBloc>()
-                            .add(DashboardEvent.started(S.current.vehicle));
+                            .add(DashboardEvent.started(S.current.routes));
                         tabsRouter.setActiveIndex(5);
                       },
                       isCollapsed: state.navBarCollapsed,
                     ),
+
+
 
                     buildNavItem(
                       context: context,

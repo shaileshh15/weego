@@ -8,7 +8,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_user_token_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetUserTokenUseCase extends BaseFutureUseCase<GetUserTokenInput, GetUserTokenOutput> {
   const GetUserTokenUseCase(this._repository);
   final Repository _repository;

@@ -58,6 +58,9 @@ class ExceptionHandler {
       case AppExceptionType.firebase:
         // TODO: Handle this case.
         throw UnimplementedError();
+      case AppExceptionType.stream:
+        // TODO: Handle this case.
+        throw UnimplementedError();
     }
   }
 

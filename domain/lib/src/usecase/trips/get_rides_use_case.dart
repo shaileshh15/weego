@@ -5,10 +5,10 @@ import 'package:injectable/injectable.dart';
 
 part 'get_rides_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetRidesUseCase extends BaseFutureUseCase<GetRidesInput, GetRidesOutput> {
   const GetRidesUseCase(this._repository);
-  final RidesRepository _repository;
+  final TripsRepository _repository;
 
   @protected
   @override
@@ -36,7 +36,7 @@ abstract class GetRidesOutput extends BaseOutput with _$GetRidesOutput {
   const GetRidesOutput._();
 
   const factory GetRidesOutput({
-    @Default([]) List<Ride> rides,
+    @Default([]) List<Trip> rides,
     String? nextPageToken,
   }) = _GetRidesOutput;
 }

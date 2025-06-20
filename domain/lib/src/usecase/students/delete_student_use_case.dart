@@ -9,7 +9,7 @@ import 'package:injectable/injectable.dart';
 
 part 'delete_student_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class DeleteStudentUseCase extends BaseFutureUseCase<DeleteStudentInput, DeleteStudentOutput> {
   const DeleteStudentUseCase(this._repository);
   final StudentsRepository _repository;

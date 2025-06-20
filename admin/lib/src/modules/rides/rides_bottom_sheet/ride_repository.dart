@@ -1,13 +1,13 @@
 import 'package:domain/domain.dart';
 
 class RideRepository {
-  Future<Ride> getRideDetails(String rideId) async {
+  Future<Trip> getRideDetails(String rideId) async {
     // Here would be API call to fetch ride details
     // For now, we'll return mock data
     await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
 
     // Mock data based on the screenshot
-    return Ride(
+    return Trip(
       id: 39,
       // routeNumber: '0009-3',
       // date: DateTime(2025, 3, 21),

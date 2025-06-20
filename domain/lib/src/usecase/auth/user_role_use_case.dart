@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'user_role_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class UserRoleUseCase extends BaseSyncUseCase<UserRoleInput, UserRoleOutput> {
   const UserRoleUseCase(this._repository);
 

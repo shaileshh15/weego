@@ -9,8 +9,8 @@ class HomeState with _$HomeState {
     required String busId,
     required int completedTrips,
     required double rating,
-    Ride? todayRide,
-    Ride? upcomingRide,
+    Trip? todayRide,
+    Trip? upcomingRide,
   }) = Loaded;
   const factory HomeState.error({required String message}) = Error;
 }

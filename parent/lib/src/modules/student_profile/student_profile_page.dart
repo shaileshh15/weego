@@ -25,7 +25,7 @@ class StudentProfilePage extends StatelessWidget
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
       create: (context) => GetIt.instance.get<StudentProfileBloc>()
-        ..add(StudentProfileEvent.loadStudentProfile(0, student)),
+        ..add(StudentProfileEvent.loadStudentProfile(studentId, student)),
       child: this,
     );
   }
@@ -241,7 +241,7 @@ class _LoadedProfileView extends StatelessWidget {
                       color: Colors.white, strokeWidth: 2),
                 )
               : const Text(
-                  'Child absence notification',
+                  'Child absence',
                   style: TextStyle(fontSize: 16),
                 ),
         );

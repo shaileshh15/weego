@@ -3,7 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
 class BusCard extends StatelessWidget {
-  final Ride trip;
+  final Trip trip;
 
   const BusCard({super.key, required this.trip});
 

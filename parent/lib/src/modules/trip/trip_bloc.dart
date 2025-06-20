@@ -11,7 +11,7 @@ part 'trip_state.dart';
 
 part 'trip_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class TripBloc extends Bloc<TripEvent, TripState> {
   TripBloc(this._getRideUseCase, this._getParentChildrenUseCase)
       : super(const TripState.initial()) {
@@ -36,7 +36,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     try {
       final children =
           await _getParentChildrenUseCase.execute(GetParentChildrenInput(
-        status: Status.scheduled,
+        status: [Status.scheduled, Status.started],
         perPage: 10,
         page: 1,
       ));

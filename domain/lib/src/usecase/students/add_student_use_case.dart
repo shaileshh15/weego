@@ -10,7 +10,7 @@ import 'package:injectable/injectable.dart';
 
 part 'add_student_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class AddStudentUseCase extends BaseFutureUseCase<AddStudentInput, AddStudentOutput> {
   const AddStudentUseCase(this._repository);
   final StudentsRepository _repository;

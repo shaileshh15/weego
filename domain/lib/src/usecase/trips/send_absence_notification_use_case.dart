@@ -5,10 +5,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'send_absence_notification_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class SendAbsenceNotificationUseCase extends BaseFutureUseCase<SendAbsenceNotificationInput, SendAbsenceNotificationOutput> {
   const SendAbsenceNotificationUseCase(this._repository);
-  final RidesRepository _repository;
+  final TripsRepository _repository;
 
   @protected
   @override

@@ -5,7 +5,7 @@ import '../../domain.dart';
 
 part 'load_initial_resource_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class LoadInitialResourceUseCase
     extends BaseSyncUseCase<LoadInitialResourceInput, LoadInitialResourceOutput> {
   const LoadInitialResourceUseCase();

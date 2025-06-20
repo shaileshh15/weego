@@ -6,7 +6,7 @@ part 'rides_event.dart';
 part 'rides_state.dart';
 part 'rides_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class RidesBloc extends Bloc<RidesEvent, RidesState> {
   RidesBloc() : super(const RidesState.initial()) {
     on<RidesEvent>((event, emit) {

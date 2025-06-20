@@ -87,12 +87,12 @@ class RepositoryImpl with LogMixin implements Repository {
   @override
   Future<void> forgot_password(String email) async {
     logD("Start Forgot Password API");
-    // final response = await _appApiService.forgotPassword(email);
-    // logD("Response received ${{}}");
+    final response = await _appApiService.forgotPassword(email);
+    logD("Response received ${{}}");
     // if (response.data != null) {
     //   await _saveTokenAndUser(response.data!);
     // }
-    // logD("isLoggedIn $isLoggedIn");
+    logD("isLoggedIn $isLoggedIn");
   }
 
   @override

@@ -49,7 +49,7 @@ class DriversRepositoryImpl with LogMixin implements DriversRepository {
 
   @override
   Future<PagedList<RideDetail>> fetchAllTripForDriver(
-      int? driverId, Status? filterStatus, int page, int perPage) async {
+      int? driverId, List<Status>? filterStatus, int page, int perPage) async {
     final output = await _appApiService.fetchAllTripForDriver(
         driverId, filterStatus, page, perPage);
     return PagedList(
@@ -62,8 +62,8 @@ class DriversRepositoryImpl with LogMixin implements DriversRepository {
   }
 
   @override
-  Future<PagedList<Ride>> fetchCurrentDriverTrips(
-     Status? filterStatus, int page, int perPage) async {
+  Future<PagedList<Trip>> fetchCurrentDriverTrips(
+      List<Status>? filterStatus, int page, int perPage) async {
     final output = await _appApiService.fetchCurrentDriverTrips(filterStatus, page, perPage);
     return PagedList(
         data: output.data ?? [],

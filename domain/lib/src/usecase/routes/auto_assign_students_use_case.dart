@@ -7,7 +7,7 @@ import 'package:injectable/injectable.dart';
 
 part 'auto_assign_students_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class AutoAssignStudentsUseCase
     extends BaseFutureUseCase<AutoAssignStudentsInput, AutoAssignStudentsOutput> {
   const AutoAssignStudentsUseCase(this._repository);

@@ -11,4 +11,5 @@ enum AppExceptionType {
   uncaught,
   validation,
   firebase,
+  stream,
 }

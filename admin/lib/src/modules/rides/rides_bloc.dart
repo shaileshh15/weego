@@ -25,7 +25,7 @@ class RidesBloc extends Bloc<RidesEvent, RidesState> {
   final GetRidesUseCase _getRidesUseCase;
   final GetGradesUseCase _getGradesUseCase;
   final UserRoleUseCase _roleUseCase;
-  Iterable<Ride> query = [];
+  Iterable<Trip> query = [];
 
   _fetchAllRides(_FetchAllRides e, Emitter<RidesState> emit) async {
     return runBlocCatching(action: () async {

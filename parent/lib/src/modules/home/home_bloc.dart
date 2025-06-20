@@ -13,8 +13,8 @@ part 'home_state.dart';
 
 part 'home_bloc.freezed.dart';
 
-@Injectable()
-class HomeBloc extends Bloc<HomeEvent, HomeState> {
+@injectable
+class HomeBloc extends Bloc<HomeEvent, HomeState>  with LogMixin {
   HomeBloc(this._getParentChildrenUseCase, this._roleUseCase,
       this._getStudentsUseCase, this._getUserInfoUseCase)
       : super(const HomeState.initial()) {
@@ -31,8 +31,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   late final ExceptionMessageMapper exceptionMessageMapper;
   Iterable<StudentInfo> query = [];
 
-  _onStarted(_Started event, Emitter<HomeState> emit) async {
-    // emit(const HomeState.loading());
+  void _onStarted(_Started event, Emitter<HomeState> emit) async {
+    emit(const HomeState.loading());
     final busLocation = BusLocation(
       busId: '1489',
       position: const LatLng(28.6139, 77.2090),
@@ -47,7 +47,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         userInfo: userInfo,
         busLocation: busLocation,
         children: tripsWithStudents.distinctBy((child) => child.student?.id),
-        trips: tripsWithStudents.map((e) => e.trip).whereType<Trip>().toList(),
+        trips: tripsWithStudents,
         totalTrips: 68,
         arrivalTime: 25));
   }
@@ -169,8 +169,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       //   arrivalTime:
       //       state.mapOrNull(loaded: (state) => state.arrivalTime) ?? 25,
       // ));
-    } catch (e) {
-      emit(HomeState.error(e.toString()));
+    } on AppException catch (e) {
+      emit(HomeState.error(exceptionMessageMapper.map(e)));
     }
   }
 
@@ -186,7 +186,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<List<Child>> _fetchParentChild() async {
     final response = await _getParentChildrenUseCase.execute(
         GetParentChildrenInput(
-            status: Status.scheduled, page: 1, perPage: 100));
+            status: [Status.scheduled, Status.started, Status.ended], page: 1, perPage: 100));
     return response.children;
   }
 

@@ -95,7 +95,7 @@ class UploadArea extends StatelessWidget {
 
   void _downloadSampleFile(BuildContext context, String fileType) {
     // Implementation for downloading sample file would go here
-   // context.read<FileUploadBloc>().add(FileUploadEvent.downloadFile());
+    context.read<FileUploadBloc>().add(FileUploadEvent.downloadFile());
   }
 }
 

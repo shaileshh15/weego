@@ -9,7 +9,7 @@ import '../../../domain.dart';
 
 part 'save_session_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class SaveSessionUseCase
     extends BaseFutureUseCase<SaveSessionUseCaseInput, SaveSessionUseCaseOutput> {
   const SaveSessionUseCase(this._repository);

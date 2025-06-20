@@ -39,7 +39,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           const GetUserInfoInput());
       final completedTrips = await _getCurrentDriverTripUseCase.execute(
           GetCurrentDriverTripInput(
-              status: Status.ended, page: 1, perPage: 100));
+              status: [Status.ended], page: 1, perPage: 100));
       // final rating = await driverRepository.getDriverRating();
       // final todayRide = await rideRepository.getTodayRide();
       // final upcomingRide = await rideRepository.getUpcomingRide();
@@ -52,8 +52,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         todayRide: null,
         upcomingRide: null,
       ));
-    } catch (e) {
-      emit(HomeState.error(message: e.toString()));
+    } on AppException catch (e) {
+      emit(HomeState.error(message: exceptionMessageMapper.map(e)));
     }
   }
 }

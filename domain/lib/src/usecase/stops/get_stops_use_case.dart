@@ -5,11 +5,11 @@ import 'package:injectable/injectable.dart';
 
 part 'get_stops_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetStopsUseCase extends BaseFutureUseCase<GetStopsInput, GetStopsOutput> {
   const GetStopsUseCase(this._repository);
 
-  final RidesRepository _repository;
+  final TripsRepository _repository;
 
   @protected
   @override

@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'verification_code_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class VerificationCodeUseCase
     extends BaseFutureUseCase<VerificationCodeInput, VerificationCodeOutput> {
   const VerificationCodeUseCase(this._repository);

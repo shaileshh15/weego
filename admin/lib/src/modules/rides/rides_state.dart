@@ -4,7 +4,7 @@ part of 'rides_bloc.dart';
 sealed class RidesState with _$RidesState {
   const factory RidesState.initial() = Initial;
 
-  const factory RidesState.loaded(PaginatedList<Ride> rides) =
+  const factory RidesState.loaded(PaginatedList<Trip> rides) =
   Loaded;
 
   const factory RidesState.error(String message) = Error;

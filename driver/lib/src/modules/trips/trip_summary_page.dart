@@ -40,7 +40,8 @@ class TripSummaryPage extends StatelessWidget
                 :final driverName,
                 :final busId,
                 :final trips,
-                :final currentLocation
+                :final currentLocation,
+                :final expandedTripIndex
               ) =>
                 _buildAppBarTitle(driverName, busId),
               _ => _buildAppBarTitle('Loading...', 'Bus #--'),
@@ -75,6 +76,7 @@ class TripSummaryPage extends StatelessWidget
                 :final busId,
                 :final trips,
                 :final currentLocation
+              , :final expandedTripIndex
               ) =>
                 _buildLoadedView(
                   context,
@@ -82,6 +84,7 @@ class TripSummaryPage extends StatelessWidget
                   busId,
                   trips,
                   currentLocation,
+                  expandedTripIndex,
                 ),
               _ => _buildSkeletonView(),
             };
@@ -92,24 +95,12 @@ class TripSummaryPage extends StatelessWidget
   }
 
   Widget _buildAppBarTitle(String driverName, String busId) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Hey, $driverName!',
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        Text(
-          'Today\'s Routes for $busId',
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.grey,
-          ),
-        ),
-      ],
+    return Text(
+      'Hey, $driverName!',
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
     );
   }
 
@@ -122,17 +113,18 @@ class TripSummaryPage extends StatelessWidget
         'Bus #24',
         _getDummyTrips(),
         const LatLng(37.42796133580664, -122.085749655962),
+        0, // expandedTripIndex
       ),
     );
   }
 
-  List<Ride> _getDummyTrips() {
+  List<Trip> _getDummyTrips() {
     final now = DateTime.now();
     final morningTime = DateTime(now.year, now.month, now.day, 7, 45);
     final eveningTime = DateTime(now.year, now.month, now.day, 17, 45);
 
     return [
-      Ride(
+      Trip(
         id: 1,
         tripType: 'pickup',
         status: 'pending',
@@ -156,7 +148,7 @@ class TripSummaryPage extends StatelessWidget
         ),
         attendee: null,
       ),
-      Ride(
+      Trip(
         id: 2,
         tripType: 'dropoff',
         status: 'pending',
@@ -212,8 +204,8 @@ class TripSummaryPage extends StatelessWidget
     BuildContext? context,
     String driverName,
     String busId,
-    List<Ride> trips,
-    LatLng currentLocation,
+    List<Trip> trips,
+    LatLng currentLocation, int? expandedTripIndex,
   ) {
     // if (trips.isEmpty) {
     //   return context == null ? const SizedBox() : _buildEmptyView(context);
@@ -236,14 +228,20 @@ class TripSummaryPage extends StatelessWidget
           ...trips.asMap().entries.map((entry) {
             final index = entry.key;
             final trip = entry.value;
-            final isFirst = index == 0;
+            //final isFirst = index == 0;
+            final expandedIndex = expandedTripIndex ?? 0;
+            final isExpanded = index == expandedIndex;
 
             return TripCard(
               trip: trip,
-              isExpanded: isFirst,
-              isHighlighted: isFirst,
-              onTap: () {
-                // Toggle expanded logic can be implemented with BLoC
+              isExpanded: isExpanded,
+              isHighlighted: isExpanded,
+              onTap: context == null
+                  ? null
+                  : () {
+                context.read<TripSummaryBloc>().add(
+                  TripSummaryEvent.expandTrip(index),
+                );
               },
               onStartRide: context == null
                   ? null
@@ -256,7 +254,7 @@ class TripSummaryPage extends StatelessWidget
                       // );
                     },
             );
-          }).toList(),
+          }),
         ],
       ),
     );

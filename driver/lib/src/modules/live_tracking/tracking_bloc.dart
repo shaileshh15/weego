@@ -18,13 +18,16 @@ part 'tracking_state.dart';
 
 part 'tracking_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   final StartTrackingUseCase _startTrackingUseCase;
   final StopTrackingUseCase _stopTrackingUseCase;
-  final GetLocationStreamUseCase _getLocationStreamUseCase;
-  final GetRideUseCase _getTripUseCase;
+
+  // final GetLocationStreamUseCase _getLocationStreamUseCase;
+  // final GetRideUseCase _getTripUseCase;
   final GetStopsUseCase _getStopsUseCase;
+  final StartTripUseCase _startTripUseCase;
+  final EndTripUseCase _endTripUseCase;
   final GetCurrentLocationUseCase _getCurrentLocationUseCase;
 
   // Add this to the constructor parameters
@@ -35,11 +38,12 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   StreamSubscription<Location?>? _positionStreamSubscription;
 
   PolylinePoints polylinePoints = PolylinePoints();
+
   TrackingBloc(
     this._startTrackingUseCase,
     this._stopTrackingUseCase,
-    this._getLocationStreamUseCase,
-    this._getTripUseCase,
+    this._startTripUseCase,
+    this._endTripUseCase,
     this._getStopsUseCase,
     this._getDeviceLocationStreamUseCase,
     this._getCurrentLocationUseCase,
@@ -63,14 +67,11 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     Emitter<TrackingState> emit,
   ) {
     emit(state.copyWith(mapController: event.controller));
-    add(TrackingEvent.startTracking(event.tripId));
     add(TrackingEvent.fetchTripDetail(event.tripId));
   }
 
   void _onToggleDirectionMode(
-    _ToggleDirectionMode event,
-    Emitter<TrackingState> emit,
-  ) {
+      _ToggleDirectionMode event, Emitter<TrackingState> emit) {
     emit(state.copyWith(directionMode: !state.directionMode));
   }
 
@@ -79,8 +80,10 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     Emitter<TrackingState> emit,
   ) async {
     try {
+      emit(state.copyWith(isLoading: true, error: null));
       final routes =
           await _getStopsUseCase.execute(GetStopsInput(rideId: event.tripId));
+      add(TrackingEvent.startTracking(event.tripId, routes.rideDetail.status));
       // Calculate the bounds to fit all waypoints
       List<LatLng> waypoints = routes.rideDetail.stops.map((loc) {
         return LatLng(
@@ -153,13 +156,15 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
       _positionStreamSubscription = _getDeviceLocationStreamUseCase
           .execute(GetDeviceLocationStreamInput())
           .listen((location) {
+        logD("location updated");
         if (location != null) {
           // Emit the location update event
+          logD("Location updated: ${location.latitude}, ${location.longitude}");
           add(TrackingEvent.locationUpdated(location));
         }
       }, onError: (error) {
         logE("Error in position stream: $error");
-        add(TrackingEvent.errorOccurred('Location error: $error'));
+        add(TrackingEvent.errorOccurred(exceptionMessageMapper.map(error)));
       });
     } on AppException catch (error, _) {
       emit(state.copyWith(error: exceptionMessageMapper.map(error)));
@@ -182,26 +187,12 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
         throw Exception('Location permissions are denied');
       }
     }
-
     if (permission == LocationPermission.deniedForever) {
       throw Exception('Location permissions are permanently denied');
     }
-
-    // Get the current position
-
-    // Position position = await Geolocator.getCurrentPosition(
-    //     desiredAccuracy: LocationAccuracy.high);
     final output =
         await _getCurrentLocationUseCase.execute(GetCurrentLocationInput());
     return output.location;
-
-    // Location(
-    //   latitude: position.latitude.toString(),
-    //   longitude: position.longitude.toString(),
-    //   heading: position.heading.toString(),
-    //   speed: position.speed.toString(),
-    //   timestamp: DateTime.now().toIso8601String(),
-    // );
   }
 
   Set<Marker> getMarkers(RideDetail routes) {
@@ -254,41 +245,51 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     );
   }
 
-  Future<void> _onStartTracking( _StartTracking event, Emitter<TrackingState> emit) async {
+  Future<void> _onStartTracking(
+      _StartTracking event, Emitter<TrackingState> emit) async {
     emit(state.copyWith(socketStatus: WebSocketStatus.connecting));
 
     try {
+      if (event.tripStatus != "started") {
+        Location location = await _getCurrentLocation();
+        await _startTripUseCase.execute(
+            StartTripInput(tripId: event.tripeId, startLocation: location));
+      }
       // Start the tracking process
       await _startTrackingUseCase
           .execute(StartTrackingInput(vehicleId: event.tripeId));
       emit(state.copyWith(socketStatus: WebSocketStatus.connected));
-    } catch (e) {
-      add(TrackingEvent.errorOccurred(e.toString()));
-      emit(state.copyWith(
-        isLoading: false,
-        error: 'Failed to start tracking: ${e.toString()}',
-      ));
+    } on AppException catch (e) {
+      add(TrackingEvent.errorOccurred(exceptionMessageMapper.map(e)));
       add(TrackingEvent.socketStatusChanged(WebSocketStatus.disconnected));
     }
   }
 
   // Add handler for the WebSocket status event
-  void _onSocketStatusChanged( _SocketStatusChanged event, Emitter<TrackingState> emit, ) {
+  void _onSocketStatusChanged(
+    _SocketStatusChanged event,
+    Emitter<TrackingState> emit,
+  ) {
     emit(state.copyWith(socketStatus: event.status));
   }
 
-  Future<void> _onStopTracking(  _StopTracking event, Emitter<TrackingState> emit) async {
+  Future<void> _onStopTracking(
+      _StopTracking event, Emitter<TrackingState> emit) async {
     try {
-      emit(state.copyWith(socketStatus: WebSocketStatus.disconnected));
+      if (event.tripStatus == "started") {
+        //Location location = await _getCurrentLocation();
+       // await _endTripUseCase.execute(
+        //    EndTripInput(tripId: event.tripeId, endLocation: location));
+      }
       await _stopTrackingUseCase
           .execute(StopTrackingInput(tripId: event.tripeId));
       _disposeResources();
+      emit(state.copyWith(socketStatus: WebSocketStatus.disconnected));
       // await _stopTrackingUseCase.execute(StopTrackingInput(vehicleId: 0));
       // await _locationSubscription?.cancel();
       // _locationSubscription = null;
-    } catch (e) {
-      add(TrackingEvent.errorOccurred(
-          'Error stopping tracking: ${e.toString()}'));
+    } on AppException catch (e) {
+      add(TrackingEvent.errorOccurred(exceptionMessageMapper.map(e)));
     }
   }
 
@@ -436,10 +437,9 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
           // Other existing fields
         ));
       }
-    } catch (e) {
+    } on AppException catch (e) {
       logE('Error updating location on UI: $e');
-      add(TrackingEvent.errorOccurred(
-          'Error updating location: ${e.toString()}'));
+      add(TrackingEvent.errorOccurred(exceptionMessageMapper.map(e)));
     }
 
     //   // Update the state
@@ -504,7 +504,8 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     emit(state.copyWith(isLoading: false, error: event.message));
   }
 
-  double _calculateProgress( Location currentLocation, List<Location> plannedRoute) {
+  double _calculateProgress(
+      Location currentLocation, List<Location> plannedRoute) {
     if (plannedRoute.isEmpty) return 0.0;
 
     // Find the closest point in the route to the current location
@@ -529,7 +530,8 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     return closestPointIndex / (plannedRoute.length - 1);
   }
 
-  double _calculateDistance( double lat1, double lon1, double lat2, double lon2) {
+  double _calculateDistance(
+      double lat1, double lon1, double lat2, double lon2) {
     // Simple euclidean distance for demonstration
     // In a real app, use haversine formula for accurate distances
     return ((lat1 - lat2) * (lat1 - lat2) + (lon1 - lon2) * (lon1 - lon2));

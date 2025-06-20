@@ -10,7 +10,7 @@ part 'absence_state.dart';
 
 part 'absence_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class AbsenceBloc extends Bloc<AbsenceEvent, AbsenceState> {
   AbsenceBloc(this._submitAbsenceUseCase) : super(AbsenceState.initial()) {
     on<_Initialize>(_onInitialize);

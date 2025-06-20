@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_vehicles_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetVehiclesUseCase extends BaseFutureUseCase<GetVehiclesInput, GetVehiclesOutput> {
   const GetVehiclesUseCase(this._repository);
   final VehiclesRepository _repository;

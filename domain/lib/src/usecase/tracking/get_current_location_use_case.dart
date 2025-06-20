@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_current_location_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetCurrentLocationUseCase extends BaseFutureUseCase<
     GetCurrentLocationInput, GetCurrentLocationOutput> {
   const GetCurrentLocationUseCase(this._repository);

@@ -16,9 +16,10 @@ part 'authentication_bloc.freezed.dart';
 @Injectable()
 class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState>
     with LogMixin {
-  AuthenticationBloc(this._loginUseCase, this._exceptionMessageMapper)
+  AuthenticationBloc(this._loginUseCase, this._forgotPasswordUseCase)
       : super(AuthenticationState.initial()) {
-    on<AuthenticationEvent>((event, emit) async {
+     _exceptionMessageMapper = ExceptionMessageMapper();
+     on<AuthenticationEvent>((event, emit) async {
       switch (event) {
         case final _EmailChanged e:
           await _emailAddressChanged(e, emit);
@@ -28,6 +29,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState>
           await _obscureTextChanged(e, emit);
         case final _SigninButtonPressed e:
           await _signInButtonPressed(e, emit);
+        case final _ForgotPasswordButtonPressed e:
+          await _forgotPasswordButtonPressed(e, emit);
         case final _UserPhoneNumberChanged e:
           await _userPhoneNumberChanged(e, emit);
         case final _Started e:
@@ -41,7 +44,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState>
   }
 
   final LoginUseCase _loginUseCase;
-  final ExceptionMessageMapper _exceptionMessageMapper;
+  late final ExceptionMessageMapper _exceptionMessageMapper;
+  final ForgotPasswordUseCase _forgotPasswordUseCase;
 
   _initialState(_Started _started, Emitter<AuthenticationState> emit) {
     emit(state.copyWith(
@@ -212,4 +216,26 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState>
       successfulAuthenticated: false,
     ));
   }
+
+   _forgotPasswordButtonPressed(_ForgotPasswordButtonPressed e, Emitter<AuthenticationState> emit) async {
+     await _forgotPasswordUseCase.execute(ForgotPasswordInput(
+        email: state.credentials.emailAddress.getOrCrash(),
+      )).then((value) {
+        emit(state.copyWith(
+          isSubmitting: false,
+          showValidationError: false,
+          failureOrSuccessOption: some(right(unit)),
+          errorMessage: null,
+          successfulAuthenticated: true,
+        ));
+      }).catchError((error) {
+        emit(state.copyWith(
+          isSubmitting: false,
+          showValidationError: false,
+          failureOrSuccessOption: some(left(error)),
+          errorMessage: _exceptionMessageMapper.map(error),
+          successfulAuthenticated: false,
+        ));
+      });
+   }
 }

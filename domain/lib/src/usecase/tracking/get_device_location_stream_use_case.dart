@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_device_location_stream_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetDeviceLocationStreamUseCase
     extends BaseStreamUseCase<GetDeviceLocationStreamInput, Location?> {
   const GetDeviceLocationStreamUseCase(this._repository);

@@ -7,7 +7,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_grades_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetGradesUseCase extends BaseFutureUseCase<GetGradesInput, GetGradesOutput> {
   const GetGradesUseCase(this._repository);
   final StudentsRepository _repository;

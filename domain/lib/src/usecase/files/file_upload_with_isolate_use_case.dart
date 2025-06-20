@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 part 'file_upload_with_isolate_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class FileUploadWithIsolateUseCase
     extends BaseStreamUseCase<FileUploadWithIsolateInput, UploadState> {
   const FileUploadWithIsolateUseCase(this._repository);

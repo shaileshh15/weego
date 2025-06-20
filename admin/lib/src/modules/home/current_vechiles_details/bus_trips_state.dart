@@ -6,6 +6,6 @@ class BusTripsState with _$BusTripsState {
   const factory BusTripsState.initial() = Initial;
   const factory BusTripsState.empty() = Empty;
   const factory BusTripsState.loading() = Loading;
-  const factory BusTripsState.loaded(List<Ride> trips) = Loaded;
+  const factory BusTripsState.loaded(List<Trip> trips) = Loaded;
   const factory BusTripsState.error(String message) = Error;
 }

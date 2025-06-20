@@ -22,10 +22,11 @@ part 'tracking_state.dart';
 
 part 'tracking_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   final StartTrackingUseCase _startTrackingUseCase;
   final StopTrackingUseCase _stopTrackingUseCase;
+
   // final GetLocationStreamUseCase _getLocationStreamUseCase;
   final GetRemoteLocationStreamUseCase _getRemoteLocationStreamUseCase;
 
@@ -86,7 +87,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     // if (image != null) {
     //   return BitmapDescriptor.bytes(image.buffer.asUint8List());
     // } else {
-      return BitmapDescriptor.defaultMarker;
+    return BitmapDescriptor.defaultMarker;
     //}
   }
 
@@ -100,7 +101,6 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     emit(state.copyWith(mapController: event.controller));
     add(TrackingEvent.fetchTripDetails(event.tripId, event.studentId));
     add(TrackingEvent.startTracking(event.tripId));
-
   }
 
   Future<void> getPermission() async {
@@ -130,24 +130,21 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
       await _webSocketSubscription?.cancel();
 
       // Subscribe to location updates
-      _webSocketSubscription =
-          _getRemoteLocationStreamUseCase.execute(GetRemoteLocationStreamInput()).listen(
+      _webSocketSubscription = _getRemoteLocationStreamUseCase
+          .execute(GetRemoteLocationStreamInput())
+          .listen(
         (location) {
           if (location != null) {
             add(TrackingEvent.locationUpdated(location));
           }
         },
         onError: (error) {
-          add(TrackingEvent.errorOccurred(error.toString()));
+          add(TrackingEvent.errorOccurred(exceptionMessageMapper.map(error)));
           add(TrackingEvent.socketStatusChanged(WebSocketStatus.disconnected));
         },
       );
-    } catch (e) {
-      add(TrackingEvent.errorOccurred(e.toString()));
-      emit(state.copyWith(
-        isLoading: false,
-        error: 'Failed to start tracking: ${e.toString()}',
-      ));
+    } on AppException catch (e) {
+      add(TrackingEvent.errorOccurred(exceptionMessageMapper.map(e)));
       add(TrackingEvent.socketStatusChanged(WebSocketStatus.disconnected));
     }
   }
@@ -165,9 +162,8 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
       await _stopTrackingUseCase
           .execute(StopTrackingInput(tripId: event.tripId));
       _disposeResources();
-    } catch (e) {
-      add(TrackingEvent.errorOccurred(
-          'Error stopping tracking: ${e.toString()}'));
+    } on AppException catch (e, _) {
+      add(TrackingEvent.errorOccurred(exceptionMessageMapper.map(e)));
     }
   }
 
@@ -186,8 +182,9 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
           markerId: const MarkerId('vehicle'),
           position: LatLng(latitude, longitude),
           flat: true,
-          icon:
-              BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),  ///_vehicleIcon ??
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
+
+          ///_vehicleIcon ??
           anchor: const Offset(0.5, 0.5),
           infoWindow: InfoWindow(
             title: "Vehicle",
@@ -208,18 +205,21 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     _PlannedRouteLoaded event,
     Emitter<TrackingState> emit,
   ) async {
-    final routes =
+    final ride =
         await _getStopsUseCase.execute(GetStopsInput(rideId: event.tripId));
 // Calculate the bounds to fit all waypoints
-    List<LatLng> waypoints = routes.rideDetail.stops.map((loc) {
+    List<LatLng> waypoints = ride.rideDetail.stops.map((loc) {
       return LatLng(
         double.parse(loc.latitude),
         double.parse(loc.longitude),
       );
     }).toList();
-    List<Location> locations = routes.rideDetail.stops
+    List<Location> locations = ride.rideDetail.stops
         .map(
-          (loc) => Location(latitude: loc.latitude, longitude: loc.longitude, ),
+          (loc) => Location(
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+          ),
         )
         .toList();
     if (state.mapController != null) {
@@ -235,12 +235,13 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
       color: const Color(0xFF9C0505),
       width: 5,
     );
-    Set<Marker> markers = getMarkers(routes.rideDetail);
+    Set<Marker> markers = getMarkers(ride.rideDetail);
     emit(state.copyWith(
       isLoading: false,
       plannedRoute: locations,
       markers: markers,
       polylines: Set<Polyline>.of(polyline.values),
+      ride: ride.rideDetail,
     ));
   }
 
@@ -284,7 +285,6 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     );
     return markers;
   }
-
 
   void _onProgressUpdated(_ProgressUpdated event, Emitter<TrackingState> emit) {
     emit(state.copyWith(progress: event.progress));
@@ -367,25 +367,25 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     try {
       final children =
           await _getParentChildrenUseCase.execute(GetParentChildrenInput(
-        status: Status.scheduled,
+        status: [Status.scheduled, Status.started],
         perPage: 10,
         page: 1,
       ));
 
       final child = children.children.firstWhereOrNull(
-          (element) => element.student?.id == event.studentId);
+          (element) => element.trip?.id == event.tripId);
       logD("child ${child?.trip?.id}");
-      // if (child == null) {
-      //   if (!emit.isDone) {
-      //     emit(TripState.empty('No trip scheduled found.'));
-      //   }
-      // } else {
-      // final result = await _getRideUseCase
-      //     .execute(GetRideInput(rideId: event.tripId ?? 0));
-      // if (!emit.isDone) {
-      //   emit(state.copyWith(child: child, ride: result.ride, isLoading: false));
-      //   // }
-      // }
+      if (child == null) {
+        // if (!emit.isDone) {
+        //   emit(TripState.empty('No trip scheduled found.'));
+        // }
+      } else {
+        // final result = await _getRideUseCase
+        //     .execute(GetRideInput(rideId: event.tripId ?? 0));
+        if (!emit.isDone) {
+          emit(state.copyWith(child: child, isLoading: false));
+        }
+      }
     } on AppException catch (error, stackTrace) {
       if (!emit.isDone) {
         emit(state.copyWith(

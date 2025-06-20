@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'profile_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class ProfileUseCase extends BaseFutureUseCase<ProfileInput, ProfileOutput> {
   const ProfileUseCase(this._repository);
 

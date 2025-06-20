@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'submit_absence_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class SubmitAbsenceUseCase extends BaseFutureUseCase<SubmitAbsenceInput, SubmitAbsenceOutput> {
   const SubmitAbsenceUseCase(this._repository);
   final StudentsRepository _repository;

@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'add_attendee_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class AddAttendeeUseCase
     extends BaseFutureUseCase<AddAttendeeInput, AddAttendeeOutput> {
   const AddAttendeeUseCase(this._repository);

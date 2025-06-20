@@ -16,6 +16,7 @@ Future<void> _runMyApp() async {
   //   Assets.icons.logoWithNameIcon.path,
   // ]);
   // await _configureAmplify();
+  // configureDependencies();
   runApp(App());
 }
 

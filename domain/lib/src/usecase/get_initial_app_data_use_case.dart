@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'get_initial_app_data_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetInitialAppDataUseCase
     extends BaseSyncUseCase<GetInitialAppDataInput, GetInitialAppDataOutput> {
   const GetInitialAppDataUseCase(this._repository);

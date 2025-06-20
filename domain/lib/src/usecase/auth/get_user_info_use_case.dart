@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_user_info_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetUserInfoUseCase extends BaseSyncUseCase<GetUserInfoInput, GetUserInfoOutput> {
   const GetUserInfoUseCase(this._repository);
   final Repository _repository;

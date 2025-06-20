@@ -5,7 +5,7 @@ import '../../domain.dart';
 
 part 'load_initial_resource_with_string_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class LoadInitialResourceWithStringUseCase
     extends BaseSyncUseCase<LoadInitialResourceWithStringInput, LoadInitialResourceWithStringOutput> {
   const LoadInitialResourceWithStringUseCase();

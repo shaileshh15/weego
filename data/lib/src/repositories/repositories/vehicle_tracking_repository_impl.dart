@@ -13,7 +13,8 @@ class VehicleTrackingRepositoryImpl
   final WebSocketDataSource _webSocketDataSource;
   final LocationDataSource _locationDataSource;
 
-  VehicleTrackingRepositoryImpl(this._webSocketDataSource, this._locationDataSource);
+  VehicleTrackingRepositoryImpl(
+      this._webSocketDataSource, this._locationDataSource);
 
   @override
   Future<void> startTracking(int tripId) async {
@@ -28,10 +29,8 @@ class VehicleTrackingRepositoryImpl
       // Format message in the Action Cable format for Rails
       final message = {
         "command": "message",
-        "identifier": json.encode({
-          "channel": "TripLocationUpdateChannel",
-          "trip_id": tripId ?? 0
-        }),
+        "identifier": json.encode(
+            {"channel": "TripLocationUpdateChannel", "trip_id": tripId ?? 0}),
         "data": json.encode({
           "latitude": location.latitude,
           "longitude": location.longitude,
@@ -41,11 +40,12 @@ class VehicleTrackingRepositoryImpl
         })
       };
 
-        // Send data to WebSocket
-        _webSocketDataSource.sendMessage(jsonEncode(message));
-        logD("Location sent to WebSocket: ${location.latitude}, ${location.longitude}");
-        return null;
-      });
+      // Send data to WebSocket
+      _webSocketDataSource.sendMessage(jsonEncode(message));
+      logD(
+          "Location sent to WebSocket: ${location.latitude}, ${location.longitude}");
+      return location;
+    });
   }
 
   @override

@@ -9,7 +9,7 @@ part 'student_profile_state.dart';
 
 part 'student_profile_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class StudentProfileBloc
     extends Bloc<StudentProfileEvent, StudentProfileState> {
   // final GetStudentProfileUseCase _getStudentProfileUseCase;

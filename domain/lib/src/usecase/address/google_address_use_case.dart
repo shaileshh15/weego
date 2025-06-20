@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 part 'google_address_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GoogleAddressUseCase extends BaseFutureUseCase<GoogleAddressInput, GoogleAddressOutput> {
   const GoogleAddressUseCase(this._repository);
   final GoogleMapsRepository _repository;

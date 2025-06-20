@@ -24,9 +24,7 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
-        create: (context) =>
-            getIt<TrackingBloc>(),
-        child: this);
+        create: (context) => getIt<TrackingBloc>(), child: this);
   }
 
   @override
@@ -74,9 +72,8 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
                 tiltGesturesEnabled: !state.directionMode,
                 // Prevent tilting in direction mode
                 onMapCreated: (controller) {
-                  context
-                      .read<TrackingBloc>()
-                      .add(TrackingEvent.mapControllerCreated(controller, rideId));
+                  context.read<TrackingBloc>().add(
+                      TrackingEvent.mapControllerCreated(controller, rideId));
                 },
               ),
 
@@ -238,7 +235,7 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
                     width: 58,
                     height: 58,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
+                      color: Colors.black.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                     ),
                     child: Column(
@@ -278,10 +275,18 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
                         IconButton(
                           icon: const Icon(Icons.close,
                               color: Colors.white, size: 28),
-                          onPressed: () {
-                            context
-                                .read<TrackingBloc>()
-                                .add(const TrackingEvent.toggleDirectionMode());
+                          onPressed: () async {
+                            final shouldStop =
+                                await _showStopTripDialog(context);
+                            if (!context.mounted) return;
+                            context.read<TrackingBloc>().add(
+                                const TrackingEvent.toggleDirectionMode());
+                            if (shouldStop == true) {
+                              context.read<TrackingBloc>().add(
+                                  TrackingEvent.stopTracking(rideId,
+                                      "started" /* add second argument here */
+                                      ));
+                            }
                           },
                         ),
                         // ETA and distance
@@ -333,7 +338,7 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.black.withOpacity(0.6),
+                          Colors.black.withValues(alpha: 0.6),
                           Colors.transparent,
                         ],
                       ),
@@ -355,19 +360,23 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
                             ),
                           ),
                         ),
-                        IconButton(
-                          icon:
-                              const Icon(Icons.navigation, color: Colors.white),
-                          tooltip: 'Switch to Direction mode',
-                          onPressed: () {
-                            context
-                                .read<TrackingBloc>()
-                                .add(const TrackingEvent.toggleDirectionMode());
-                            context
-                                .read<TrackingBloc>()
-                                .add(TrackingEvent.startTracking(rideId));
-                          },
-                        ),
+                        // IconButton(
+                        //   icon:
+                        //       const Icon(Icons.navigation, color: Colors.white),
+                        //   tooltip: 'Switch to Direction mode',
+                        //   onPressed: () async {
+                        //     final shouldStop =
+                        //         await _showStopTripDialog(context);
+                        //     if (shouldStop == true) {
+                        //       if (!context.mounted) return;
+                        //       context.read<TrackingBloc>().add(
+                        //           const TrackingEvent.toggleDirectionMode());
+                        //       context
+                        //           .read<TrackingBloc>()
+                        //           .add(TrackingEvent.startTracking(rideId, ""));
+                        //     }
+                        //   },
+                        // ),
                         // IconButton(
                         //   icon: const Icon(Icons.stop, color: Colors.white),
                         //   onPressed: () {
@@ -405,6 +414,26 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
           ),
         );
       },
+    );
+  }
+
+  Future<bool?> _showStopTripDialog(BuildContext context) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Stop Trip?'),
+        content: const Text('Are you sure you want to stop the trip?'),
+        actions: [
+          TextButton(
+            onPressed: () => context.router.maybePop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => context.router.maybePop(true),
+            child: const Text('Stop'),
+          ),
+        ],
+      ),
     );
   }
 

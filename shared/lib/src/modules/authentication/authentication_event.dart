@@ -14,6 +14,7 @@ sealed class AuthenticationEvent with _$AuthenticationEvent {
   }) = _PasswordChanged;
   const factory AuthenticationEvent.obscureTextChanged() = _ObscureTextChanged;
   const factory AuthenticationEvent.signInButtonPressed() = _SigninButtonPressed;
+  const factory AuthenticationEvent.forgotPasswordButtonPressed() = _ForgotPasswordButtonPressed;
   const factory AuthenticationEvent.changeAuthenticationMediumButtonPressed() = _ChangeAuthenticationMediumButtonPressed;
   const factory AuthenticationEvent.navigated() = _Navigated;
 }

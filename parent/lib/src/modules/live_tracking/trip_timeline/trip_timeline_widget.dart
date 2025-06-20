@@ -1,11 +1,12 @@
+import 'package:domain/domain.dart';
 import 'package:domain/src/entity/rides/ride_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:timelines_plus/timelines_plus.dart';
 
 class TripTimelineWidget extends StatelessWidget {
   const TripTimelineWidget({ this.pickupRide, this.dropOffRide, super.key});
-final RideDetail? pickupRide;
-  final RideDetail? dropOffRide;
+  final TripStop? pickupRide;
+  final TripStop? dropOffRide;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ final RideDetail? pickupRide;
               child: Icon(
                 Icons.location_on,
                 color: Colors.white,
-                size: 16,
+                size: 25,
               ),
             );
           },
@@ -48,6 +49,7 @@ final RideDetail? pickupRide;
               child: VerticalDivider(
                 color: Colors.grey[300],
                 thickness: 2,
+
               ),
             );
           },
@@ -56,21 +58,21 @@ final RideDetail? pickupRide;
     );
   }
 
-  Widget _buildPickupContent(RideDetail? pickupRide) {
+  Widget _buildPickupContent(TripStop? pickupRide) {
     return Padding(
       padding: const EdgeInsets.only(left: 16.0, bottom: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            pickupRide?.tripType ?? "",
+            "Pickup Location",
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
             ),
           ),
           Text(
-            pickupRide?.stops.last.name ?? "",
+            pickupRide?.address ?? "",
             style: TextStyle(
               color: Colors.grey,
               fontSize: 14,
@@ -82,7 +84,7 @@ final RideDetail? pickupRide;
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       "Scheduled",
                       style: TextStyle(
@@ -128,7 +130,7 @@ final RideDetail? pickupRide;
     );
   }
 
-  Widget _buildDropoffContent(RideDetail? dropOffRide) {
+  Widget _buildDropoffContent(TripStop? dropOffRide) {
     return Padding(
       padding: const EdgeInsets.only(left: 16.0),
       child: Column(
@@ -141,8 +143,8 @@ final RideDetail? pickupRide;
               fontSize: 16,
             ),
           ),
-          const Text(
-            "Hamilton Middle school\n341 Hmilton Dr",
+          Text(
+            dropOffRide?.address ?? "",
             style: TextStyle(
               color: Colors.grey,
               fontSize: 14,

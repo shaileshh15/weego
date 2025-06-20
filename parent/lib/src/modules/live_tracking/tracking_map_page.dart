@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:parent/src/modules/live_tracking/student_info/student_info_widget.dart';
 import 'package:parent/src/modules/live_tracking/trip_timeline/trip_timeline_widget.dart';
 import 'package:shared/shared.dart';
+import '../trip/driverinfo/driver_info_widget.dart';
 import 'action_buttons/action_buttons_widget.dart';
 import 'bus_info/bus_info_widget.dart';
 import 'tracking_bloc.dart';
@@ -127,6 +128,8 @@ class TrackingMapPage extends StatelessWidget
                           // Action buttons row
                           ActionButtonsWidget(),
 
+                          // Student info section
+                          DriverInfoWidget(driver: state.ride?.driver),
                           // Bus info section
                           BusInfoWidget(),
 
@@ -134,7 +137,7 @@ class TrackingMapPage extends StatelessWidget
                           StudentInfoWidget(state.child),
 
                           // Trip timeline section
-                          TripTimelineWidget(pickupRide: state.ride, dropOffRide: state.ride ),
+                          TripTimelineWidget(pickupRide: state.child?.pickupStop , dropOffRide: state.child?.dropOffStop ),
                         ],
                       ),
                     ),

@@ -75,7 +75,7 @@ class BusDetailsPage extends StatelessWidget {
           context,
           List.generate(
             4,
-            (index) => Ride(
+            (index) => Trip(
               id: index,
               tripType: 'regular',
               status: 'active',
@@ -117,7 +117,7 @@ class BusDetailsPage extends StatelessWidget {
     );
   }
 
-  SliverList _buildTripsListSliver(List<Ride> trips) {
+  SliverList _buildTripsListSliver(List<Trip> trips) {
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) => BusCard(trip: trips[index]),
@@ -126,7 +126,7 @@ class BusDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context, List<Ride> trips) {
+  Widget _buildContent(BuildContext context, List<Trip> trips) {
     return RefreshIndicator(
       onRefresh: () async {
         if (context != null) {

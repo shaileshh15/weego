@@ -8,7 +8,7 @@ sealed class HomeState with _$HomeState {
     required User userInfo,
     required BusLocation busLocation,
     required List<Child> children,
-    required List<Trip> trips,
+    required List<Child> trips,
     required int totalTrips,
     required int arrivalTime,
   }) = Loaded;

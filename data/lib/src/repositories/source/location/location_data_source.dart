@@ -14,10 +14,10 @@ abstract class LocationDataSource {
 
 @Injectable(as: LocationDataSource)
 class LocationDataSourceImpl with LogMixin implements LocationDataSource {
-  final LocationSettings _locationSettings = const LocationSettings(
-    accuracy: LocationAccuracy.high,
-    distanceFilter: 10,
-  );
+  // final LocationSettings _locationSettings = const LocationSettings(
+  //   accuracy: LocationAccuracy.high,
+  //   distanceFilter: 10,
+  // );
 
   LocationSettings getLocationSettings() {
     if (defaultTargetPlatform == TargetPlatform.android) {

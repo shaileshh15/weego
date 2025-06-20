@@ -129,7 +129,7 @@ class AppApiService with LogMixin {
   Future<void> forgotPassword(String email) async {
     await _noneAuthAppServerApiClient.request(
       method: RestMethod.post,
-      path: '/v1/auth/forgot-password',
+      path: '/auth/password',
       body: {
         'email': email,
       },
@@ -187,12 +187,12 @@ class AppApiService with LogMixin {
   }
 
   Future<DataListResponse<Child>> fetchParentChild(
-      Status status, int page, int perPage) async {
+      List<Status> status, int page, int perPage) async {
     return _authAppServerApiClient.request(
       method: RestMethod.get,
       path: '/students/me/trips',
       queryParameters: removeNullValues({
-        "status": status.serverValue,
+        "status": status.map((e) => e.serverValue).join(','),
         "page": page,
         "per_page": perPage
       }),
@@ -392,7 +392,32 @@ class AppApiService with LogMixin {
     );
 }
 
-  Future<DataListResponse<Ride>> fetchAllRides(
+  Future<DataResponse> endTrip(int tripId, Location endLocation) async {
+    return _authAppServerApiClient.request(
+      method: RestMethod.post,
+      path: '/trips/$tripId/end',
+      body: {
+        "latitude": endLocation.latitude,
+        "longitude": endLocation.longitude,
+      },
+      successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
+      errorResponseMapperType: ErrorResponseMapperType.jsonObject,
+    );
+  }
+  Future<DataResponse> startTrip(int tripId, Location startLocation) async {
+    return _authAppServerApiClient.request(
+      method: RestMethod.post,
+      path: '/trips/$tripId/start',
+      body: {
+        "latitude": startLocation.latitude,
+        "longitude": startLocation.longitude,
+      },
+      successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
+      errorResponseMapperType: ErrorResponseMapperType.jsonObject,
+    );
+  }
+
+  Future<DataListResponse<Trip>> fetchAllRides(
       int? schoolId, Status? status, int? routeId, int? vehicleId, int page, int perPage) async {
     return _authAppServerApiClient.request(
       method: RestMethod.get,
@@ -407,7 +432,7 @@ class AppApiService with LogMixin {
       }),
       successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
-      decoder: Ride.fromJson,
+      decoder: Trip.fromJson,
     );
   }
 
@@ -493,25 +518,25 @@ class AppApiService with LogMixin {
     );
   }
 
-  Future<DataListResponse<Ride>> fetchCurrentDriverTrips(Status? filterStatus, int page, int perPage) async {
+  Future<DataListResponse<Trip>> fetchCurrentDriverTrips(List<Status>? filterStatus, int page, int perPage) async {
     return _authAppServerApiClient.request(
       method: RestMethod.get,
       path: '/drivers/me/trips',
       queryParameters: removeNullValues(
-          {"status": filterStatus?.serverValue, "page": page, "per_page": perPage}),
+          {"status": filterStatus?.map((e) => e.serverValue).join(','), "page": page, "per_page": perPage}),
       successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
-      decoder: Ride.fromJson,
+      decoder: Trip.fromJson,
     );
   }
 
   Future<DataListResponse<RideDetail>> fetchAllTripForDriver(
-      int? driverId, Status? filterStatus, int page, int perPage) async {
+      int? driverId, List<Status>? filterStatus, int page, int perPage) async {
     return _authAppServerApiClient.request(
       method: RestMethod.get,
       path: '/drivers/$driverId/trips',
       queryParameters: removeNullValues(
-          {"status": filterStatus?.serverValue, "page": page, "per_page": perPage}),
+          {"status": filterStatus?.map((e) => e.serverValue).join(','), "page": page, "per_page": perPage}),
       successResponseMapperType: SuccessResponseMapperType.dataJsonArray,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: RideDetail.fromJson,

@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'reset_password_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class ResetPasswordUseCase
     extends BaseFutureUseCase<ResetPasswordInput, ResetPasswordOutput> {
   const ResetPasswordUseCase(this._repository);

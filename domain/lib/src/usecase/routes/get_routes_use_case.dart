@@ -9,7 +9,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_routes_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetRoutesUseCase
     extends BaseFutureUseCase<GetRoutesInput, GetRoutesOutput> {
   const GetRoutesUseCase(this._repository);

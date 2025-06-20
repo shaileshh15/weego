@@ -38,9 +38,10 @@ class $TrackingEventCopyWith<$Res> {
 /// @nodoc
 
 class _StartTracking implements TrackingEvent {
-  const _StartTracking(this.tripeId);
+  const _StartTracking(this.tripeId, this.tripStatus);
 
   final int tripeId;
+  final String tripStatus;
 
   /// Create a copy of TrackingEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -54,15 +55,17 @@ class _StartTracking implements TrackingEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _StartTracking &&
-            (identical(other.tripeId, tripeId) || other.tripeId == tripeId));
+            (identical(other.tripeId, tripeId) || other.tripeId == tripeId) &&
+            (identical(other.tripStatus, tripStatus) ||
+                other.tripStatus == tripStatus));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, tripeId);
+  int get hashCode => Object.hash(runtimeType, tripeId, tripStatus);
 
   @override
   String toString() {
-    return 'TrackingEvent.startTracking(tripeId: $tripeId)';
+    return 'TrackingEvent.startTracking(tripeId: $tripeId, tripStatus: $tripStatus)';
   }
 }
 
@@ -73,7 +76,7 @@ abstract mixin class _$StartTrackingCopyWith<$Res>
           _StartTracking value, $Res Function(_StartTracking) _then) =
       __$StartTrackingCopyWithImpl;
   @useResult
-  $Res call({int tripeId});
+  $Res call({int tripeId, String tripStatus});
 }
 
 /// @nodoc
@@ -89,12 +92,17 @@ class __$StartTrackingCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   $Res call({
     Object? tripeId = null,
+    Object? tripStatus = null,
   }) {
     return _then(_StartTracking(
       null == tripeId
           ? _self.tripeId
           : tripeId // ignore: cast_nullable_to_non_nullable
               as int,
+      null == tripStatus
+          ? _self.tripStatus
+          : tripStatus // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -102,9 +110,10 @@ class __$StartTrackingCopyWithImpl<$Res>
 /// @nodoc
 
 class _StopTracking implements TrackingEvent {
-  const _StopTracking(this.tripeId);
+  const _StopTracking(this.tripeId, this.tripStatus);
 
   final int tripeId;
+  final String tripStatus;
 
   /// Create a copy of TrackingEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -118,15 +127,17 @@ class _StopTracking implements TrackingEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _StopTracking &&
-            (identical(other.tripeId, tripeId) || other.tripeId == tripeId));
+            (identical(other.tripeId, tripeId) || other.tripeId == tripeId) &&
+            (identical(other.tripStatus, tripStatus) ||
+                other.tripStatus == tripStatus));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, tripeId);
+  int get hashCode => Object.hash(runtimeType, tripeId, tripStatus);
 
   @override
   String toString() {
-    return 'TrackingEvent.stopTracking(tripeId: $tripeId)';
+    return 'TrackingEvent.stopTracking(tripeId: $tripeId, tripStatus: $tripStatus)';
   }
 }
 
@@ -137,7 +148,7 @@ abstract mixin class _$StopTrackingCopyWith<$Res>
           _StopTracking value, $Res Function(_StopTracking) _then) =
       __$StopTrackingCopyWithImpl;
   @useResult
-  $Res call({int tripeId});
+  $Res call({int tripeId, String tripStatus});
 }
 
 /// @nodoc
@@ -153,12 +164,17 @@ class __$StopTrackingCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   $Res call({
     Object? tripeId = null,
+    Object? tripStatus = null,
   }) {
     return _then(_StopTracking(
       null == tripeId
           ? _self.tripeId
           : tripeId // ignore: cast_nullable_to_non_nullable
               as int,
+      null == tripStatus
+          ? _self.tripStatus
+          : tripStatus // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }

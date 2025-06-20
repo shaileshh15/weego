@@ -9,7 +9,7 @@ import 'package:injectable/injectable.dart';
 
 part 'stop_tracking_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class StopTrackingUseCase extends BaseFutureUseCase<StopTrackingInput, StopTrackingOutput> {
   const StopTrackingUseCase(this._repository);
 

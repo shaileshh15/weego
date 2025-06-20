@@ -3,16 +3,16 @@ import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-@Injectable(as: RidesRepository)
-class RidesRepositoryImpl with LogMixin implements RidesRepository {
-  RidesRepositoryImpl(
+@Injectable(as: TripsRepository)
+class TripsRepositoryImpl with LogMixin implements TripsRepository {
+  TripsRepositoryImpl(
     this._appApiService,
   );
 
   final AppApiService _appApiService;
 
   @override
-  Future<void> addRide(int? schoolId, Ride ride) {
+  Future<void> addRide(int? schoolId, Trip ride) {
     // TODO: implement addRide
     throw UnimplementedError();
   }
@@ -24,7 +24,7 @@ class RidesRepositoryImpl with LogMixin implements RidesRepository {
   }
 
   @override
-  Future<PagedList<Ride>> fetchRides(int? schoolId, Status? status,
+  Future<PagedList<Trip>> fetchRides(int? schoolId, Status? status,
       int? routeId, int? vehicleId, int page, int perPage) async {
     final output = await _appApiService.fetchAllRides(
         schoolId, status, routeId, vehicleId, page, perPage);
@@ -40,6 +40,16 @@ class RidesRepositoryImpl with LogMixin implements RidesRepository {
   @override
   Future<void> markAbsentStudentsForDay(List<int> studentIds) async {
     await _appApiService.markAbsentStudentsForDay(studentIds);
+  }
+
+  @override
+  Future<void> startTrip(int tripId, Location startLocation) async {
+    await _appApiService.startTrip(tripId, startLocation);
+  }
+
+  @override
+  Future<void> endTrip(int tripId, Location endLocation) async {
+    await _appApiService.endTrip(tripId, endLocation);
   }
 
   @override

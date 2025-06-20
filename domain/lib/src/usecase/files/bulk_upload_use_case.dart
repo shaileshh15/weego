@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 
 part 'bulk_upload_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class BulkUploadUseCase
     extends BaseFutureUseCase<BulkUploadInput, BulkUploadOutput> {
   const BulkUploadUseCase(this._repository);

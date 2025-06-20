@@ -8,7 +8,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_parent_children_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetParentChildrenUseCase extends BaseFutureUseCase<GetParentChildrenInput, GetParentChildrenOutput> {
   const GetParentChildrenUseCase(this._repository);
   final StudentsRepository _repository;
@@ -25,7 +25,7 @@ class GetParentChildrenUseCase extends BaseFutureUseCase<GetParentChildrenInput,
 abstract class GetParentChildrenInput extends BaseInput with _$GetParentChildrenInput {
   const GetParentChildrenInput._();
   factory GetParentChildrenInput({
-    required Status status,
+    required List<Status> status,
     required int page,
     required int perPage,
   }) = _GetParentChildrenInput;

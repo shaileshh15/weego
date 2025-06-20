@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 
 part 'is_first_time_launch_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class IsFirstTimeLaunchUseCase extends BaseSyncUseCase<IsFirstTimeLaunchInput, IsFirstTimeLaunchOutput> {
   const IsFirstTimeLaunchUseCase(this._repository);
 

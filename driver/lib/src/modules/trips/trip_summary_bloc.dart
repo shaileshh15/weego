@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 import 'package:domain/domain.dart';
+import 'package:shared/shared.dart';
 
 part 'trip_summary_event.dart';
 
@@ -14,14 +17,15 @@ part 'trip_summary_bloc.freezed.dart';
 @injectable
 class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
   final GetCurrentDriverTripUseCase _getCurrentDriverTripsUseCase;
-
-  // final GetBusLocationUseCase _getBusLocationUseCase;
+  final GetUserInfoUseCase _getCurrentUserInfoUseCase;
+  late final ExceptionMessageMapper exceptionMessageMapper;
 
   TripSummaryBloc(
-    this._getCurrentDriverTripsUseCase,
-    // this._getBusLocationUseCase,
+    this._getCurrentDriverTripsUseCase, this._getCurrentUserInfoUseCase,
   ) : super(const TripSummaryState.initial()) {
+    exceptionMessageMapper = ExceptionMessageMapper();
     on<TripSummaryEvent>(_mapEventToState);
+    on<_ExpandTrip>(_expandedTripIndexChanged);
   }
 
   Future<void> _mapEventToState(
@@ -45,9 +49,21 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
     try {
       final result = await _getCurrentDriverTripsUseCase.execute(
           GetCurrentDriverTripInput(
-              status: Status.scheduled, page: 1, perPage: 10));
-      // final currentLocation = await _getBusLocationUseCase();
-// can you sort the rides by date?
+              status: [Status.scheduled, Status.started], page: 1, perPage: 10));
+      // get the distinct driver from the Trip
+      // using distinctBy from collection package
+      // This will give you a list of rides with unique drivers
+      // Assuming result.rides is a List<Ride>
+      if (result.rides.isEmpty) {
+        emit(const TripSummaryState.empty());
+        return;
+      }
+      // Get distinct drivers from the rides
+      // Using distinctBy to get unique drivers
+      // This will give you a list of rides with unique drivers
+      // Assuming result.rides is a List<Ride>
+      final driver = result.rides.distinctBy((p0) => p0.driver?.id,).first.driver;
+      // can you sort the rides by date?
       final sortedRides =
           result.rides.sortedBy((ride) => ride.scheduledAt ?? DateTime(0));
       // Calculate the timing range (start time to end time) for each ride
@@ -64,16 +80,18 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
 
         return ride.copyWith(timing: timing);
       }).toList();
-
+      final currentUser = _getCurrentUserInfoUseCase.execute(
+          const GetUserInfoInput());
       if (result.rides.isEmpty) {
         emit(const TripSummaryState.empty());
         return;
       } else {
         emit(TripSummaryState.loaded(
-          driverName: 'Tom Crv',
+          driverName: currentUser.userInfo.displayName,
           busId: 'Bus #24',
           trips: ridesWithTimings,
           currentLocation: LatLng(0, 0),
+          expandedTripIndex: 0,
         ));
       }
       // result.fold(
@@ -85,8 +103,8 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
       //     currentLocation: currentLocation,
       //   )),
       // );
-    } catch (e) {
-      emit(TripSummaryState.error(e.toString()));
+    } on AppException catch (e) {
+      emit(TripSummaryState.error(exceptionMessageMapper.map(e)));
     }
   }
 
@@ -123,4 +141,11 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
     return '$hour:$minute $amPm';
   }
 
+
+  void _expandedTripIndexChanged(_ExpandTrip event, Emitter<TripSummaryState> emit) {
+      final currentState = state;
+      if (currentState is Loaded) {
+        emit(currentState.copyWith(expandedTripIndex: event.index));
+      }
+  }
 }

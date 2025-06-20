@@ -7,7 +7,7 @@ import '../../../domain.dart';
 
 part 'logout_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class LogoutUseCase extends BaseFutureUseCase<LogoutInput, LogoutOutput> {
   const LogoutUseCase(this._repository);
 

@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_current_driver_trip_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetCurrentDriverTripUseCase
     extends BaseFutureUseCase<GetCurrentDriverTripInput, GetCurrentDriverTripOutput> {
   const GetCurrentDriverTripUseCase(this._repository);
@@ -25,7 +25,7 @@ class GetCurrentDriverTripUseCase
 abstract class GetCurrentDriverTripInput extends BaseInput with _$GetCurrentDriverTripInput {
   const GetCurrentDriverTripInput._();
   factory GetCurrentDriverTripInput({
-    required Status? status,
+    required List<Status> status,
     required int page,
     required int perPage,
   }) = _GetCurrentDriverTripInput;
@@ -36,7 +36,7 @@ abstract class GetCurrentDriverTripOutput extends BaseOutput with _$GetCurrentDr
   const GetCurrentDriverTripOutput._();
 
   const factory GetCurrentDriverTripOutput({
-    @Default([]) List<Ride> rides,
+    @Default([]) List<Trip> rides,
     String? nextPageToken,
   }) = _GetCurrentDriverTripOutput;
 }

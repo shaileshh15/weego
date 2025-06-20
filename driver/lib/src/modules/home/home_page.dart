@@ -112,8 +112,8 @@ class HomePage extends StatelessWidget
     String busId,
     int completedTrips,
     double rating,
-    Ride? todayRide,
-    Ride? upcomingRide,
+    Trip? todayRide,
+    Trip? upcomingRide,
   ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),

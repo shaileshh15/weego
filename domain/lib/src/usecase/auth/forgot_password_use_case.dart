@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'forgot_password_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class ForgotPasswordUseCase
     extends BaseFutureUseCase<ForgotPasswordInput, ForgotPasswordOutput> {
   const ForgotPasswordUseCase(this._repository);

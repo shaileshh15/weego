@@ -132,8 +132,8 @@ class Loaded implements HomeState {
   final String busId;
   final int completedTrips;
   final double rating;
-  final Ride? todayRide;
-  final Ride? upcomingRide;
+  final Trip? todayRide;
+  final Trip? upcomingRide;
 
   /// Create a copy of HomeState
   /// with the given fields replaced by the non-null parameter values.
@@ -179,11 +179,11 @@ abstract mixin class $LoadedCopyWith<$Res> implements $HomeStateCopyWith<$Res> {
       String busId,
       int completedTrips,
       double rating,
-      Ride? todayRide,
-      Ride? upcomingRide});
+      Trip? todayRide,
+      Trip? upcomingRide});
 
-  $RideCopyWith<$Res>? get todayRide;
-  $RideCopyWith<$Res>? get upcomingRide;
+  $TripCopyWith<$Res>? get todayRide;
+  $TripCopyWith<$Res>? get upcomingRide;
 }
 
 /// @nodoc
@@ -224,11 +224,11 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
       todayRide: freezed == todayRide
           ? _self.todayRide
           : todayRide // ignore: cast_nullable_to_non_nullable
-              as Ride?,
+              as Trip?,
       upcomingRide: freezed == upcomingRide
           ? _self.upcomingRide
           : upcomingRide // ignore: cast_nullable_to_non_nullable
-              as Ride?,
+              as Trip?,
     ));
   }
 
@@ -236,12 +236,12 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $RideCopyWith<$Res>? get todayRide {
+  $TripCopyWith<$Res>? get todayRide {
     if (_self.todayRide == null) {
       return null;
     }
 
-    return $RideCopyWith<$Res>(_self.todayRide!, (value) {
+    return $TripCopyWith<$Res>(_self.todayRide!, (value) {
       return _then(_self.copyWith(todayRide: value));
     });
   }
@@ -250,12 +250,12 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $RideCopyWith<$Res>? get upcomingRide {
+  $TripCopyWith<$Res>? get upcomingRide {
     if (_self.upcomingRide == null) {
       return null;
     }
 
-    return $RideCopyWith<$Res>(_self.upcomingRide!, (value) {
+    return $TripCopyWith<$Res>(_self.upcomingRide!, (value) {
       return _then(_self.copyWith(upcomingRide: value));
     });
   }

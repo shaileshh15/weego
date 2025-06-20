@@ -6,7 +6,7 @@ import '../../../domain.dart';
 
 part 'add_vehicle_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class AddVehicleUseCase
     extends BaseFutureUseCase<AddVehicleInput, AddVehicleOutput> {
   const AddVehicleUseCase(this._repository);

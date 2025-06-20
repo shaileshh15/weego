@@ -7,7 +7,7 @@ import '../../domain.dart';
 
 part 'save_is_dark_mode_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class SaveIsDarkModeUseCase extends BaseFutureUseCase<SaveIsDarkModeInput, SaveIsDarkModeOutput> {
   SaveIsDarkModeUseCase(this._repository);
 

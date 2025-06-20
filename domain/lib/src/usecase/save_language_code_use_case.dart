@@ -5,7 +5,7 @@ import '../../domain.dart';
 
 part 'save_language_code_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class SaveLanguageCodeUseCase
     extends BaseFutureUseCase<SaveLanguageCodeInput, SaveLanguageCodeOutput> {
   const SaveLanguageCodeUseCase(this._repository);

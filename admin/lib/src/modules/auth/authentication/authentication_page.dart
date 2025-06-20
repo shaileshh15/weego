@@ -176,7 +176,9 @@ class AuthenticationPage extends StatelessWidget
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         TextButton(
-          onPressed: () {},
+          onPressed: () {
+            //context.router.push(ForgotPasswordRoute());
+          },
           child: Text(
             S.current.forgot_password,
             style: TextStyle().linkLabelStyle(context),

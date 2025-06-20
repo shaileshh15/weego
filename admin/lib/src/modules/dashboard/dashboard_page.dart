@@ -29,11 +29,11 @@ class DashboardPage extends StatelessWidget
       // list of your tab routes
       routes: [
         HomeRoute(),
-        RidesRoute(),
-        RoutesRoute(),
-        DriversRoute(),
         StudentsRoute(),
         VehicleRoute(),
+        DriversRoute(),
+        RidesRoute(),
+        RoutesRoute(),
         GradeSectionsRoute(),
         AttendeeRoute(),
         ReportsRoute(),

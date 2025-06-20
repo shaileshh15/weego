@@ -10,7 +10,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_remote_location_stream_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetRemoteLocationStreamUseCase
     extends BaseStreamUseCase<GetRemoteLocationStreamInput, Location?> {
   const GetRemoteLocationStreamUseCase(this._repository);

@@ -53,7 +53,7 @@ class DashboardBottomNavigationBar extends StatelessWidget with LogMixin {
               //   ),
               //   centerTitle: true,
               // ),
-              routes: const [
+              routes: [
                 HomeRoute(),
                 RidesRoute(),
                 ChatRoute(),

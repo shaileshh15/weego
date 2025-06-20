@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 
 part 'get_attendees_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class GetAttendeesUseCase extends BaseFutureUseCase<GetAttendeesInput, GetAttendeesOutput> {
   const GetAttendeesUseCase(this._repository);
   final AttendeeRepository _repository;

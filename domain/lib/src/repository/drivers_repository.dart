@@ -14,10 +14,10 @@ abstract class DriversRepository {
 
   Future<void> deleteDriver(int driverId);
 
-  Future<PagedList<Ride>> fetchCurrentDriverTrips(
-      Status? filterStatus, int page, int perPage);
+  Future<PagedList<Trip>> fetchCurrentDriverTrips(
+      List<Status> filterStatus, int page, int perPage);
 
   Future<PagedList<RideDetail>> fetchAllTripForDriver(
-      int? driverId, Status? filterStatus, int page, int perPage);
+      int? driverId, List<Status>? filterStatus, int page, int perPage);
 
 }

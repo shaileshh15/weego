@@ -9,8 +9,9 @@ class TripSummaryState with _$TripSummaryState {
   const factory TripSummaryState.loaded({
     required String driverName,
     required String busId,
-    required List<Ride> trips,
+    required List<Trip> trips,
     required LatLng currentLocation,
+    required int expandedTripIndex,
   }) = Loaded;
   const factory TripSummaryState.error(String message) = Error;
 }

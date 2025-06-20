@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 
+import '../modules/driver_profile/driver_profile_page.dart';
 import 'middleware/first_route_guard.dart';
 import 'middleware/route_guard.dart';
 import 'package:parent/src/app_pages.dart';
@@ -84,6 +85,10 @@ class AppRootRouter extends RootStackRouter {
                 ],
               ),
             ]),
+        AutoRoute(
+          path: "/driverProfile",
+          page: DriverProfileRoute.page,
+        ),
         AutoRoute(
           path: '/student/:studentId',
           page: StudentProfileRoute.page,

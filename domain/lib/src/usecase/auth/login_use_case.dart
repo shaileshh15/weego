@@ -7,7 +7,7 @@ import '../../../domain.dart';
 
 part 'login_use_case.freezed.dart';
 
-@Injectable()
+@injectable
 class LoginUseCase extends BaseFutureUseCase<LoginInput, LoginOutput> {
   const LoginUseCase(this._repository);
 

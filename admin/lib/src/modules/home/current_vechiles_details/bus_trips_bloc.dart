@@ -16,7 +16,7 @@ part 'bus_trips_bloc.freezed.dart';
 class BusTripsBloc extends Bloc<BusTripsEvent, BusTripsState> {
   final GetRidesUseCase _getRidesUseCase;
   final UserRoleUseCase _roleUseCase;
-  Iterable<Ride> query = [];
+  Iterable<Trip> query = [];
 
   //StreamSubscription? _busTripsSubscription;
 

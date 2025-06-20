@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 import '../../entity/rides/location.dart';
 import '../../repository/map_repository.dart';
 
-@Injectable()
+@injectable
 class WebSocketUseCase {
   final MapRepository repository;
 
