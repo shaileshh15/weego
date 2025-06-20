@@ -60,50 +60,63 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "env_name=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
             echo "flavor=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
-          else
+            echo "should_deploy=true" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
             if [[ "${{ github.ref }}" == "refs/heads/develop" ]]; then
               echo "env_name=development" >> $GITHUB_OUTPUT
               echo "flavor=develop" >> $GITHUB_OUTPUT
+              echo "should_deploy=true" >> $GITHUB_OUTPUT
             elif [[ "${{ github.ref }}" == "refs/heads/qa" ]]; then
               echo "env_name=qa" >> $GITHUB_OUTPUT
               echo "flavor=qa" >> $GITHUB_OUTPUT
+              echo "should_deploy=true" >> $GITHUB_OUTPUT
             elif [[ "${{ github.ref }}" == "refs/heads/staging" ]]; then
               echo "env_name=staging" >> $GITHUB_OUTPUT
               echo "flavor=staging" >> $GITHUB_OUTPUT
+              echo "should_deploy=true" >> $GITHUB_OUTPUT
             elif [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
               echo "env_name=production" >> $GITHUB_OUTPUT
               echo "flavor=production" >> $GITHUB_OUTPUT
+              echo "should_deploy=true" >> $GITHUB_OUTPUT
             fi
+          else
+            # For pull requests
+            echo "env_name=development" >> $GITHUB_OUTPUT
+            echo "flavor=develop" >> $GITHUB_OUTPUT
+            echo "should_deploy=false" >> $GITHUB_OUTPUT
           fi
 
-#      - name: Analyze admin
-#        run: melos exec --scope="admin" -- "flutter analyze"
-#
-#      - name: Run tests for admin
-#        run: melos exec --scope="admin" -- "flutter test"
+      #      - name: Analyze admin
+      #        run: melos exec --scope="admin" -- "flutter analyze"
+      #
+      #      - name: Run tests for admin
+      #        run: melos exec --scope="admin" -- "flutter test"
 
       - name: Build Admin Web App
         run: |
           melos force_build_all
-          melos exec --scope="admin" -- "flutter build web --release --web-renderer html --dart-define=FLAVOR=${{ steps.env.outputs.flavor }}"
+          melos exec --scope="admin" -- "flutter build web --release --dart-define=FLAVOR=${{ steps.env.outputs.flavor }}"
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4  # Updated to v4
+        if: steps.env.outputs.should_deploy == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Deploy to S3
+        if: steps.env.outputs.should_deploy == 'true'
         run: |
           aws s3 sync admin/build/web/ s3://${{ secrets.S3_BUCKET_NAME }}/ --delete
 
       - name: Invalidate CloudFront Distribution
+        if: steps.env.outputs.should_deploy == 'true'
         run: |
           aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
 
       - name: Deploy Status Notification
-        if: always()
+        if: always() && steps.env.outputs.should_deploy == 'true'
         uses: rtCamp/action-slack-notify@v2
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
