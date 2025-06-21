@@ -110,5 +110,5 @@ mixin Validator {
   final RegExp onlyNumberRegex = RegExp(r"^[0-9]+$");
   final RegExp birthDateRegex = RegExp(r"^\d{4}-\d{2}-\d{2}$");
   final RegExp pinCodeRegex = RegExp(r"^\d{6}$");
-
+  final RegExp alphaNumeric = RegExp(r"^[a-zA-Z0-9]+$");
 }

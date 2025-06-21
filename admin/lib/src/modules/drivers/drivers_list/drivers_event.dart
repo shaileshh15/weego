@@ -9,4 +9,7 @@ sealed class DriversEvent with _$DriversEvent {
       String? searchQuery,
       String? sortBy,
       bool sortDescending) = _GetDrivers;
+
+  const factory DriversEvent.deleteDriver(
+      int driverId) = _DeleteDriver;
 }

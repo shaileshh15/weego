@@ -232,3 +232,5 @@ sealed class StudentRoute with _$StudentRoute {
   factory StudentRoute.fromJson(Map<String, Object?> json) =>
       _$StudentRouteFromJson(json);
 }
+
+

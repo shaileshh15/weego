@@ -36,8 +36,8 @@ class AttendeeRepositoryImpl with LogMixin implements AttendeeRepository {
   }
 
   @override
-  Future<void> updateAttendee(int attendeeId) async {
-    await _appApiService.updateAttendee(attendeeId);
+  Future<void> updateAttendee(Attendee attendee) async {
+    await _appApiService.updateAttendee(attendee);
   }
 
   @override

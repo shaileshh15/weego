@@ -41,6 +41,9 @@ export 'src/usecase/tracking/get_current_location_use_case.dart';
 export 'src/usecase/tracking/get_remote_location_stream_use_case.dart';
 export 'src/usecase/trips/start_trip_use_case.dart';
 export 'src/usecase/trips/end_trip_use_case.dart';
+export 'src/usecase/drivers/delete_driver_use_case.dart';
+export 'src/usecase/drivers/add_driver_use_case.dart';
+export 'src/usecase/drivers/update_driver_use_case.dart';
 
 // export 'src/usecase/students/update_student_use_case.dart';
 // export 'src/usecase/students/delete_student_use_case.dart';
@@ -90,6 +93,7 @@ export 'src/entity/upload_file/upload_item.dart';
 export 'src/entity/upload_file/file_upload_failure.dart';
 export 'src/entity/students/child.dart';
 export 'src/entity/grades/schedule.dart';
+export 'src/entity/documents/document.dart';
 
 export 'src/repository/repository.dart';
 export 'src/repository/students_repository.dart';

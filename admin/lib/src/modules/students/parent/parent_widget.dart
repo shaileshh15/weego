@@ -18,7 +18,7 @@ import 'package:phone_form_field/phone_form_field.dart';
 import '../../common/phone_number/phone_number_text_field.dart';
 
 class ParentWidget extends StatelessWidget
-    with Validator
+    with Validator, LogMixin
     implements AutoRouteWrapper {
   ParentWidget({super.key, required this.parentLabel, this.isOptional = true});
 
@@ -43,6 +43,7 @@ class ParentWidget extends StatelessWidget
                 label: "$parentLabel First Name",
                 placeholder: "Enter $parentLabel's First Name",
                 onChanged: (value) {
+                  logD("Value: $value");
                   context.read<ParentBloc>().add(
                         ParentEvent.firstNameChanged(value ?? ""),
                       );

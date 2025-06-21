@@ -102,7 +102,6 @@ class PhoneNumberTextField extends StatelessWidget with LogMixin {
 
   @override
   Widget build(BuildContext context) {
-    logE("################################### ${controller?.value}");
     return SizedBox(
       width: fieldWidth(context.isDesktop),
       child: PhoneFormField(

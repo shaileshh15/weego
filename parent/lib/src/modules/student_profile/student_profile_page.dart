@@ -83,11 +83,18 @@ class StudentProfilePage extends StatelessWidget
             Loaded(:final studentProfile) =>
               _LoadedProfileView(profile: studentProfile),
             Error(:final message) => Center(child: Text('Error: $message')),
-            _ => const Center(child: Text('Something went wrong')),
+            SendingNotification() => const Center(child: Text('Loading...')),
+            NotificationSent() => _studentAbsenceSuccess(context),
+            NotificationError() => Center(child: Text('Error: Failed to send notification')),
           };
         },
       ),
     );
+  }
+
+  Widget _studentAbsenceSuccess(BuildContext context) {
+    context.router.maybePop();
+    return SizedBox.shrink();
   }
 }
 
@@ -219,13 +226,13 @@ class _LoadedProfileView extends StatelessWidget {
         return ElevatedButton(
           onPressed: isLoading
               ? null
-              : () =>
-                  context.router.navigate(AbsenceRoute(studentId: profile.id)),
-          // : () => context.read<StudentProfileBloc>().add(
-          //     StudentProfileEvent.sendAbsenceNotification(
-          //       profile.id,
-          //     ),
-          //   ),
+              // : () =>
+              // context.router.navigate(AbsenceRoute(studentId: profile.id)),
+              : () => context.read<StudentProfileBloc>().add(
+                    StudentProfileEvent.sendAbsenceNotification(
+                      profile.id,
+                    ),
+                  ),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF1F487E),
             padding: const EdgeInsets.symmetric(vertical: 16),

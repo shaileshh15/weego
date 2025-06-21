@@ -43,8 +43,8 @@ class DriversRepositoryImpl with LogMixin implements DriversRepository {
   }
 
   @override
-  Future<void> updateDriver(int driverId) async {
-    await _appApiService.updateDriver(driverId);
+  Future<void> updateDriver(int? schoolId, Driver driver) async {
+    await _appApiService.updateDriver(schoolId, driver);
   }
 
   @override

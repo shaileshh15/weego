@@ -12,7 +12,7 @@ abstract class VehiclesRepository {
 
   Future<void> getVehicle(int vehicleId);
 
-  Future<void> updateVehicle(int vehicleId);
+  Future<void> updateVehicle(Vehicle vehicle);
 
   Future<void> deleteVehicle(int vehicleId);
 }

@@ -52,7 +52,7 @@ class AddStudentFormPage extends StatelessWidget
   String? selectedRouteName;
   String? selectedStopName;
   final ParentBlocRepository _parentRepoBloc =
-      GetIt.instance.get<ParentBlocRepository>();
+  GetIt.instance.get<ParentBlocRepository>();
   final DateTime currentDate = DateTime.now();
 
   Future<DateTime?> _selectDate(BuildContext context) async {
@@ -68,8 +68,8 @@ class AddStudentFormPage extends StatelessWidget
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
                   textStyle: TextStyle().descriptionStyle(
-                context,
-              )),
+                    context,
+                  )),
             ),
           ),
           child: child!,
@@ -102,9 +102,10 @@ class AddStudentFormPage extends StatelessWidget
               _controller.clear();
             }
             state.errorMessage.fold(
-              () => null,
-              (error) => errorToast(context,
-                  errorTitle: "Error", errorDescription: error),
+                  () => null,
+                  (error) =>
+                  errorToast(context,
+                      errorTitle: "Error", errorDescription: error),
             );
             if (state.isSuccess) {
               successToast(context,
@@ -116,7 +117,7 @@ class AddStudentFormPage extends StatelessWidget
             }
           },
           buildWhen: (previous, current) =>
-              previous.isSubmitting != current.isSubmitting ||
+          previous.isSubmitting != current.isSubmitting ||
               previous.isLoading != current.isLoading ||
               previous.isSuccess != current.isSuccess ||
               previous.studentInfo != current.studentInfo ||
@@ -128,10 +129,6 @@ class AddStudentFormPage extends StatelessWidget
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 20.h,
               children: [
-                Text(
-                  "Student Information",
-                  style: TextStyle().titleFontStyle(context),
-                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 5.w,
@@ -145,22 +142,22 @@ class AddStudentFormPage extends StatelessWidget
                           color: Colors.grey.shade200,
                           border: Border.all(color: Colors.black),
                           borderRadius:
-                              const BorderRadius.all(Radius.circular(10.0)),
+                          const BorderRadius.all(Radius.circular(10.0)),
                         ),
                         child: _image == null
                             ? Icon(
-                                Icons.person,
-                                size: 70,
-                                color: Colors.grey.shade400,
-                              )
+                          Icons.person,
+                          size: 70,
+                          color: Colors.grey.shade400,
+                        )
                             : ClipRRect(
-                                borderRadius: const BorderRadius.all(
-                                    Radius.circular(10.0)),
-                                child: Image.file(
-                                  _image!,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
+                          borderRadius: const BorderRadius.all(
+                              Radius.circular(10.0)),
+                          child: Image.file(
+                            _image!,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
                     ),
                     Expanded(
@@ -168,6 +165,11 @@ class AddStudentFormPage extends StatelessWidget
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 20.h,
                         children: [
+                          Text(
+                            "Student Information",
+                            style: TextStyle().titleFontStyle(context,
+                                fontSize: 20, fontWeight: FontWeight.w600),
+                          ),
                           Wrap(
                             crossAxisAlignment: WrapCrossAlignment.start,
                             alignment: WrapAlignment.start,
@@ -182,19 +184,20 @@ class AddStudentFormPage extends StatelessWidget
                                   label: S.current.studentFirstNameLabel,
                                   controller: state.controllers['firstName'],
                                   placeholder:
-                                      S.current.studentFirstNamePlaceholder,
+                                  S.current.studentFirstNamePlaceholder,
                                   onChanged: (value) {
+                                    logD("First Name: $value");
                                     context.read<AddStudentFormBloc>().add(
-                                          AddStudentFormEvent
-                                              .studentFirstNameChanged(
-                                                  value ?? ""),
-                                        );
+                                      AddStudentFormEvent
+                                          .studentFirstNameChanged(
+                                          value ?? ""),
+                                    );
                                   },
                                   // value: state.studentInfo.firstName.isEmpty
                                   //     ? "Empty"
                                   //     : state.studentInfo.firstName,
                                   autoValidateMode:
-                                      AutovalidateMode.onUserInteraction,
+                                  AutovalidateMode.onUserInteraction,
                                   validator: (value) =>
                                       validateIsEmptyandWithRegex(
                                           value,
@@ -205,17 +208,17 @@ class AddStudentFormPage extends StatelessWidget
                                   label: S.current.studentLastNameLabel,
                                   controller: state.controllers['lastName'],
                                   placeholder:
-                                      S.current.studentLastNamePlaceholder,
+                                  S.current.studentLastNamePlaceholder,
                                   onChanged: (value) {
                                     context.read<AddStudentFormBloc>().add(
-                                          AddStudentFormEvent
-                                              .studentLastNameChanged(
-                                                  value ?? ""),
-                                        );
+                                      AddStudentFormEvent
+                                          .studentLastNameChanged(
+                                          value ?? ""),
+                                    );
                                   },
                                   // value: state.studentInfo.lastName,
                                   autoValidateMode:
-                                      AutovalidateMode.onUserInteraction,
+                                  AutovalidateMode.onUserInteraction,
                                   validator: (value) =>
                                       validateIsEmptyandWithRegex(
                                           value,
@@ -228,23 +231,23 @@ class AddStudentFormPage extends StatelessWidget
                                   placeholder: S.current.rollNoPlaceHolder,
                                   onChanged: (value) {
                                     context.read<AddStudentFormBloc>().add(
-                                          AddStudentFormEvent
-                                              .studentRollNoChanged(
-                                                  value ?? ""),
-                                        );
+                                      AddStudentFormEvent
+                                          .studentRollNoChanged(
+                                          value ?? ""),
+                                    );
                                   },
-                                  keyboardType: TextInputType.number,
-                                  textInputFormatter: [
-                                    FilteringTextInputFormatter.digitsOnly,
-                                  ],
+                                  keyboardType: TextInputType.none,
+                                  // textInputFormatter: [
+                                  //   FilteringTextInputFormatter.digitsOnly,
+                                  // ],
                                   // value: state.studentInfo.admissionNumber,
                                   autoValidateMode:
-                                      AutovalidateMode.onUserInteraction,
+                                  AutovalidateMode.onUserInteraction,
                                   validator: (value) =>
                                       validateIsEmptyandWithRegex(
                                           value,
                                           S.current.studentRollNoLabel,
-                                          onlyNumberRegex)),
+                                          alphaNumeric)),
                               // Date Of Birth
                               GestureDetector(
                                 onTap: () async {
@@ -261,9 +264,9 @@ class AddStudentFormPage extends StatelessWidget
                                     enable: false,
                                     label: S.current.dobLabel,
                                     placeholder:
-                                        S.current.studentDOBPlaceholder,
+                                    S.current.studentDOBPlaceholder,
                                     autoValidateMode:
-                                        AutovalidateMode.onUserInteraction,
+                                    AutovalidateMode.onUserInteraction,
                                     validator: (value) =>
                                         validateIsEmptyandWithRegex(value,
                                             S.current.dobLabel, birthDateRegex),
@@ -275,7 +278,7 @@ class AddStudentFormPage extends StatelessWidget
                                 stepWidth: intrinsicWidth,
                                 child: DropdownButtonFormField2<Gender>(
                                   autovalidateMode:
-                                      AutovalidateMode.onUserInteraction,
+                                  AutovalidateMode.onUserInteraction,
                                   validator: (value) =>
                                       validateGender(value, S.current.gender),
                                   value: state.studentInfo.gender,
@@ -287,11 +290,12 @@ class AddStudentFormPage extends StatelessWidget
                                     DropdownMenuItem(
                                         value: Gender.empty,
                                         child: Text(
-                                            "${S.current.select} ${S.current.gender}")),
+                                            "${S.current.select} ${S.current
+                                                .gender}")),
                                     DropdownMenuItem(
                                         value: Gender.male,
                                         child:
-                                            Text(Gender.male.name.toTitleCase)),
+                                        Text(Gender.male.name.toTitleCase)),
                                     DropdownMenuItem(
                                         value: Gender.female,
                                         child: Text(
@@ -308,13 +312,13 @@ class AddStudentFormPage extends StatelessWidget
                                   ),
                                   menuItemStyleData: const MenuItemStyleData(
                                     padding:
-                                        EdgeInsets.symmetric(horizontal: 16),
+                                    EdgeInsets.symmetric(horizontal: 16),
                                   ),
                                   onChanged: (value) {
                                     context.read<AddStudentFormBloc>().add(
-                                          AddStudentFormEvent.genderChanged(
-                                              value ?? Gender.empty),
-                                        );
+                                      AddStudentFormEvent.genderChanged(
+                                          value ?? Gender.empty),
+                                    );
                                   },
                                 ),
                               ),
@@ -325,25 +329,27 @@ class AddStudentFormPage extends StatelessWidget
                                   buttonStyleData: ButtonStyleData(),
                                   value: state.listOfGrades.isNotEmpty
                                       ? state.listOfGrades.firstWhere(
-                                          (element) =>
-                                              element.id ==
-                                              (state.studentInfo.gradeId ??
-                                                  state.studentInfo.gradeSection
-                                                      ?.id ??
-                                                  0),
-                                        )
+                                        (element) =>
+                                    element.id ==
+                                        (state.studentInfo.gradeId ??
+                                            state.studentInfo.gradeSection
+                                                ?.id ??
+                                            0),
+                                  )
                                       : null,
                                   autovalidateMode:
-                                      AutovalidateMode.onUserInteraction,
-                                  validator: (value) => validateGrade(
-                                      value, S.current.gradeError),
+                                  AutovalidateMode.onUserInteraction,
+                                  validator: (value) =>
+                                      validateGrade(
+                                          value, S.current.gradeError),
                                   items: state.listOfGrades
-                                      .map((item) => DropdownMenuItem<Grade>(
-                                            value: item,
-                                            child: Text(
-                                              item.label,
-                                            ),
-                                          ))
+                                      .map((item) =>
+                                      DropdownMenuItem<Grade>(
+                                        value: item,
+                                        child: Text(
+                                          item.label,
+                                        ),
+                                      ))
                                       .toList(),
                                   dropdownStyleData: DropdownStyleData(
                                     decoration: BoxDecoration(
@@ -359,40 +365,71 @@ class AddStudentFormPage extends StatelessWidget
                                   },
                                 ),
                               ),
+                              // // Address
+                            ],
+                          ),
+                          Text(
+                            "Parent Information",
+                            style: TextStyle().titleFontStyle(context, fontSize: 20, fontWeight: FontWeight.w600),
+                          ),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.start,
+                            alignment: WrapAlignment.start,
+                            verticalDirection: VerticalDirection.down,
+                            direction: Axis.horizontal,
+                            runAlignment: WrapAlignment.start,
+                            runSpacing: 20,
+                            spacing: 20,
+                            children: [
                               // Parents
                               ...state.studentInfo.parents.nonNulls
                                   .toList()
                                   .map(
-                                    (parent) => BlocProvider.value(
+                                    (parent) =>
+                                    BlocProvider.value(
                                       value:
-                                          _parentRepoBloc.getOrCreate(parent),
+                                      _parentRepoBloc.getOrCreate(parent),
                                       child: ParentWidget(
                                         parentLabel: parent.guardianLabel,
                                         isOptional: parent.iOptional,
                                       ),
                                     ),
-                                  ),
-                              // // Address
+                              ),
+                            ],
+                          ),
+                          Text(
+                            "Address Information",
+                            style: TextStyle().titleFontStyle(context, fontSize: 20, fontWeight: FontWeight.w600),
+                          ),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.start,
+                            alignment: WrapAlignment.start,
+                            verticalDirection: VerticalDirection.down,
+                            direction: Axis.horizontal,
+                            runAlignment: WrapAlignment.start,
+                            runSpacing: 20,
+                            spacing: 20,
+                            children: [
                               // Driver Address
                               AddressFieldsWidget<AddStudentFormBloc,
                                   AddStudentFormState>(
                                 state: state,
                                 addressLine1Value:
-                                    state.studentInfo.address?.addressLine1 ??
-                                        '',
+                                state.studentInfo.address?.addressLine1 ??
+                                    '',
                                 addressLine2Value:
-                                    state.studentInfo.address?.addressLine2 ??
-                                        '',
+                                state.studentInfo.address?.addressLine2 ??
+                                    '',
                                 areaValue:
-                                    state.studentInfo.address?.area ?? '',
+                                state.studentInfo.address?.area ?? '',
                                 cityValue:
-                                    state.studentInfo.address?.city ?? '',
+                                state.studentInfo.address?.city ?? '',
                                 stateValue:
-                                    state.studentInfo.address?.state ?? '',
+                                state.studentInfo.address?.state ?? '',
                                 countryValue:
-                                    state.studentInfo.address?.country ?? '',
+                                state.studentInfo.address?.country ?? '',
                                 pinCodeValue:
-                                    state.studentInfo.address?.pinCode ?? '',
+                                state.studentInfo.address?.pinCode ?? '',
                                 onAddressChanged: (tuple) {
                                   // final updatedAddress =
                                   //     state.driverInfo.copyWith(address: tuple?.item0);
@@ -461,8 +498,8 @@ class AddStudentFormPage extends StatelessWidget
                   : () => onButtonPressed(state, context),
               child: state.isSubmitting
                   ? CircularProgressIndicator(
-                      color: context.theme.colorScheme.onPrimary,
-                    )
+                color: context.theme.colorScheme.onPrimary,
+              )
                   : Text(student != null ? 'Update' : 'Save'),
             ),
           ),
@@ -475,7 +512,9 @@ class AddStudentFormPage extends StatelessWidget
     final Map<Parents, ParentState> parentsData = {};
     for (final parent in state.studentInfo.parents) {
       if (parent == null) continue;
-      final parentState = _parentRepoBloc.getOrCreate(parent).state;
+      final parentState = _parentRepoBloc
+          .getOrCreate(parent)
+          .state;
       parentsData[parent] = parentState;
 
       //parent = parentState.parentInfo;
@@ -502,19 +541,20 @@ class AddStudentFormPage extends StatelessWidget
     }).toList();
     student == null
         ? context.read<AddStudentFormBloc>().add(
-              AddStudentFormEvent.submitted(
-                  state.studentInfo.copyWith(parents: updatedParents)),
-            )
+      AddStudentFormEvent.submitted(
+          state.studentInfo.copyWith(parents: updatedParents)),
+    )
         : context.read<AddStudentFormBloc>().add(
-              AddStudentFormEvent.updateStudent(
-                  state.studentInfo.copyWith(parents: updatedParents)),
-            );
+      AddStudentFormEvent.updateStudent(
+          state.studentInfo.copyWith(parents: updatedParents)),
+    );
   }
 
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
-      create: (context) => GetIt.instance.get<AddStudentFormBloc>()
+      create: (context) =>
+      GetIt.instance.get<AddStudentFormBloc>()
         ..add(student != null
             ? AddStudentFormEvent.loadStudent(student!)
             : AddStudentFormEvent.started()),

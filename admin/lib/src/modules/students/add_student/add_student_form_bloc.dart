@@ -324,7 +324,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
 
   _studentRollNoChanged(
       _StudentRollNoChanged e, Emitter<AddStudentFormState> emit) {
-    state.controllers['rollNumber']?.text = e.value;
+   // state.controllers['rollNumber']?.text = e.value;
     final updateStudent = state.studentInfo.copyWith(rollNumber: e.value);
     final errors = _validateStudent(state.studentInfo);
     emit(state.copyWith(

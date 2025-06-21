@@ -43,13 +43,14 @@ class StudentProfileBloc
     final currentState = state;
     if (currentState is! Loaded) return;
 
-    emit(StudentProfileState.sendingNotification(currentState.studentProfile));
+    emit(StudentProfileState.loading());
     try {
       await _sendAbsenceNotificationUseCase
           .execute(SendAbsenceNotificationInput(studentIds: [event.studentId]));
       // emit(StudentProfileState.notificationSent(
       //     currentState.studentProfile
       // ));
+      emit(StudentProfileState.notificationSent(currentState.studentProfile, ""));
     } catch (e) {
       emit(StudentProfileState.notificationError(
         currentState.studentProfile,

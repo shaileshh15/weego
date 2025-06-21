@@ -9,7 +9,7 @@ abstract class AttendeeRepository {
 
   Future<void> getAttendee(int attendeeId);
 
-  Future<void> updateAttendee(int attendeeId);
+  Future<void> updateAttendee(Attendee attendee);
 
   Future<void> deleteAttendee(int attendeeId);
 }

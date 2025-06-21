@@ -476,6 +476,7 @@ class DriversPage extends StatelessWidget
                   PopupMenuItem(
                     child: const Text("Edit"),
                     onTap: () {
+                      context.pushRoute(AddDriverRoute(driver: item));
                       // debugPrint(tableController.selectedRows.toString());
                       // debugPrint(tableController.selectedItems.toString());
                     },
@@ -484,8 +485,10 @@ class DriversPage extends StatelessWidget
                     child: Text("Delete",
                         style: TextStyle().errorLabelStyle(context)),
                     onTap: () {
-                      // final index =
-                      //     Random().nextInt(tableController.totalItems);
+                      context
+                          .read<DriversBloc>()
+                          .add(DriversEvent.deleteDriver(item.id));
+                      tableController.removeRow(item);
                     },
                   ),
                 ],

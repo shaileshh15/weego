@@ -12,18 +12,20 @@ part 'drivers_bloc.freezed.dart';
 
 @Injectable()
 class DriversBloc extends Bloc<DriversEvent, DriversState> with LogMixin {
-  DriversBloc(this._getDriversUseCase, this._roleUseCase)
+  DriversBloc(this._getDriversUseCase, this._roleUseCase, this._deleteDriverUseCase)
       : super(const DriversState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<DriversEvent>((event, emit) async {
       await switch (event) {
         _Started _ => _initial(event, emit),
         _GetDrivers _ => _fetchAllStudents(event, emit),
+        _DeleteDriver _ => _deleteDriver(event, emit),
       };
     });
   }
 
   final GetDriversUseCase _getDriversUseCase;
+  final DeleteDriverUseCase _deleteDriverUseCase;
   final UserRoleUseCase _roleUseCase;
   Iterable<Driver> query = [];
   late final ExceptionMessageMapper exceptionMessageMapper;
@@ -53,4 +55,13 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> with LogMixin {
   }
 
   _initial(e, Emitter<DriversState> emit) {}
+
+  _deleteDriver(event, Emitter<DriversState> emit) {
+    return runBlocCatching(action: () async {
+      await _deleteDriverUseCase.execute(DeleteDriverInput(
+          schoolId: getSchoolId(_roleUseCase), driverId: event.driverId));
+    }, doOnError: (e) async {
+      emit(DriversState.error(exceptionMessageMapper.map(e)));
+    });
+  }
 }

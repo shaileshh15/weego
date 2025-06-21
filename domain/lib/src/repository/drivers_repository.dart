@@ -10,7 +10,7 @@ abstract class DriversRepository {
 
   Future<Driver> getDriver(int driverId);
 
-  Future<void> updateDriver(int driverId);
+  Future<void> updateDriver(int? schoolId, Driver driver);
 
   Future<void> deleteDriver(int driverId);
 

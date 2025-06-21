@@ -26,12 +26,11 @@ class AbsencePage extends StatelessWidget implements AutoRouteWrapper {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         title: const Text(
-          'Child absence notification',
+          'Child absence',
           style: TextStyle(color: Colors.black),
         ),
         leading: IconButton(

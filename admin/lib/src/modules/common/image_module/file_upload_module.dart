@@ -50,7 +50,7 @@ class _FileUploadModuleState extends State<FileUploadModule> {
           widget.title,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: 20,
           ),
         ),
         const SizedBox(height: 8),

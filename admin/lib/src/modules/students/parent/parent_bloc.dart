@@ -33,16 +33,20 @@ class ParentBloc extends Bloc<ParentEvent, ParentState> with LogMixin {
       _FirstNameChanged event,
     Emitter<ParentState> emit,
   ) {
-    state.controllers['firstName']?.text = event.value;
+    final updateParent = state.parentInfo.copyWith(firstName: event.value);
     emit(state.copyWith(
-      parentInfo: state.parentInfo.copyWith(firstName: event.value),
+      parentInfo: updateParent,
     ));
+    // state.controllers['firstName']?.text = event.value;
+    // emit(state.copyWith(
+    //   parentInfo: state.parentInfo.copyWith(firstName: event.value),
+    // ));
   }
   void _onLastNameChanged(
       _LastNameChanged event,
       Emitter<ParentState> emit,
       ) {
-    state.controllers['lastName']?.text = event.value;
+    // state.controllers['lastName']?.text = event.value;
     emit(state.copyWith(
       parentInfo: state.parentInfo.copyWith(lastName: event.value),
     ));
@@ -52,7 +56,7 @@ class ParentBloc extends Bloc<ParentEvent, ParentState> with LogMixin {
     _PhoneNumberChanged event,
     Emitter<ParentState> emit,
   ) {
-    state.phoneController.value = event.value ?? PhoneNumber(isoCode: IsoCode.IN, nsn: "");
+   // state.phoneController.value = event.value ?? PhoneNumber(isoCode: IsoCode.IN, nsn: "");
     emit(state.copyWith(
       parentInfo:
           state.parentInfo.copyWith(phoneNumber: event.value?.nsn ?? ""),
@@ -63,7 +67,7 @@ class ParentBloc extends Bloc<ParentEvent, ParentState> with LogMixin {
     _EmailChanged event,
     Emitter<ParentState> emit,
   ) {
-  state.controllers['email']?.text = event.value;
+  //state.controllers['email']?.text = event.value;
     emit(state.copyWith(
       parentInfo: state.parentInfo.copyWith(email: event.value),
     ));

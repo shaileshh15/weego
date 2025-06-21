@@ -3,6 +3,7 @@ part of 'add_driver_form_bloc.dart';
 @freezed
 sealed class AddDriverFormEvent with _$AddDriverFormEvent {
   const factory AddDriverFormEvent.started() = _Started;
+  const factory AddDriverFormEvent.loadDriver(Driver driver) = _LoadDriver;
   const factory AddDriverFormEvent.driverFirstNameChanged(String value) = _DriverFirstNameChanged;
   const factory AddDriverFormEvent.driverLastNameChanged(String value) = _DriverLastNameChanged;
   const factory AddDriverFormEvent.emailChanged(String value) = _EmailChanged;
@@ -13,7 +14,8 @@ sealed class AddDriverFormEvent with _$AddDriverFormEvent {
   const factory AddDriverFormEvent.panNumberChanged(String value) = _PanNumberChanged;
   const factory AddDriverFormEvent.licenseValidityUptoChanged(String value) = _LicenseValidityUptoChanged;
   const factory AddDriverFormEvent.addressChanged(Address address) = _AddressChanged;
-  const factory AddDriverFormEvent.submitted() = _Submitted;
+  const factory AddDriverFormEvent.submitted(Driver driver) = _Submitted;
+  const factory AddDriverFormEvent.updateDriver(Driver driver) = _UpdateDriver;
   // These field are not supported by the API yet..
   const factory AddDriverFormEvent.emergencyContactNumberChanged(PhoneNumber value) = _EmergencyContactNumberChanged;
   const factory AddDriverFormEvent.assignedVehicleChanged(String value) = _AssignedVehicleChanged;
