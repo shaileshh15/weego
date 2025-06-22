@@ -1,11 +1,7 @@
 
 import 'package:domain/domain.dart';
-import 'package:domain/src/repository/Drivers_repository.dart' hide DriversRepository;
-import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-
-import '../../../domain.dart';
 
 part 'update_driver_use_case.freezed.dart';
 
