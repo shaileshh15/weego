@@ -499,10 +499,13 @@ class AppApiService with LogMixin {
 
   Future<DataResponse<Driver>> updateDriver(
       int? schoolId, Driver driver) async {
+    Map<String, dynamic> request = driver.toFilteredJson(ignoreId: false);
+    request.remove("vehicle");
+    request.remove("routes");
     return _authAppServerApiClient.request(
       method: RestMethod.patch,
       path: '/drivers/${driver.id}',
-      body: driver.toFilteredJson(ignoreId: false),
+      body: request,
       successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: Driver.fromJson,

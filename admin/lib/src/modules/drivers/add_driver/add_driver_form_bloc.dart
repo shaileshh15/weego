@@ -63,9 +63,7 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
               driverInfo: state.driverInfo.copyWith(status: value)));
 
         case _AddressChanged(address: final address):
-          emit(state.copyWith(
-              driverInfo: state.driverInfo.copyWith(address: address)));
-
+          _onAddressChanged(event, emit);
         case _DateOfBirthChanged(value: final value):
           emit(state.copyWith(
             driverInfo: state.driverInfo.copyWith(
@@ -92,17 +90,49 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
         case _LoadDriver():
           await _loadDriver(event, emit);
         case _UpdateDriver():
-          await _updateStudent(event, emit);
+          await _updateDriver(event, emit);
       }
     });
   }
-
-  _onSubmitted(event, Emitter<AddDriverFormState> emit) async {
+  _onAddressChanged(
+      _AddressChanged event,
+      Emitter<AddDriverFormState> emit,
+      ) {
+    if (state.driverInfo.address == null) {
+      final address = state.driverInfo.copyWith(
+          address: Address(
+            addressLine1: event.address.addressLine1,
+            addressLine2: event.address.addressLine2,
+            area: event.address.area,
+            pinCode: event.address.pinCode,
+            state: event.address.state,
+            city: event.address.city,
+            country: event.address.country,
+          ));
+      emit(state.copyWith(
+        driverInfo: address,
+      ));
+    } else {
+      emit(state.copyWith(
+          driverInfo: state.driverInfo.copyWith(
+            address: state.driverInfo.address?.copyWith(
+              addressLine1: event.address.addressLine1,
+              addressLine2: event.address.addressLine2,
+              area: event.address.area,
+              pinCode: event.address.pinCode,
+              state: event.address.state,
+              city: event.address.city,
+              country: event.address.country,
+            ),
+          )));
+    }
+  }
+  _onSubmitted(_Submitted event, Emitter<AddDriverFormState> emit) async {
     emit(state.copyWith(isSubmitting: true));
     await runBlocCatching(
       action: () async {
         await _addDriverUseCase.execute(AddDriverInput(
-            schoolId: getSchoolId(_roleUseCase), driver: event.driverInfo));
+            schoolId: getSchoolId(_roleUseCase), driver: event.driver));
         emit(state.copyWith(
           isSubmitting: false,
           isSuccess: true,
@@ -115,12 +145,12 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
     );
   }
 
-  _updateStudent(event, Emitter<AddDriverFormState> emit) async {
+  _updateDriver(_UpdateDriver event, Emitter<AddDriverFormState> emit) async {
     emit(state.copyWith(isSubmitting: true));
     await runBlocCatching(
       action: () async {
         await _updateDriverUseCase.execute(UpdateDriverInput(
-            schoolId: getSchoolId(_roleUseCase), driver: event.driverInfo));
+            schoolId: getSchoolId(_roleUseCase), driver: event.driver));
         emit(state.copyWith(
           isSubmitting: false,
           isSuccess: true,
