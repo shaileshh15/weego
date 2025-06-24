@@ -25,6 +25,8 @@ sealed class AddStudentFormState with _$AddStudentFormState {
     required Option<String> errorMessage,
     required bool isFormValid,
     required Map<String, TextEditingController> controllers,
+    required Map<String, String?> validationErrors,
+    required FormValidationManager validationManager,
   }) = _AddStudentFormState;
 
   factory AddStudentFormState.initial() => AddStudentFormState(
@@ -46,7 +48,33 @@ sealed class AddStudentFormState with _$AddStudentFormState {
         controllers: {
           'firstName': TextEditingController(),
           'lastName': TextEditingController(),
-          'rollNumber': TextEditingController(),
+          'admissionNo': TextEditingController(),
+          'dateOfBirth': TextEditingController(),
         },
+        validationErrors: {},
+        validationManager: FormValidationManager(
+          fieldConfigs: {
+            'firstName': FormFieldConfig(
+              fieldName: S.current.firstName,
+              isRequired: true,
+              validationPattern: ValidationPattern.name,
+            ),
+            'lastName': FormFieldConfig(
+              fieldName: S.current.lastName,
+              isRequired: true,
+              validationPattern: ValidationPattern.name,
+            ),
+            'phoneNumber': FormFieldConfig(
+              fieldName: 'Driver Phone',
+              isRequired: true,
+              validationPattern: ValidationPattern.phone,
+            ),
+            'admissionNo': FormFieldConfig(
+              fieldName: "admissionNo",
+              isRequired: true,
+              validationPattern: ValidationPattern.alphaNumericWithSpecialCharacters,
+            ),
+          },
+        ),
       );
 }

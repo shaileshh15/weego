@@ -12,11 +12,12 @@ sealed class AddDriverFormEvent with _$AddDriverFormEvent {
   const factory AddDriverFormEvent.licenseNumberChanged(String value) = _LicenseNumberChanged;
   const factory AddDriverFormEvent.aadharNumberChanged(String value) = _AadharNumberChanged;
   const factory AddDriverFormEvent.panNumberChanged(String value) = _PanNumberChanged;
-  const factory AddDriverFormEvent.licenseValidityUptoChanged(String value) = _LicenseValidityUptoChanged;
+  const factory AddDriverFormEvent.licenseValidityUptoChanged(DateTime value) = _LicenseValidityUptoChanged;
   const factory AddDriverFormEvent.addressChanged(Address address) = _AddressChanged;
   const factory AddDriverFormEvent.submitted(Driver driver) = _Submitted;
   const factory AddDriverFormEvent.updateDriver(Driver driver) = _UpdateDriver;
   // These field are not supported by the API yet..
+  const factory AddDriverFormEvent.emergencyContactName(String value) = _EmergencyContactNameChanged;
   const factory AddDriverFormEvent.emergencyContactNumberChanged(PhoneNumber value) = _EmergencyContactNumberChanged;
   const factory AddDriverFormEvent.assignedVehicleChanged(String value) = _AssignedVehicleChanged;
   const factory AddDriverFormEvent.statusChanged(String value) = _StatusChanged;

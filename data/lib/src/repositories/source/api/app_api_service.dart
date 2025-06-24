@@ -463,7 +463,7 @@ class AppApiService with LogMixin {
       queryParameters: removeNullValues({
         "school_id": schoolId,
         "search": search,
-        "without_route": true,
+        "without_route": false,
         "page": page,
         "per_page": perPage
       }),

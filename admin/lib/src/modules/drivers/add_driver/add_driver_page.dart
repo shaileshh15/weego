@@ -37,75 +37,6 @@ class AddDriverPage extends StatelessWidget
   Driver? driver; // Optional parameter for edit mode
   final bool isOptional;
 
-  // Define your validation configuration
-  late final FormValidationManager _validationManager = FormValidationManager(
-    fieldConfigs: {
-      'firstName': FormFieldConfig(
-        fieldName: S.current.firstName,
-        isRequired: true,
-        validationPattern: ValidationPattern.name,
-      ),
-      'lastName': FormFieldConfig(
-        fieldName: S.current.lastName,
-        isRequired: true,
-        validationPattern: ValidationPattern.name,
-      ),
-      'phone': FormFieldConfig(
-        fieldName: 'Driver Phone',
-        isRequired: true,
-        validationPattern: ValidationPattern.phone,
-      ),
-      'email': FormFieldConfig(
-        fieldName: S.current.email,
-        isRequired: true,
-        validationPattern: ValidationPattern.email,
-      ),
-      'aadharNumber': FormFieldConfig(
-        fieldName: S.current.addharNo,
-        isRequired: true,
-        validationPattern: ValidationPattern.aadhar,
-      ),
-      'panNumber': FormFieldConfig(
-        fieldName: S.current.panCardNo,
-        isRequired: false,
-        validationPattern: ValidationPattern.pan,
-      ),
-      'licenseNumber': FormFieldConfig(
-        fieldName: S.current.licenceNo,
-        isRequired: true,
-        validationPattern: ValidationPattern.licenseNumber,
-      ),
-      'licenseValidityUpto': FormFieldConfig(
-        fieldName: S.current.licenceExpDate,
-        isRequired: true,
-      ),
-      // 'addressLine1': FormFieldConfig(
-      //   fieldName: 'Address Line 1',
-      //   isRequired: true,
-      // ),
-      // 'city': FormFieldConfig(
-      //   fieldName: 'City',
-      //   isRequired: true,
-      //   validationPattern: ValidationPattern.name,
-      // ),
-      // 'state': FormFieldConfig(
-      //   fieldName: 'State',
-      //   isRequired: true,
-      //   validationPattern: ValidationPattern.name,
-      // ),
-      // 'country': FormFieldConfig(
-      //   fieldName: 'Country',
-      //   isRequired: true,
-      //   validationPattern: ValidationPattern.name,
-      // ),
-      // 'pinCode': FormFieldConfig(
-      //   fieldName: 'PIN Code',
-      //   isRequired: true,
-      //   validationPattern: ValidationPattern.pincode,
-     // ),
-    },
-  );
-
   AddDriverPage({super.key, this.driver, this.isOptional = true});
 
   @override
@@ -133,7 +64,7 @@ class AddDriverPage extends StatelessWidget
           }
         },
         buildWhen: (previous, current) =>
-            previous.isSubmitting != current.isSubmitting ||
+        previous.isSubmitting != current.isSubmitting ||
             previous.isLoading != current.isLoading ||
             previous.isSuccess != current.isSuccess ||
             previous.driverInfo != current.driverInfo ||
@@ -157,22 +88,22 @@ class AddDriverPage extends StatelessWidget
                         color: Colors.grey.shade200,
                         border: Border.all(color: Colors.black),
                         borderRadius:
-                            const BorderRadius.all(Radius.circular(10.0)),
+                        const BorderRadius.all(Radius.circular(10.0)),
                       ),
                       child: _image == null
                           ? Icon(
-                              Icons.person,
-                              size: 70,
-                              color: Colors.grey.shade400,
-                            )
+                        Icons.person,
+                        size: 70,
+                        color: Colors.grey.shade400,
+                      )
                           : ClipRRect(
-                              borderRadius:
-                                  const BorderRadius.all(Radius.circular(10.0)),
-                              child: Image.file(
-                                _image!,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                        borderRadius:
+                        const BorderRadius.all(Radius.circular(10.0)),
+                        child: Image.file(
+                          _image!,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -196,33 +127,45 @@ class AddDriverPage extends StatelessWidget
                           children: [
                             // Driver Name
                             TextFieldWithLabel(
-                              label: S.current.firstName,
-                              placeholder: S.current.firstName,
-                              // value: state.driverInfo.firstName,
-                              controller: state.controllers['firstName'],
-                              autoValidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              validator: (value) => _validationManager
-                                  .validateField('firstName', value),
-                              onChanged: (value) => context
-                                  .read<AddDriverFormBloc>()
-                                  .add(
+                                label: S.current.firstName,
+                                placeholder: S.current.firstName,
+                                // value: state.driverInfo.firstName,
+                                controller: state.controllers['firstName'],
+                                autoValidateMode:
+                                AutovalidateMode.onUserInteraction,
+                                validator: (value) =>
+                                    state.validationManager
+                                        .validateField('firstName', value),
+                                onChanged: (value) {
+                                  state.validationManager.clearFieldError(
+                                      'firstName');
+                                  context
+                                      .read<AddDriverFormBloc>()
+                                      .add(
                                       AddDriverFormEvent.driverFirstNameChanged(
-                                          value ?? "")),
+                                          value ?? ""));
+                                }
                             ),
                             // Last Name
                             TextFieldWithLabel(
-                              label: S.current.lastName,
-                              placeholder: S.current.lastName,
-                              // value: state.driverInfo.lastName,
-                              controller: state.controllers['lastName'],
-                              autoValidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              validator: (value) => _validationManager.validateField('lastName', value),
-                              onChanged: (value) => context
-                                  .read<AddDriverFormBloc>()
-                                  .add(AddDriverFormEvent.driverLastNameChanged(
-                                      value ?? "")),
+                                label: S.current.lastName,
+                                placeholder: S.current.lastName,
+                                // value: state.driverInfo.lastName,
+                                controller: state.controllers['lastName'],
+                                autoValidateMode:
+                                AutovalidateMode.onUserInteraction,
+                                validator: (value) =>
+                                    state.validationManager.validateField(
+                                        'lastName', value),
+                                onChanged: (value) {
+                                  state.validationManager.clearFieldError(
+                                      'lastName');
+                                  context
+                                      .read<AddDriverFormBloc>()
+                                      .add(
+                                      AddDriverFormEvent.driverLastNameChanged(
+                                          value ?? ""));
+                                }
                             ),
                             PhoneNumberTextField(
                               label: "Driver Phone",
@@ -230,59 +173,24 @@ class AddDriverPage extends StatelessWidget
                               errorMsg: null,
                               // value: state.parentInfo.phoneNumber,
                               controller: state.phoneController,
-                              validator: (value) => _validationManager.validateField('phone', value?.nsn),
+                              validator: (value) =>
+                                  state.validationManager.validateField(
+                                      'phoneNumber', value?.nsn),
                               onChanged: (value) {
+                                state.validationManager.clearFieldError(
+                                    'phoneNumber');
                                 state.phoneController.value = value ??
                                     PhoneNumber(isoCode: IsoCode.IN, nsn: "");
                                 context.read<AddDriverFormBloc>().add(
-                                      AddDriverFormEvent.contactNumberChanged(
-                                          value ??
-                                              PhoneNumber(
-                                                  isoCode: IsoCode.IN,
-                                                  nsn: "")),
-                                    );
+                                  AddDriverFormEvent.contactNumberChanged(
+                                      value ??
+                                          PhoneNumber(
+                                              isoCode: IsoCode.IN,
+                                              nsn: "")),
+                                );
                               },
                               onTap: null,
                             ),
-                            // Contact Number
-
-                            // Emergency Contact Number
-                            // SizedBox(
-                            //   width: 300,
-                            //   child: PhoneFormField(
-                            //     initialValue: PhoneNumber.parse('+91'),
-                            //     style: TextStyle().descriptionStyle(
-                            //       context,
-                            //     ),
-                            //     countrySelectorNavigator:
-                            //         CountrySelectorNavigator.draggableBottomSheet(
-                            //       backgroundColor: context.theme.colorScheme.surface,
-                            //       searchBoxTextStyle:
-                            //           TextStyle().descriptionStyle(context),
-                            //     ),
-                            //     onChanged: (phoneNumber) => context
-                            //         .read<AddDriverFormBloc>()
-                            //         .add(AddDriverFormEvent
-                            //             .emergencyContactNumberChanged(phoneNumber)),
-                            //     enabled: true,
-                            //     isCountrySelectionEnabled: true,
-                            //     isCountryButtonPersistent: true,
-                            //     decoration: InputDecoration(
-                            //       hintText: "Enter your phone number",
-                            //       hintStyle: TextStyle()
-                            //           .descriptionStyle(context, fontSize: 12),
-                            //       // errorText: state.validationErrors['phoneNumber'],
-                            //       border: const OutlineInputBorder(),
-                            //     ),
-                            //     countryButtonStyle: CountryButtonStyle(
-                            //         textStyle: TextStyle().descriptionStyle(context),
-                            //         showDialCode: true,
-                            //         showIsoCode: false,
-                            //         showFlag: true,
-                            //         flagSize: 16),
-                            //     autovalidateMode: AutovalidateMode.onUserInteraction,
-                            //   ),
-                            // ),
                             // Email Address
                             TextFieldWithLabel(
                               label: S.current.email,
@@ -290,33 +198,41 @@ class AddDriverPage extends StatelessWidget
                               // value: state.driverInfo.email,
                               controller: state.controllers['email'],
                               autoValidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              validator: (value) => _validationManager.validateField('email', value),
-                              onChanged: (value) => context
-                                  .read<AddDriverFormBloc>()
-                                  .add(AddDriverFormEvent.emailChanged(
-                                      value ?? "")),
+                              AutovalidateMode.onUserInteraction,
+                              textInputFormatter: [
+                                LowerCaseTextFormatter(),
+                              ],
+                              validator: (value) =>
+                                  state.validationManager.validateField(
+                                      'email', value),
+                              onChanged: (value) {
+                                state.validationManager.clearFieldError(
+                                    'email');
+                                context
+                                    .read<AddDriverFormBloc>()
+                                    .add(AddDriverFormEvent.emailChanged(
+                                    value ?? ""));
+                              },
                               keyboardType: TextInputType.emailAddress,
                             ),
                             // Date of Birth
-                            SizedBox(
-                              width: 300,
-                              child: DateFormatField(
-                                type: DateFormatType.type4,
-                                controller: state.controllers['dateOfBirth'],
-                                decoration: InputDecoration(
-                                  labelText: S.current.dobLabel,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                //validator: (value) => _validationManager.validateField('dateOfBirth', value),
-                                onComplete: (date) {
-                                  context.read<AddDriverFormBloc>().add(
-                                      AddDriverFormEvent.dateOfBirthChanged(
-                                          date ?? DateTime.now()));
-                                },
-                              ),
+                            DateFieldWithLabel(
+                              label: S.current.dobLabel,
+                              placeholder: S.current.dobLabel,
+                              controller: state.controllers['dateOfBirth'],
+                              validator: (value) =>
+                                  state.validationManager.validateField(
+                                      'dateOfBirth', value),
+                              onDateChanged: (date) {
+                                state.validationManager.clearFieldError(
+                                    'dateOfBirth');
+                                // final formattedDate = date != null
+                                //     ? "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}"
+                                //     : "";
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.dateOfBirthChanged(
+                                        date ?? DateTime.now()));
+                              },
                             ),
                             // aadhar Number
                             TextFieldWithLabel(
@@ -325,13 +241,18 @@ class AddDriverPage extends StatelessWidget
                               // value: state.driverInfo.aadharNumber,
                               controller: state.controllers['aadharNumber'],
                               autoValidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                              AutovalidateMode.onUserInteraction,
                               validator: (value) =>
-                                 _validationManager.validateField('aadharNumber', value),
-                              onChanged: (value) => context
-                                  .read<AddDriverFormBloc>()
-                                  .add(AddDriverFormEvent.aadharNumberChanged(
-                                      value ?? "")),
+                                  state.validationManager.validateField(
+                                      'aadharNumber', value),
+                              onChanged: (value) {
+                                state.validationManager.clearFieldError(
+                                    'aadharNumber');
+                                context
+                                    .read<AddDriverFormBloc>()
+                                    .add(AddDriverFormEvent.aadharNumberChanged(
+                                value ?? ""));
+                              },
                             ),
                             // pan Number
                             TextFieldWithLabel(
@@ -340,14 +261,22 @@ class AddDriverPage extends StatelessWidget
                               // value: state.driverInfo.panNumber,
                               controller: state.controllers['panNumber'],
                               autoValidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                              AutovalidateMode.onUserInteraction,
                               validator: (value) =>
-                              _validationManager.validateField('panNumber', value),
-                                  // validateIsEmpty(value, S.current.panCardNo),
-                              onChanged: (value) => context
-                                  .read<AddDriverFormBloc>()
-                                  .add(AddDriverFormEvent.panNumberChanged(
-                                      value ?? "")),
+                                  state.validationManager.validateField(
+                                      'panNumber', value),
+                              // validateIsEmpty(value, S.current.panCardNo),
+                              textInputFormatter: [
+                                UpperCaseTextFormatter(),
+                              ],
+                              onChanged: (value) {
+                                state.validationManager.clearFieldError(
+                                    'panNumber');
+                                context
+                                    .read<AddDriverFormBloc>()
+                                    .add(AddDriverFormEvent.panNumberChanged(
+                                    value ?? ""));
+                              },
                             ),
                             // License Number
                             TextFieldWithLabel(
@@ -356,28 +285,90 @@ class AddDriverPage extends StatelessWidget
                               // value: state.driverInfo.licenseNumber,
                               controller: state.controllers['licenseNumber'],
                               autoValidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                              AutovalidateMode.onUserInteraction,
                               validator: (value) =>
-                                 _validationManager.validateField('licenseNumber', value),
-                              onChanged: (value) => context
-                                  .read<AddDriverFormBloc>()
-                                  .add(AddDriverFormEvent.licenseNumberChanged(
-                                      value ?? "")),
+                                  state.validationManager.validateField(
+                                      'licenseNumber', value),
+                              onChanged: (value) {
+                                state.validationManager.clearFieldError(
+                                    'licenseNumber');
+                                context
+                                    .read<AddDriverFormBloc>()
+                                    .add(
+                                    AddDriverFormEvent.licenseNumberChanged(
+                                        value ?? ""));
+                              },
                             ),
                             // License Expiry Date
-                            TextFieldWithLabel(
+                            DateFieldWithLabel(
                               label: S.current.licenceExpDate,
                               placeholder: S.current.licenceExpDatePlaceHolder,
-                              // value: state.driverInfo.licenseValidityUpto,
-                              controller:
-                                  state.controllers['licenseValidityUpto'],
+                              controller: state
+                                  .controllers['licenseValidityUpto'],
+                              validator: (value) =>
+                                  state.validationManager.validateField(
+                                      'licenseValidityUpto', value),
+                              onDateChanged: (date) {
+                                state.validationManager.clearFieldError(
+                                    'licenseValidityUpto');
+                                // final formattedDate = date != null
+                                //     ? "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}"
+                                //     : "";
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent
+                                        .licenseValidityUptoChanged(
+                                        date ?? DateTime.now()));
+                              },
+                            ),
+
+                            // Emergency Contact Name
+                            TextFieldWithLabel(
+                              label: "Emergency Contact Name",
+                              placeholder: 'Emergency Contact Name',
+                              // value: state.driverInfo.firstName,
+                              controller: state
+                                  .controllers['emergencyContactName'],
                               autoValidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              validator: (value) => _validationManager.validateField('licenseValidityUpto', value),
-                              onChanged: (value) => context
-                                  .read<AddDriverFormBloc>()
-                                  .add(AddDriverFormEvent
-                                      .licenseValidityUptoChanged(value ?? "")),
+                              AutovalidateMode.onUserInteraction,
+                              validator: (value) =>
+                                  state.validationManager
+                                      .validateField(
+                                      'emergencyContactName', value),
+                              onChanged: (value) {
+                                state.validationManager.clearFieldError(
+                                    'emergencyContactName');
+                                context
+                                    .read<AddDriverFormBloc>()
+                                    .add(
+                                    AddDriverFormEvent.emergencyContactName(
+                                        value ?? ""));
+                              },
+                            ),
+                            PhoneNumberTextField(
+                              label: "Emergency Contact Phone",
+                              placeholder: "Enter Emergency Contact Phone Number",
+                              errorMsg: null,
+                              // value: state.parentInfo.phoneNumber,
+                              controller: state.emergencyPhoneController,
+                              validator: (value) =>
+                                  state.validationManager.validateField(
+                                      'emergencyContactPhoneNumber',
+                                      value?.nsn),
+                              onChanged: (value) {
+                                state.validationManager.clearFieldError(
+                                    'emergencyContactPhoneNumber');
+                                state.emergencyPhoneController.value = value ??
+                                    PhoneNumber(isoCode: IsoCode.IN, nsn: "");
+                                context.read<AddDriverFormBloc>().add(
+                                  AddDriverFormEvent
+                                      .emergencyContactNumberChanged(
+                                      value ??
+                                          PhoneNumber(
+                                              isoCode: IsoCode.IN,
+                                              nsn: "")),
+                                );
+                              },
+                              onTap: null,
                             ),
                           ],
                         ),
@@ -402,16 +393,16 @@ class AddDriverPage extends StatelessWidget
                                 AddDriverFormState>(
                               state: state,
                               addressLine1Value:
-                                  state.driverInfo.address?.addressLine1 ?? '',
+                              state.driverInfo.address?.addressLine1 ?? '',
                               addressLine2Value:
-                                  state.driverInfo.address?.addressLine2 ?? '',
+                              state.driverInfo.address?.addressLine2 ?? '',
                               areaValue: state.driverInfo.address?.area ?? '',
                               cityValue: state.driverInfo.address?.city ?? '',
                               stateValue: state.driverInfo.address?.state ?? '',
                               countryValue:
-                                  state.driverInfo.address?.country ?? '',
+                              state.driverInfo.address?.country ?? '',
                               pinCodeValue:
-                                  state.driverInfo.address?.pinCode ?? '',
+                              state.driverInfo.address?.pinCode ?? '',
                               onAddressChanged: (tuple) {
                                 if (tuple != null) {
                                   context.read<AddDriverFormBloc>().add(
@@ -462,26 +453,26 @@ class AddDriverPage extends StatelessWidget
               onPressed: state.isSubmitting
                   ? null
                   : () {
-                       logD("Driver Info: ${state.driverInfo.toJson()}");
-                      if (_formKey.currentState?.validate() ?? false) {
-                        context.read<AddDriverFormBloc>().add(
-                              driver != null
-                                  ? AddDriverFormEvent.updateDriver(
-                                      state.driverInfo)
-                                  : AddDriverFormEvent.submitted(
-                                      state.driverInfo),
-                            );
-                      } else {
-                        errorToast(context,
-                            errorTitle: "Error",
-                            errorDescription:
-                                "Please fill all required fields.");
-                      }
-                    },
+                logD("Driver Info: ${state.driverInfo.toJson()}");
+                if (_formKey.currentState?.validate() ?? false) {
+                  context.read<AddDriverFormBloc>().add(
+                    driver != null
+                        ? AddDriverFormEvent.updateDriver(
+                        state.driverInfo)
+                        : AddDriverFormEvent.submitted(
+                        state.driverInfo),
+                  );
+                } else {
+                  errorToast(context,
+                      errorTitle: "Error",
+                      errorDescription:
+                      "Please fill all required fields.");
+                }
+              },
               child: state.isSubmitting
                   ? CircularProgressIndicator(
-                      color: context.theme.colorScheme.onPrimary,
-                    )
+                color: context.theme.colorScheme.onPrimary,
+              )
                   : Text(driver != null ? 'Update' : S.current.save),
             ),
           ),
@@ -493,7 +484,8 @@ class AddDriverPage extends StatelessWidget
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
-      create: (context) => GetIt.instance<AddDriverFormBloc>()
+      create: (context) =>
+      GetIt.instance<AddDriverFormBloc>()
         ..add(driver != null
             ? AddDriverFormEvent.loadDriver(driver!)
             : AddDriverFormEvent.started()),

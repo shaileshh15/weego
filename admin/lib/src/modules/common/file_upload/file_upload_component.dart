@@ -31,7 +31,7 @@ class FileUploadComponent extends StatelessWidget {
     this.orText = '(or)',
     this.browseButtonText = 'Browse Files',
     this.downloadSampleText = 'Download sample file',
-    this.allowedExtensions = const ['csv', 'xlsx', 'xls', 'vcf'],
+    this.allowedExtensions = const ['xlsx', 'xls',],
     this.helpText =
         'You can import up to 5000 records through an .xls, .xlsx, .vcf or .csv file. To import more than 5000 records at a time, use a .csv file.',
   });
@@ -265,10 +265,6 @@ class UploadStatusItem extends StatelessWidget {
     String label;
 
     switch (extension) {
-      case 'csv':
-        bgColor = Colors.green.shade100;
-        label = 'CSV';
-        break;
       case 'xlsx':
       case 'xls':
         bgColor = Colors.blue.shade100;

@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:admin/src/navigation/app_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
@@ -204,6 +206,7 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
       final response = await _addVehicleUseCase.execute(
           AddVehicleInput(schoolId: getSchoolId(_roleUseCase), vehicle: state.vehicle));
       emit(state.copyWith(isSubmitting: false));
+      GetIt.instance.get<AppRootRouter>().maybePop();
       // Navigation or success handling would be done at the UI level
     } catch (e) {
       emit(state.copyWith(

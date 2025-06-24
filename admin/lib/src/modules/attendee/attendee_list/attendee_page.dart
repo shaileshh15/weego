@@ -31,7 +31,7 @@ class AttendeePage extends StatelessWidget
           builder: (context, state) {
             return switch (state) {
               AttendeeStateEmpty(:final int? schoolId) =>
-                buildFileUploadComponent(schoolId),
+                buildFileUploadComponent(context, schoolId),
               AttendeeStateLoaded(
                 :final PaginatedList<Attendee> attendees,
                 :final int? schoolId
@@ -45,11 +45,27 @@ class AttendeePage extends StatelessWidget
     );
   }
 
-  FileUploadComponent buildFileUploadComponent(int? schoolId) {
-    return FileUploadComponent(
-      uploadUrl: "attendees",
-      method: 'attendees',
-      schoolId: schoolId,
+  Widget buildFileUploadComponent(BuildContext context, int? schoolId) {
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Spacer(),
+            topBarWidget(
+              context,
+              schoolId,
+              isEmpty: true,
+            ),
+          ],
+        ),
+        FileUploadComponent(
+          uploadUrl: "attendees",
+          method: 'attendees',
+          schoolId: schoolId,
+        ),
+      ],
     );
   }
 
@@ -124,94 +140,7 @@ class AttendeePage extends StatelessWidget
             _ => (List<Attendee>.empty(), null),
           };
         },
-        filterBarChild: Flexible(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Spacer(),
-              Flexible(
-                child: OutlinedButton(
-                  onPressed: () {
-                    context.router.navigate(AddAttendeeRoute());
-                  },
-                  child: Text("+ Add Attendee"),
-                ),
-              ),
-              SizedBox(
-                width: 8,
-              ),
-              Flexible(
-                child: ElevatedButton(
-                  onPressed: () {
-                    openFileUploadDialog(
-                        context, "attendees", "attendees", schoolId ?? 0);
-                  },
-                  child: Text("Upload Attendee Data",
-                      style: TextStyle().buttonLabelStyle(context),
-                      textAlign: TextAlign.center),
-                ),
-              ),
-              SizedBox(
-                width: 8,
-              ),
-              PopupMenuButton(
-                icon: const Icon(Icons.more_vert_outlined),
-                itemBuilder: (context) => <PopupMenuEntry>[
-                  PopupMenuItem(
-                    child: const Text("Print selected rows"),
-                    onTap: () {
-                      debugPrint(tableController.selectedRows.toString());
-                      debugPrint(tableController.selectedItems.toString());
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Select random row"),
-                    onTap: () {
-                      final index =
-                          Random().nextInt(tableController.totalItems);
-                      tableController.selectRow(index);
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Select all rows"),
-                    onTap: () {
-                      tableController.selectAllRows();
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Unselect all rows"),
-                    onTap: () {
-                      tableController.unselectAllRows();
-                    },
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    child: const Text("Remove first row"),
-                    onTap: () {
-                      tableController.removeRowAt(0);
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Remove last row"),
-                    onTap: () {
-                      tableController
-                          .removeRowAt(tableController.totalItems - 1);
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Remove random row"),
-                    onTap: () {
-                      final index =
-                          Random().nextInt(tableController.totalItems);
-                      tableController.removeRowAt(index);
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        filterBarChild: topBarWidget(context, schoolId, isEmpty: false),
         filters: [
           TextTableFilter(
             id: "Driver_Name",
@@ -333,6 +262,96 @@ class AttendeePage extends StatelessWidget
             title: Text("Actions"),
             size: const FractionalColumnSize(.1),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget topBarWidget(BuildContext context, int? schoolId,
+      {bool isEmpty = false}) {
+    return Flexible(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Spacer(),
+          Flexible(
+            child: OutlinedButton(
+              onPressed: () {
+                context.router.navigate(AddAttendeeRoute());
+              },
+              child: Text("+ Add Attendee"),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          Flexible(
+            child: ElevatedButton(
+              onPressed: () {
+                openFileUploadDialog(
+                    context, "attendees", "attendees", schoolId ?? 0);
+              },
+              child: Text("Upload Attendee Data",
+                  style: TextStyle().buttonLabelStyle(context),
+                  textAlign: TextAlign.center),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          if (!isEmpty)
+            PopupMenuButton(
+              icon: const Icon(Icons.more_vert_outlined),
+              itemBuilder: (context) => <PopupMenuEntry>[
+                PopupMenuItem(
+                  child: const Text("Print selected rows"),
+                  onTap: () {
+                    debugPrint(tableController.selectedRows.toString());
+                    debugPrint(tableController.selectedItems.toString());
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.selectRow(index);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select all rows"),
+                  onTap: () {
+                    tableController.selectAllRows();
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Unselect all rows"),
+                  onTap: () {
+                    tableController.unselectAllRows();
+                  },
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  child: const Text("Remove first row"),
+                  onTap: () {
+                    tableController.removeRowAt(0);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove last row"),
+                  onTap: () {
+                    tableController.removeRowAt(tableController.totalItems - 1);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.removeRowAt(index);
+                  },
+                ),
+              ],
+            ),
         ],
       ),
     );

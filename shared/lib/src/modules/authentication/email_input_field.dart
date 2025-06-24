@@ -26,6 +26,7 @@ class EmailInputField extends StatelessWidget {
             style: TextStyle(color: context.theme.colorScheme.onSurface),
             //controller: controller,
             autovalidateMode: AutovalidateMode.onUserInteraction,
+            inputFormatters: [ LowerCaseTextFormatter(),],
             decoration: InputDecoration(
                 hintText: S.current.hintUserName,
                 prefixIcon: Icon(Icons.person_outline)),

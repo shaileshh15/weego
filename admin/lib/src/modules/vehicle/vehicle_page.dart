@@ -28,7 +28,7 @@ class VehiclePage extends StatelessWidget
           builder: (context, state) {
             return switch (state) {
               Empty(schoolId: final schoolId) =>
-                buildFileUploadComponent(schoolId),
+                buildFileUploadComponent(context, schoolId),
               Loaded(vehicles: final vehicles, schoolId: final schoolId) =>
                 _buildVehicleTable(
                   context,
@@ -47,11 +47,16 @@ class VehiclePage extends StatelessWidget
     );
   }
 
-  FileUploadComponent buildFileUploadComponent(int? schoolId) {
-    return FileUploadComponent(
-      uploadUrl: "vehicles",
-      method: 'vehicles',
-      schoolId: schoolId,
+  Widget buildFileUploadComponent(BuildContext context, int? schoolId) {
+    return Column(
+      children: [
+        topBarWidget(context, schoolId),
+        FileUploadComponent(
+          uploadUrl: "vehicles",
+          method: 'vehicles',
+          schoolId: schoolId,
+        ),
+      ],
     );
   }
 
@@ -106,44 +111,7 @@ class VehiclePage extends StatelessWidget
             _ => (List<Vehicle>.empty(), null),
           };
         },
-        filterBarChild: Flexible(
-          child: Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Spacer(),
-              Flexible(
-                child: OutlinedButton(
-                  onPressed: () {
-                    context.navigateTo(AddVehicleRoute());
-                  },
-                  child: Text("+ Add Vehicle"),
-                ),
-              ),
-              SizedBox(
-                width: 8,
-              ),
-              Flexible(
-                child: ElevatedButton(
-                  onPressed: () {
-                    openFileUploadDialog(
-                      context,
-                      "vehicles",
-                      'vehicles',
-                      schoolId ?? 0,
-                    );
-                  },
-                  child: Text("Upload Vehicle Data",
-                      style: TextStyle().buttonLabelStyle(context),
-                      textAlign: TextAlign.center),
-                ),
-              ),
-              SizedBox(
-                width: 8,
-              ),
-            ],
-          ),
-        ),
+        filterBarChild: topBarWidget(context, schoolId),
         filters: [
           TextTableFilter(
             id: "Vehicle_No",
@@ -230,5 +198,46 @@ class VehiclePage extends StatelessWidget
         ],
       ),
     );
+  }
+
+  Flexible topBarWidget(BuildContext context, int? schoolId) {
+    return Flexible(
+        child: Row(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Spacer(),
+            Flexible(
+              child: OutlinedButton(
+                onPressed: () {
+                  context.navigateTo(AddVehicleRoute());
+                },
+                child: Text("+ Add Vehicle"),
+              ),
+            ),
+            SizedBox(
+              width: 8,
+            ),
+            Flexible(
+              child: ElevatedButton(
+                onPressed: () {
+                  openFileUploadDialog(
+                    context,
+                    "vehicles",
+                    'vehicles',
+                    schoolId ?? 0,
+                  );
+                },
+                child: Text("Upload Vehicle Data",
+                    style: TextStyle().buttonLabelStyle(context),
+                    textAlign: TextAlign.center),
+              ),
+            ),
+            SizedBox(
+              width: 8,
+            ),
+          ],
+        ),
+      );
   }
 }

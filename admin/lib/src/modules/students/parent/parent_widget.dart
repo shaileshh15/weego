@@ -52,7 +52,7 @@ class ParentWidget extends StatelessWidget
                 // value: state.parentInfo.firstName,
                 validator: (value) => isOptional
                     ? null
-                    : validateIsEmpty(value, "$parentLabel First Name")),
+                    : state.validationManager.validateField('firstName', value)  ), //validateIsEmpty(value, "$parentLabel First Name")
             TextFieldWithLabel(
                 label: "$parentLabel Last Name",
                 placeholder: "Enter $parentLabel's Last Name",
@@ -92,6 +92,7 @@ class ParentWidget extends StatelessWidget
                         ParentEvent.emailChanged(value ?? ""),
                       );
                 },
+                textInputFormatter: [ LowerCaseTextFormatter(),],
                 // value: state.parentInfo.email,
                 controller: state.controllers['email'],
                 validator: isOptional ? null : validateEmail),

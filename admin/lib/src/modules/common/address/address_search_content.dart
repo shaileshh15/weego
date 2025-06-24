@@ -359,7 +359,13 @@ class _AddressSearchContentState extends State<AddressSearchContent> with LogMix
 
     // State from administrative_area_level_1
     String? state = adminArea1;
-
+    if (address1.isEmpty) {
+      address1 = _selectedPlace?.address?.split(',').first ?? '';
+    }
+    if (address2.isEmpty) {
+      address2 = _selectedPlace?.address?.split(',')[1] ?? '';
+    }
+    logD("full address  ${_selectedPlace?.address}");
     return Place(
       placeId: _selectedPlace!.id ?? "",
       name: _selectedPlace!.name ?? _selectedPlace!.address ?? "",
@@ -372,6 +378,7 @@ class _AddressSearchContentState extends State<AddressSearchContent> with LogMix
       zipCode: zipCode,
       latitude: _selectedPlace!.latLng?.lat ?? 0,
       longitude: _selectedPlace!.latLng?.lng ?? 0,
+      fullAddress: _selectedPlace?.address
     );
   }
 
@@ -390,6 +397,7 @@ class Place {
   final String? zipCode;
   final double latitude;
   final double longitude;
+  final String? fullAddress;
 
   Place( {
     required this.address2,
@@ -403,5 +411,6 @@ class Place {
     required this.address,
     required this.latitude,
     required this.longitude,
+    this.fullAddress,
   });
 }

@@ -6,6 +6,7 @@ import 'package:domain/domain.dart';
 import "package:freezed_annotation/freezed_annotation.dart";
 import 'package:injectable/injectable.dart';
 import 'package:phone_form_field/phone_form_field.dart';
+import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
 part 'parent_event.dart';

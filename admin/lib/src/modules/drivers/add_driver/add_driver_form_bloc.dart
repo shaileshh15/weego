@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 import 'package:phone_form_field/phone_form_field.dart';
+import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
 part 'add_driver_form_event.dart';
@@ -20,9 +23,13 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
   final UpdateDriverUseCase _updateDriverUseCase;
   final GetDriverUseCase _getDriverUseCase;
   late final ExceptionMessageMapper exceptionMessageMapper;
+  // final FormValidationManager _validationManager;
 
-  AddDriverFormBloc(this._addDriverUseCase, this._roleUseCase,
-      this._updateDriverUseCase, this._getDriverUseCase)
+  AddDriverFormBloc(
+      this._addDriverUseCase,
+      this._roleUseCase,
+      this._updateDriverUseCase,
+      this._getDriverUseCase)
       : super(AddDriverFormState.initial()) {
     exceptionMessageMapper = ExceptionMessageMapper();
     on<AddDriverFormEvent>((event, emit) async {
@@ -32,7 +39,7 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
 
         case _DriverFirstNameChanged(value: final value):
           emit(state.copyWith(
-              driverInfo: state.driverInfo.copyWith(fullName: value)));
+              driverInfo: state.driverInfo.copyWith(firstName: value)));
 
         case _DriverLastNameChanged(value: final value):
           emit(state.copyWith(
@@ -63,15 +70,12 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
               driverInfo: state.driverInfo.copyWith(status: value)));
 
         case _AddressChanged(address: final address):
-          _onAddressChanged(event, emit);
+          _onAddressChanged(address, emit);
         case _DateOfBirthChanged(value: final value):
           emit(state.copyWith(
-            driverInfo: state.driverInfo.copyWith(
-              dateOfBirth:
-                  value.format(DateTimeFormatConstants.appServerRequest),
-            ),
-          ));
-
+              driverInfo: state.driverInfo.copyWith(
+                  dateOfBirth:
+                      value))); // format(DateTimeFormatConstants.appServerRequest)
         case _AadharNumberChanged(value: final value):
           emit(state.copyWith(
               driverInfo: state.driverInfo.copyWith(aadharNumber: value)));
@@ -84,7 +88,10 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
           emit(state.copyWith(
               driverInfo:
                   state.driverInfo.copyWith(licenseValidityUpto: value)));
-
+        case _EmergencyContactNameChanged(value: final value):
+          emit(state.copyWith(
+              driverInfo:
+                  state.driverInfo.copyWith(emergencyContactName: value)));
         case _Submitted():
           await _onSubmitted(event, emit);
         case _LoadDriver():
@@ -94,53 +101,70 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
       }
     });
   }
+
   _onAddressChanged(
-      _AddressChanged event,
-      Emitter<AddDriverFormState> emit,
-      ) {
+    Address address,
+    Emitter<AddDriverFormState> emit,
+  ) {
     if (state.driverInfo.address == null) {
-      final address = state.driverInfo.copyWith(
+      final newAddress = state.driverInfo.copyWith(
           address: Address(
-            addressLine1: event.address.addressLine1,
-            addressLine2: event.address.addressLine2,
-            area: event.address.area,
-            pinCode: event.address.pinCode,
-            state: event.address.state,
-            city: event.address.city,
-            country: event.address.country,
-          ));
+        addressLine1: address.addressLine1,
+        addressLine2: address.addressLine2,
+        area: address.area,
+        pinCode: address.pinCode,
+        state: address.state,
+        city: address.city,
+        country: address.country,
+      ));
       emit(state.copyWith(
-        driverInfo: address,
+        driverInfo: newAddress,
       ));
     } else {
       emit(state.copyWith(
           driverInfo: state.driverInfo.copyWith(
-            address: state.driverInfo.address?.copyWith(
-              addressLine1: event.address.addressLine1,
-              addressLine2: event.address.addressLine2,
-              area: event.address.area,
-              pinCode: event.address.pinCode,
-              state: event.address.state,
-              city: event.address.city,
-              country: event.address.country,
-            ),
-          )));
+        address: state.driverInfo.address?.copyWith(
+          addressLine1: address.addressLine1,
+          addressLine2: address.addressLine2,
+          area: address.area,
+          pinCode: address.pinCode,
+          state: address.state,
+          city: address.city,
+          country: address.country,
+        ),
+      )));
     }
   }
+
   _onSubmitted(_Submitted event, Emitter<AddDriverFormState> emit) async {
     emit(state.copyWith(isSubmitting: true));
     await runBlocCatching(
       action: () async {
+        // Clear server errors on success
         await _addDriverUseCase.execute(AddDriverInput(
             schoolId: getSchoolId(_roleUseCase), driver: event.driver));
+        // Clear server errors on success
         emit(state.copyWith(
           isSubmitting: false,
           isSuccess: true,
         ));
       },
       doOnError: (e) async {
-        emit(state.copyWith(
-            isSubmitting: false, errorMessage: exceptionMessageMapper.map(e)));
+        logE("Error in AddDriverFormBloc: ${e.toString()}");
+        final serverError = exceptionMessageMapper.getErrorMap(e);
+        logE("Error Map: $serverError");
+        if (serverError != null && serverError.errorArray != null) {
+          // Process server validation errors
+          state.validationManager.updateServerErrors(serverError.errorArray ?? {});
+          emit(state.copyWith(
+            isSubmitting: false,
+            errorMessage: "Please correct the errors in the form",
+          ));
+        } else {
+          emit(state.copyWith(
+              isSubmitting: false,
+              errorMessage: exceptionMessageMapper.map(e)));
+        }
       },
     );
   }
@@ -157,8 +181,19 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
         ));
       },
       doOnError: (e) async {
-        emit(state.copyWith(
-            isSubmitting: false, errorMessage: exceptionMessageMapper.map(e)));
+        final serverError = exceptionMessageMapper.getErrorMap(e);
+        if (serverError != null && serverError.errorArray != null) {
+          // Process server validation errors
+          state.validationManager.updateServerErrors(serverError.errorArray ?? {});
+          emit(state.copyWith(
+            isSubmitting: false,
+            errorMessage: "Please correct the errors in the form",
+          ));
+        } else {
+          emit(state.copyWith(
+              isSubmitting: false,
+              errorMessage: exceptionMessageMapper.map(e)));
+        }
       },
     );
   }
@@ -174,6 +209,9 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
             isSuccess: false,
             driverInfo: driver,
             isLoading: false,
+            emergencyPhoneController: PhoneController(
+                initialValue: PhoneNumber(
+                    nsn: driver.emergencyContactNumber, isoCode: IsoCode.IN)),
             phoneController: PhoneController(
                 initialValue:
                     PhoneNumber(nsn: driver.phoneNumber, isoCode: IsoCode.IN)),
@@ -182,22 +220,35 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
               'lastName': TextEditingController(text: driver.lastName),
               'email': TextEditingController(text: driver.email),
               'dateOfBirth': TextEditingController(
-                  text: driver.dateOfBirth),
+                  text: driver.dateOfBirth
+                      ?.format(DateTimeFormatConstants.appServerRequest)),
               'emergencyContactNumber':
                   TextEditingController(text: driver.emergencyContactNumber),
               'licenseNumber':
                   TextEditingController(text: driver.licenseNumber),
               'aadharNumber': TextEditingController(text: driver.aadharNumber),
               'panNumber': TextEditingController(text: driver.panNumber),
-              'licenseValidityUpto':
-                  TextEditingController(text: driver.licenseValidityUpto),
+              'licenseValidityUpto': TextEditingController(
+                  text: driver.licenseValidityUpto
+                      ?.format(DateTimeFormatConstants.appServerRequest)),
               'address': TextEditingController(
                   text: driver.address?.fullAddress ?? ''),
             }));
       },
       doOnError: (e) async {
-        emit(state.copyWith(
-            isSubmitting: false, errorMessage: exceptionMessageMapper.map(e)));
+        final serverError = exceptionMessageMapper.getErrorMap(e);
+        if (serverError != null && serverError.errorArray != null) {
+          // Process server validation errors
+          state.validationManager.updateServerErrors(serverError.errorArray ?? {});
+          emit(state.copyWith(
+            isSubmitting: false,
+            errorMessage: "Please correct the errors in the form",
+          ));
+        } else {
+          emit(state.copyWith(
+              isSubmitting: false,
+              errorMessage: exceptionMessageMapper.map(e)));
+        }
       },
     );
   }

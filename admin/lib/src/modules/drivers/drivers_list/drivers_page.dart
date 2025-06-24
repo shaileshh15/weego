@@ -40,14 +40,13 @@ class DriversPage extends StatelessWidget
                   ),
                 ),
               DriversStateEmpty(:final int? schoolId) =>
-                buildFileUploadComponent(schoolId),
+                buildFileUploadComponent(context, schoolId),
               DriversStateLoaded(
                 :final PaginatedList<Driver> drivers,
                 :final int? schoolId
               ) =>
                 _buildDriversList(context, drivers, schoolId),
-            _ =>
-                _buildDriversList(
+              _ => _buildDriversList(
                   context,
                   PaginatedList(items: []),
                   0,
@@ -59,11 +58,23 @@ class DriversPage extends StatelessWidget
     );
   }
 
-  FileUploadComponent buildFileUploadComponent(int? schoolId) {
-    return FileUploadComponent(
-      uploadUrl: "drivers",
-      method: 'drivers',
-      schoolId: schoolId,
+  Widget buildFileUploadComponent(BuildContext context, int? schoolId) {
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Spacer(),
+            topBarWidget(context, schoolId, isEmpty: true),
+          ],
+        ),
+        FileUploadComponent(
+          uploadUrl: "drivers",
+          method: 'drivers',
+          schoolId: schoolId,
+        ),
+      ],
     );
   }
 
@@ -140,98 +151,7 @@ class DriversPage extends StatelessWidget
               _ => (List<Driver>.empty(), null),
             };
           },
-          filterBarChild: Flexible(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Spacer(),
-                Flexible(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      context.router.navigate(AddDriverRoute());
-                    },
-                    child: Text("+ Add Driver"),
-                  ),
-                ),
-                SizedBox(
-                  width: 8,
-                ),
-                Flexible(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      openFileUploadDialog(
-                        context,
-                        "drivers",
-                        'drivers',
-                        schoolId ?? 0,
-                      );
-                    },
-                    child: Text("Upload Drivers Data",
-                        style: TextStyle().buttonLabelStyle(context),
-                        textAlign: TextAlign.center),
-                  ),
-                ),
-                SizedBox(
-                  width: 8,
-                ),
-                PopupMenuButton(
-                  icon: const Icon(Icons.more_vert_outlined),
-                  itemBuilder: (context) => <PopupMenuEntry>[
-                    PopupMenuItem(
-                      child: const Text("Print selected rows"),
-                      onTap: () {
-                        debugPrint(tableController.selectedRows.toString());
-                        debugPrint(tableController.selectedItems.toString());
-                      },
-                    ),
-                    PopupMenuItem(
-                      child: const Text("Select random row"),
-                      onTap: () {
-                        final index =
-                            Random().nextInt(tableController.totalItems);
-                        tableController.selectRow(index);
-                      },
-                    ),
-                    PopupMenuItem(
-                      child: const Text("Select all rows"),
-                      onTap: () {
-                        tableController.selectAllRows();
-                      },
-                    ),
-                    PopupMenuItem(
-                      child: const Text("Unselect all rows"),
-                      onTap: () {
-                        tableController.unselectAllRows();
-                      },
-                    ),
-                    const PopupMenuDivider(),
-                    PopupMenuItem(
-                      child: const Text("Remove first row"),
-                      onTap: () {
-                        tableController.removeRowAt(0);
-                      },
-                    ),
-                    PopupMenuItem(
-                      child: const Text("Remove last row"),
-                      onTap: () {
-                        tableController
-                            .removeRowAt(tableController.totalItems - 1);
-                      },
-                    ),
-                    PopupMenuItem(
-                      child: const Text("Remove random row"),
-                      onTap: () {
-                        final index =
-                            Random().nextInt(tableController.totalItems);
-                        tableController.removeRowAt(index);
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          filterBarChild: topBarWidget(context, schoolId),
           filters: [
             TextTableFilter(
               id: "Driver_Name",
@@ -515,5 +435,99 @@ class DriversPage extends StatelessWidget
         ),
       );
     });
+  }
+
+  Flexible topBarWidget(BuildContext context, int? schoolId,
+      {bool isEmpty = false}) {
+    return Flexible(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Spacer(),
+          Flexible(
+            child: OutlinedButton(
+              onPressed: () {
+                context.router.navigate(AddDriverRoute());
+              },
+              child: Text("+ Add Driver"),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          Flexible(
+            child: ElevatedButton(
+              onPressed: () {
+                openFileUploadDialog(
+                  context,
+                  "drivers",
+                  'drivers',
+                  schoolId ?? 0,
+                );
+              },
+              child: Text("Upload Drivers Data",
+                  style: TextStyle().buttonLabelStyle(context),
+                  textAlign: TextAlign.center),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          if (!isEmpty)
+            PopupMenuButton(
+              icon: const Icon(Icons.more_vert_outlined),
+              itemBuilder: (context) => <PopupMenuEntry>[
+                PopupMenuItem(
+                  child: const Text("Print selected rows"),
+                  onTap: () {
+                    debugPrint(tableController.selectedRows.toString());
+                    debugPrint(tableController.selectedItems.toString());
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.selectRow(index);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select all rows"),
+                  onTap: () {
+                    tableController.selectAllRows();
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Unselect all rows"),
+                  onTap: () {
+                    tableController.unselectAllRows();
+                  },
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  child: const Text("Remove first row"),
+                  onTap: () {
+                    tableController.removeRowAt(0);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove last row"),
+                  onTap: () {
+                    tableController.removeRowAt(tableController.totalItems - 1);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.removeRowAt(index);
+                  },
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
   }
 }

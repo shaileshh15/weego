@@ -99,6 +99,8 @@ export 'src/extensions/polyline_utils.dart';
 export 'src/extensions/polyline_web_utils.dart';
 export 'src/extensions/list_ext.dart';
 export 'src/utils/license_plate_formatter.dart';
+export 'src/utils/string_utils.dart';
 
 
 export 'src/extensions/bloc_ext.dart';
+export 'src/modules/components/date_field/date_field_with_label.dart';

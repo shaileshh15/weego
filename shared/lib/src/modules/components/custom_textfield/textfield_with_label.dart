@@ -19,6 +19,8 @@ class TextFieldWithLabel extends StatelessWidget with LogMixin {
     this.isExpanded = false,
     this.maxLines = 1,
     this.prefixIcon,
+    this.postfixIcon,
+    this.onPostfixIconTap,
     this.autoValidateMode,
     this.readOnly = false
   });
@@ -38,6 +40,8 @@ class TextFieldWithLabel extends StatelessWidget with LogMixin {
   final bool isExpanded;
   final int maxLines;
   final Icon? prefixIcon;
+  final Icon? postfixIcon;
+  final Function()? onPostfixIconTap;
   final bool readOnly;
   final AutovalidateMode? autoValidateMode;
 
@@ -64,6 +68,12 @@ class TextFieldWithLabel extends StatelessWidget with LogMixin {
           hintStyle: TextStyle().descriptionStyle(context, fontSize: 12),
           focusColor: context.theme.colorScheme.primary,
           prefixIcon: prefixIcon,
+          suffixIcon: postfixIcon != null
+              ? InkWell(
+            onTap: onPostfixIconTap,
+            child: postfixIcon,
+          )
+              : null,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
           ),
@@ -74,6 +84,7 @@ class TextFieldWithLabel extends StatelessWidget with LogMixin {
       ),
     );
   }
+}
 
 // @override
 // Widget build(BuildContext context) {
@@ -109,4 +120,4 @@ class TextFieldWithLabel extends StatelessWidget with LogMixin {
 //     ),
 //   );
 // }
-}
+//}

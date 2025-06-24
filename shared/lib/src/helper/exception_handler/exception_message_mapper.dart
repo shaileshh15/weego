@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:injectable/injectable.dart';
 import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
@@ -62,6 +64,21 @@ class ExceptionMessageMapper with LogMixin {
       AppExceptionType.firebase => throw UnimplementedError(),
       AppExceptionType.stream => throw UnimplementedError(),
     };
+  }
+
+  ServerError? getErrorMap(AppException appException) {
+    switch (appException.appExceptionType) {
+      case AppExceptionType.remote:
+        final remoteException = appException as RemoteException;
+        switch (remoteException.kind) {
+          case RemoteExceptionKind.serverDefined:
+            return remoteException.serverError;
+          default:
+            return null;
+        }
+      default:
+        return null;
+    }
   }
 
 // Get all error messages as a single string

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:darq/darq.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +11,8 @@ import '../google_places/widgets/simple_places_dialog.dart';
 import 'address_search_content.dart' as sdk;
 import 'address_dialog_manager.dart';
 
-class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  with LogMixin{
+class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget
+    with LogMixin {
   final S state;
   final Function(Tuple2<Address, LatLng>?)? onAddressChanged;
   final Function(String?)? onAreaChanged;
@@ -25,7 +28,7 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
   final String countryValue;
   final String pinCodeValue;
 
-  const AddressFieldsWidget({
+  AddressFieldsWidget({
     super.key,
     required this.state,
     required this.onAddressChanged,
@@ -43,27 +46,63 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
     this.pinCodeValue = '',
   });
 
+  // Define your validation configuration
+  late final FormValidationManager _validationManager = FormValidationManager(
+    fieldConfigs: {
+      'addressLine1': FormFieldConfig(
+        fieldName: 'Address Line 1',
+        isRequired: true,
+      ),
+      'addressLine2': FormFieldConfig(
+        fieldName: 'Address Line 2',
+        isRequired: false,
+      ),
+      'area': FormFieldConfig(
+        fieldName: 'area',
+        isRequired: false,
+      ),
+      'city': FormFieldConfig(
+        fieldName: 'City',
+        isRequired: true,
+        validationPattern: ValidationPattern.name,
+      ),
+      'state': FormFieldConfig(
+        fieldName: 'State',
+        isRequired: false,
+        validationPattern: ValidationPattern.name,
+      ),
+      'country': FormFieldConfig(
+        fieldName: 'Country',
+        isRequired: false,
+        validationPattern: ValidationPattern.name,
+      ),
+      'pinCode': FormFieldConfig(
+        fieldName: 'PIN Code',
+        isRequired: true,
+        validationPattern: ValidationPattern.pincode,
+      ),
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     return Wrap(
       spacing: 20,
       runSpacing: 20,
       children: [
-        GestureDetector(
-          //onTap: () => _showAddressDialog(context),
-          onTap: () async => selectAddress(context),
-          child: AbsorbPointer(
-            child: TextFieldWithLabel(
-              label: 'Address',
-              placeholder: 'Enter Address',
-              value: addressLine1Value,
-              autoValidateMode: AutovalidateMode.onUserInteraction,
-              validator: (value) =>
-                  validateIsEmpty(value, "Address is required"),
-              key: ValueKey(addressLine1Value.isEmpty ? 'addressLine1' : addressLine1Value),
-              //onChanged: onAddressChanged,
-            ),
-          ),
+        TextFieldWithLabel(
+          postfixIcon: Icon(Icons.location_on),
+          onPostfixIconTap: () async => selectAddress(context),
+          label: 'Address',
+          placeholder: 'Enter Address',
+          value: addressLine1Value,
+          autoValidateMode: AutovalidateMode.onUserInteraction,
+          validator: (value) =>
+              _validationManager.validateField('addressLine1', value),
+          key: ValueKey(addressLine1Value.isEmpty
+              ? 'addressLine1'
+              : addressLine1Value),
+          //onChanged: onAddressChanged,
         ),
         TextFieldWithLabel(
           label: 'Address Line 2',
@@ -71,8 +110,9 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
           value: addressLine2Value,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) =>
-              validateIsEmpty(value, "Address is required"),
-          key: ValueKey(addressLine2Value.isEmpty ? 'addressLine2' : addressLine2Value),
+              _validationManager.validateField('addressLine2', value),
+          key: ValueKey(
+              addressLine2Value.isEmpty ? 'addressLine2' : addressLine2Value),
           //onChanged: onAddressChanged,
         ),
         // Area Field
@@ -81,7 +121,7 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
           placeholder: 'Enter Area',
           value: areaValue,
           autoValidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) => validateIsEmpty(value, 'Area is required'),
+          validator: (value) => _validationManager.validateField('area', value),
           key: ValueKey(areaValue.isEmpty ? 'area' : areaValue),
           //onChanged: onAreaChanged,
         ),
@@ -91,7 +131,7 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
           placeholder: 'Enter City',
           value: cityValue,
           autoValidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) => validateIsEmpty(value, 'City is required'),
+          validator: (value) => _validationManager.validateField('city', value),
           key: ValueKey(cityValue.isEmpty ? 'city' : cityValue),
           //onChanged: onCityChanged,
         ),
@@ -101,7 +141,8 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
           placeholder: 'Enter State',
           value: stateValue,
           autoValidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) => validateIsEmpty(value, 'State is required'),
+          validator: (value) =>
+              _validationManager.validateField('state', value),
           key: ValueKey(stateValue.isEmpty ? 'state' : stateValue),
           //onChanged: onStateChanged,
         ),
@@ -111,7 +152,8 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
           placeholder: 'Enter Country',
           value: countryValue,
           autoValidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) => validateIsEmpty(value, 'Country is required'),
+          validator: (value) =>
+              _validationManager.validateField('country', value),
           key: ValueKey(countryValue.isEmpty ? 'country' : countryValue),
           // onChanged: onCountryChanged,
         ),
@@ -121,7 +163,8 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
           placeholder: 'Enter Pin Code',
           value: pinCodeValue,
           autoValidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) => validatePinCode(value, 'Invalid Pin Code'),
+          validator: (value) =>
+              _validationManager.validateField('pinCode', value),
           key: ValueKey(pinCodeValue.isEmpty ? 'pinCode' : pinCodeValue),
           // onChanged: onPinCodeChanged,
           keyboardType: TextInputType.number,
@@ -159,16 +202,15 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget  wit
   void selectAddress(BuildContext context) async {
     final sdk.Place? selectedPlace = await showAddressSelectionDialog(context);
     if (selectedPlace != null) {
-      // Use the selected place data
-      print('Selected place: ${selectedPlace.name}');
-      print('Address: ${selectedPlace.address}');
-      print('Coordinates: ${selectedPlace.latitude}, ${selectedPlace.longitude}');
+      // print all the field values of selectedPlace
+      logD("fullAddress ${selectedPlace.fullAddress}");
 
       // final streetAddress = [
       //   selectedPlace.streetNumber,
       //   selectedPlace.street,
       // ].where((element) => element != null && element.isNotEmpty).join(' ');
       final address = Address(
+        fullAddress: selectedPlace.fullAddress ?? "",
         addressLine1: selectedPlace.address,
         addressLine2: selectedPlace.address2,
         area: selectedPlace.area,

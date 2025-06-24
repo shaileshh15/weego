@@ -62,14 +62,14 @@ class UploadArea extends StatelessWidget {
             children: [
               Text(downloadSampleText),
               const SizedBox(width: 4),
-              InkWell(
-                onTap: () => _downloadSampleFile(context, 'csv'),
-                child: const Text(
-                  'CSV',
-                  style: TextStyle(color: Colors.blue),
-                ),
-              ),
-              const Text(' or '),
+              // InkWell(
+              //   onTap: () => _downloadSampleFile(context, 'csv'),
+              //   child: const Text(
+              //     'CSV',
+              //     style: TextStyle(color: Colors.blue),
+              //   ),
+              // ),
+              // const Text(' or '),
               InkWell(
                 onTap: () => _downloadSampleFile(context, 'xlsx'),
                 child: const Text(
