@@ -394,8 +394,11 @@ class DriversPage extends StatelessWidget
                 itemBuilder: (context) => <PopupMenuEntry>[
                   PopupMenuItem(
                     child: const Text("Edit"),
-                    onTap: () {
-                      context.pushRoute(AddDriverRoute(driver: item));
+                    onTap: () async {
+                      final refresh = await context.pushRoute(AddDriverRoute(driver: item));
+                      if (refresh == true) {
+                       tableController.refresh(fromStart: true);
+                      }
                       // debugPrint(tableController.selectedRows.toString());
                       // debugPrint(tableController.selectedItems.toString());
                     },
@@ -446,8 +449,11 @@ class DriversPage extends StatelessWidget
           Spacer(),
           Flexible(
             child: OutlinedButton(
-              onPressed: () {
-                context.router.navigate(AddDriverRoute());
+              onPressed: () async {
+                final refresh = await context.pushRoute(AddDriverRoute());
+                if (refresh == true) {
+                  tableController.refresh(fromStart: true);
+                }
               },
               child: Text("+ Add Driver"),
             ),

@@ -243,8 +243,11 @@ class AttendeePage extends StatelessWidget
               itemBuilder: (context) => <PopupMenuEntry>[
                 PopupMenuItem(
                   child: const Text("Edit"),
-                  onTap: () {
-                    context.pushRoute(AddAttendeeRoute(attendee: item));
+                  onTap: ()  async {
+                    final bool? refresh = await context.pushRoute(AddAttendeeRoute(attendee: item));
+                    if (refresh == true) {
+                      tableController.refresh(fromStart: true);
+                    }
                   },
                 ),
                 PopupMenuItem(
@@ -284,8 +287,11 @@ class AttendeePage extends StatelessWidget
           Spacer(),
           Flexible(
             child: OutlinedButton(
-              onPressed: () {
-                context.router.navigate(AddAttendeeRoute());
+              onPressed: () async {
+                final bool? refresh = await context.pushRoute<bool>(AddAttendeeRoute());
+                if (refresh == true) {
+                  tableController.refresh(fromStart: true);
+                }
               },
               child: Text("+ Add Attendee"),
             ),

@@ -109,7 +109,7 @@ class AddStudentFormPage extends StatelessWidget
                   description: student != null
                       ? "Student information updated successfully"
                       : "Student information saved successfully");
-              context.router.back();
+              context.router.maybePop(true);
             }
           },
           buildWhen: (previous, current) =>

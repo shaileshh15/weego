@@ -70,170 +70,174 @@ class StudentsPage extends StatelessWidget
 
   Widget _buildDataTable(
       BuildContext context, PaginatedList<StudentInfo> data, int? schoolId) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final isMobile = constraints.maxWidth < 600;
-      return PagedDataTableTheme(
-        data: PagedDataTableThemeData(
-          rowHeight: 80,
-          selectedRow: context.theme.colorScheme.primary.withValues(alpha: 0.2),
-        ),
-        child: PagedDataTable<String, StudentInfo>(
-          controller: tableController,
-          initialPageSize: PagingConstants.itemsPerPage,
-          configuration: PagedDataTableConfiguration(),
-          pageSizes: isMobile ? [5, 10, 15] : PagingConstants.perPages,
-          fetcher: (pageSize, sortModel, filterModel, pageToken) async {
-            context.read<StudentsBloc>().add(
-                  StudentsEvent.getStudents(
-                    pageSize,
-                    pageToken ?? "1",
-                    filterModel["Student_Name"],
-                    sortModel?.fieldName,
-                    true,
-                  ),
-                );
-            final newState =
-                await context.read<StudentsBloc>().stream.firstWhere(
-                      (state) =>
-                          state.status == StudentBlocStatus.loaded ||
-                          state.status == StudentBlocStatus.error,
-                    );
+    return PagedDataTableTheme(
+      data: PagedDataTableThemeData(
+        rowHeight: 80,
+        selectedRow: context.theme.colorScheme.primary.withValues(alpha: 0.2),
+      ),
+      child: PagedDataTable<String, StudentInfo>(
+        controller: tableController,
+        initialPageSize: PagingConstants.itemsPerPage,
+        configuration: PagedDataTableConfiguration(),
+        pageSizes: PagingConstants.perPages,
+        fetcher: (pageSize, sortModel, filterModel, pageToken) async {
+          context.read<StudentsBloc>().add(
+            StudentsEvent.getStudents(
+              pageSize,
+              pageToken ?? "1",
+              filterModel["Student_Name"],
+              sortModel?.fieldName,
+              true,
+            ),
+          );
+          final newState =
+          await context.read<StudentsBloc>().stream.firstWhere(
+                (state) =>
+            state.status == StudentBlocStatus.loaded ||
+                state.status == StudentBlocStatus.error,
+          );
 
-            return switch (newState.status) {
-              StudentBlocStatus.loaded when newState.students != null => (
-                  newState.students!.items,
-                  newState.students!.nextPageToken
-                ),
-              _ => (List<StudentInfo>.empty(), null),
-            };
-          },
-          filterBarChild: topBarWidget(context, schoolId),
-          filters: [
-            TextTableFilter(
-              id: "Student_Name",
-              chipFormatter: (value) => 'Student Name has "$value"',
-              name: "Student Name",
+          return switch (newState.status) {
+            StudentBlocStatus.loaded when newState.students != null => (
+            newState.students!.items,
+            newState.students!.nextPageToken
             ),
-            DropdownTableFilter<Gender>(
-              items: Gender.values
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e.name)))
-                  .toList(growable: false),
-              chipFormatter: (value) => 'Author is ${value.name.toLowerCase()}',
-              id: "authorGender",
-              name: "Author's Gender",
+            _ => (List<StudentInfo>.empty(), null),
+          };
+        },
+        filterBarChild: topBarWidget(context, schoolId),
+        filters: [
+          TextTableFilter(
+            id: "Student_Name",
+            chipFormatter: (value) => 'Student Name has "$value"',
+            name: "Student Name",
+          ),
+          DropdownTableFilter<Gender>(
+            items: Gender.values
+                .map((e) => DropdownMenuItem(value: e, child: Text(e.name)))
+                .toList(growable: false),
+            chipFormatter: (value) => 'Author is ${value.name.toLowerCase()}',
+            id: "authorGender",
+            name: "Author's Gender",
+          ),
+          DateRangePickerTableFilter(
+            id: "2",
+            name: "DateRange picker",
+            chipFormatter: (date) => "Date is $date",
+            initialValue: null,
+            firstDate: DateTime.now().subtract(const Duration(days: 30)),
+            lastDate: DateTime.now(),
+            formatter: (range) =>
+            "${range.start.format("MMM dd yyyy")} - ${range.end.format("MMM dd yyyy")}",
+          ),
+        ],
+        // fixedColumnCount: 2,
+        columns: [
+          RowSelectorColumn(),
+          TableColumn(
+            title: const Text("Student Name"),
+            cellBuilder: (context, item, index) => GestureDetector(
+              onTap: () {
+                logD("Tap on Student Name ${item.fullName}");
+                openCustomSettings(context, item);
+              },
+              child: Text(item.fullName),
             ),
-            DateRangePickerTableFilter(
-              id: "2",
-              name: "DateRange picker",
-              chipFormatter: (date) => "Date is $date",
-              initialValue: null,
-              firstDate: DateTime.now().subtract(const Duration(days: 30)),
-              lastDate: DateTime.now(),
-              formatter: (range) =>
-                  "${range.start.format("MMM dd yyyy")} - ${range.end.format("MMM dd yyyy")}",
-            ),
-          ],
-          // fixedColumnCount: 2,
-          columns: [
-            RowSelectorColumn(),
-            TableColumn(
-              title: const Text("Student Name"),
-              cellBuilder: (context, item, index) => GestureDetector(
-                onTap: () {
-                  logD("Tap on Student Name ${item.fullName}");
-                  openCustomSettings(context, item);
-                },
-                child: Text(item.fullName),
-              ),
-              sortable: true,
-              id: "Student_Name",
-              size: const RemainingColumnSize(),
+            sortable: true,
+            id: "Student_Name",
+            size: const RemainingColumnSize(),
 
-              //size: const FractionalColumnSize(.3),
-            ),
-            TableColumn(
-              sortable: true,
-              format: AlignColumnFormat(alignment: Alignment.center),
-              title: const Text("Grade/Class"),
-              cellBuilder: (context, item, index) => Text(item.grade),
-              id: "Grade_Class",
-              //  size: const RemainingColumnSize(),
-              // size: const RemainingColumnSize()
-            ),
-            TableColumn(
-              sortable: true,
-              format: AlignColumnFormat(alignment: Alignment.center),
-              title: const Text("Roll Number"),
-              cellBuilder: (context, item, index) => Text(item.id.toString()),
-              // size: const FractionalColumnSize(.08),
-              id: "Student_roll_number",
-              //size: const RemainingColumnSize(),
-              // size: const FixedColumnSize(120),
-            ),
-            TableColumn(
-              sortable: true,
-              format: AlignColumnFormat(alignment: Alignment.centerLeft),
-              title: const Text("Primary Parent/Guardian"),
-              cellBuilder: (context, item, index) => SizedBox(
-                height: 50,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.firstParent?.fullName ?? ""),
-                    Text(item.firstParent?.phoneNumber ?? ""),
-                    Text(item.firstParent?.email ?? ""),
-                  ],
-                ),
-              ),
-              // size: const FractionalColumnSize(.08),
-              id: "primary_parent_guardian",
-              size: const RemainingColumnSize(),
-              // size: const FixedColumnSize(120),
-            ),
-            TableColumn(
-              sortable: true,
-              format: AlignColumnFormat(alignment: Alignment.centerLeft),
-              title: const Text("Routes"),
-              cellBuilder: (context, item, index) =>
-                  Text(item.studentRoute?.name ?? ""),
-              // size: const FractionalColumnSize(.08),
-              id: "Student_routes",
-              size: const RemainingColumnSize(),
-              // size: const FixedColumnSize(120),
-            ),
-            TableColumn(
-              cellBuilder: (context, item, rowIndex) => PopupMenuButton(
-                color: context.theme.colorScheme.surface,
-                offset: Offset(-15, 40),
-                icon: const Icon(Icons.more_vert_outlined),
-                itemBuilder: (context) => <PopupMenuEntry>[
-                  PopupMenuItem(
-                    child: const Text("Edit"),
-                    onTap: () {
-                      context.pushRoute(AddStudentFormRoute(student: item));
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: Text("Delete",
-                        style: TextStyle().errorLabelStyle(context)),
-                    onTap: () {
-                      // final index =
-                      //     Random().nextInt(tableController.totalItems);
-                      tableController.removeRow(item);
-                      context
-                          .read<StudentsBloc>()
-                          .add(StudentsEvent.deleteStudent(item.id));
-                    },
-                  ),
+            //size: const FractionalColumnSize(.3),
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.center),
+            title: const Text("Grade/Class"),
+            cellBuilder: (context, item, index) => Text(item.grade),
+            id: "Grade_Class",
+            //  size: const RemainingColumnSize(),
+            // size: const RemainingColumnSize()
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.center),
+            title: const Text("Roll Number"),
+            cellBuilder: (context, item, index) => Text(item.id.toString()),
+            // size: const FractionalColumnSize(.08),
+            id: "Student_roll_number",
+            //size: const RemainingColumnSize(),
+            // size: const FixedColumnSize(120),
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            title: const Text("Primary Parent/Guardian"),
+            cellBuilder: (context, item, index) => SizedBox(
+              height: 50,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.firstParent?.fullName ?? ""),
+                  Text(item.firstParent?.phoneNumber ?? ""),
+                  Text(item.firstParent?.email ?? ""),
                 ],
               ),
-              title: Text("Actions"),
-              size: const FractionalColumnSize(.1),
             ),
-          ],
-        ),
-      );
-    });
+            // size: const FractionalColumnSize(.08),
+            id: "primary_parent_guardian",
+            size: const RemainingColumnSize(),
+            // size: const FixedColumnSize(120),
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            title: const Text("Routes"),
+            cellBuilder: (context, item, index) =>
+                Text(item.studentRoute?.name ?? ""),
+            // size: const FractionalColumnSize(.08),
+            id: "Student_routes",
+            size: const RemainingColumnSize(),
+            // size: const FixedColumnSize(120),
+          ),
+          TableColumn(
+            cellBuilder: (context, item, rowIndex) => PopupMenuButton(
+              color: context.theme.colorScheme.surface,
+              offset: Offset(-15, 40),
+              icon: const Icon(Icons.more_vert_outlined),
+              itemBuilder: (context) => <PopupMenuEntry>[
+                PopupMenuItem(
+                  child: const Text("Edit"),
+                  onTap: () async{
+                    final bool? refresh = await context.pushRoute(AddStudentFormRoute(student: item));
+                    if (refresh == true) {
+                      tableController.refresh(fromStart: true);
+                    }
+                  },
+                ),
+                PopupMenuItem(
+                  child: Text("Delete",
+                      style: TextStyle().errorLabelStyle(context)),
+                  onTap: () {
+                    // final index =
+                    //     Random().nextInt(tableController.totalItems);
+                    tableController.removeRow(item);
+                    context
+                        .read<StudentsBloc>()
+                        .add(StudentsEvent.deleteStudent(item.id));
+                  },
+                ),
+              ],
+            ),
+            title: Text("Actions"),
+            size: const FractionalColumnSize(.1),
+          ),
+        ],
+      ),
+    );
+    // return LayoutBuilder(builder: (context, constraints) {
+    //   final isMobile = constraints.maxWidth < 600;
+    //   return ;
+    // });
   }
 
   Flexible topBarWidget(BuildContext context, int? schoolId,
@@ -252,8 +256,11 @@ class StudentsPage extends StatelessWidget
             child: Text("Auto Assign Student"),
           ),
           OutlinedButton(
-            onPressed: () {
-              context.pushRoute(AddStudentFormRoute());
+            onPressed: () async {
+              final bool? refresh = await context.pushRoute<bool>(AddStudentFormRoute());
+              if (refresh == true) {
+                tableController.refresh(fromStart: true);
+              }
             },
             child: Text("+ Add student"),
           ),

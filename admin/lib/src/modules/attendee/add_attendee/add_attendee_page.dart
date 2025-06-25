@@ -44,7 +44,7 @@ class AddAttendeePage extends StatelessWidget
                 successToast(context,
                     title: "",
                     description: "Attendee information saved successfully");
-                context.router.back();
+                context.router.maybePop(true);
               }
             }, builder: (context, state) {
               logD("attendee address ${state.attendee.address}");
