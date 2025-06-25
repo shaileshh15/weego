@@ -51,13 +51,11 @@ class StudentsPage extends StatelessWidget
 
   Widget buildFileUploadComponent(BuildContext context, int? schoolId) {
     return Column(
-      mainAxisSize: MainAxisSize.max,
       children: [
         Row(
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Spacer(),
             topBarWidget(context, schoolId, isEmpty: true),
           ],
         ),
@@ -246,39 +244,31 @@ class StudentsPage extends StatelessWidget
         mainAxisAlignment: MainAxisAlignment.end,
         spacing: 8,
         children: [
-          Spacer(),
-          Flexible(
-            child: OutlinedButton(
-              onPressed: () {
-                context
-                    .read<StudentsBloc>()
-                    .add(StudentsEvent.assignAutoRoute());
-              },
-              child: Text("Auto Assign Student"),
-            ),
+          // For larger screens, show buttons
+          OutlinedButton(
+            onPressed: () {
+              context.read<StudentsBloc>().add(StudentsEvent.assignAutoRoute());
+            },
+            child: Text("Auto Assign Student"),
           ),
-          Flexible(
-            child: OutlinedButton(
-              onPressed: () {
-                context.pushRoute(AddStudentFormRoute());
-              },
-              child: Text("+ Add student"),
-            ),
+          OutlinedButton(
+            onPressed: () {
+              context.pushRoute(AddStudentFormRoute());
+            },
+            child: Text("+ Add student"),
           ),
-          Flexible(
-            child: ElevatedButton(
-              onPressed: () {
-                openFileUploadDialog(
-                  context,
-                  "students",
-                  'students',
-                  schoolId ?? 0,
-                );
-              },
-              child: Text("Upload Students Data",
-                  style: TextStyle().buttonLabelStyle(context),
-                  textAlign: TextAlign.center),
-            ),
+          ElevatedButton(
+            onPressed: () {
+              openFileUploadDialog(
+                context,
+                "students",
+                'students',
+                schoolId ?? 0,
+              );
+            },
+            child: Text("Upload Students Data",
+                style: TextStyle().buttonLabelStyle(context),
+                textAlign: TextAlign.center),
           ),
           SizedBox(
             width: 8,

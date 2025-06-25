@@ -52,7 +52,6 @@ class AttendeePage extends StatelessWidget
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Spacer(),
             topBarWidget(
               context,
               schoolId,
@@ -118,7 +117,7 @@ class AttendeePage extends StatelessWidget
                 ),
               );
 
-          final newState = await context.read<AttendeeBloc>().stream.firstWhere(
+          final AttendeeState newState = await context.read<AttendeeBloc>().stream.firstWhere(
             (state) {
               return switch (state) {
                 AttendeeStateLoaded _ => true,
@@ -245,8 +244,7 @@ class AttendeePage extends StatelessWidget
                 PopupMenuItem(
                   child: const Text("Edit"),
                   onTap: () {
-                    // debugPrint(tableController.selectedRows.toString());
-                    // debugPrint(tableController.selectedItems.toString());
+                    context.pushRoute(AddAttendeeRoute(attendee: item));
                   },
                 ),
                 PopupMenuItem(
@@ -255,6 +253,15 @@ class AttendeePage extends StatelessWidget
                   onTap: () {
                     // final index =
                     //     Random().nextInt(tableController.totalItems);
+                    logD("row Index $rowIndex");
+                    tableController.removeRowAt(rowIndex);
+                    context
+                        .read<AttendeeBloc>()
+                        .add(AttendeeEvent.deleteAttendee(
+                          item.id,
+                        ));
+
+                   //
                   },
                 ),
               ],

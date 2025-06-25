@@ -12,8 +12,11 @@ part 'routes_bloc.freezed.dart';
 
 @Injectable()
 class RoutesBloc extends Bloc<RoutesEvent, RoutesState> with LogMixin {
-  RoutesBloc(this._getRoutesUseCase, this._roleUseCase,
-      this._autoAssignStudentsUseCase)
+  RoutesBloc(
+      this._getRoutesUseCase,
+      this._roleUseCase,
+      this._autoAssignStudentsUseCase,
+      this._autoGenerateRouteUseCase)
       : super(const RoutesState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<RoutesEvent>((event, emit) async {
@@ -22,13 +25,14 @@ class RoutesBloc extends Bloc<RoutesEvent, RoutesState> with LogMixin {
           await _initial(event, emit);
         case _GetRoutes _:
           await _fetchAllRoutes(event, emit);
-        case _AssignAutoRoute _:
-          await _assignAutoRoute(event, emit);
+        case _AutoGenerateRoute _:
+          await _autoGenerateRoute(event, emit);
       }
     });
   }
 
   final GetRoutesUseCase _getRoutesUseCase;
+  final AutoGenerateRouteUseCase _autoGenerateRouteUseCase;
   final AutoAssignStudentsUseCase _autoAssignStudentsUseCase;
   final UserRoleUseCase _roleUseCase;
   late final ExceptionMessageMapper exceptionMessageMapper;
@@ -37,12 +41,10 @@ class RoutesBloc extends Bloc<RoutesEvent, RoutesState> with LogMixin {
   _initial(e, Emitter<RoutesState> emit) {}
 
   // This function is called when the event is triggered auto assign route
-  _assignAutoRoute(e, Emitter<RoutesState> emit) {
+  _autoGenerateRoute(e, Emitter<RoutesState> emit) {
     return runBlocCatching(action: () async {
-      final response =
-          await _autoAssignStudentsUseCase.execute(AutoAssignStudentsInput(
-        schoolId: getSchoolId(_roleUseCase),
-      ));
+      final response = await _autoGenerateRouteUseCase
+          .execute(AutoGenerateRouteInput(schoolId: getSchoolId(_roleUseCase)));
     }, doOnError: (e) async {
       logE("Error : - ${exceptionMessageMapper.map(e)}");
       emit(RoutesState.error(exceptionMessageMapper.map(e)));

@@ -11,4 +11,7 @@ sealed class AttendeeEvent with _$AttendeeEvent {
       String withoutVehicle,
       String? sortBy,
       bool sortDescending) = _GetAttendees;
+
+  const factory AttendeeEvent.deleteAttendee(
+      int attendeeId) = _DeleteAttendee;
 }

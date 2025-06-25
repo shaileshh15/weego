@@ -3,6 +3,7 @@ part of 'add_attendee_bloc.dart';
 @freezed
 class AddAttendeeEvent with _$AddAttendeeEvent {
   const factory AddAttendeeEvent.started() = _Started;
+  const factory AddAttendeeEvent.loadAttendee(Attendee? attendee) = _LoadAttendee;
 
   const factory AddAttendeeEvent.attendeeFirstNameChanged(String value) =
       _AttendeeFirstNameChanged;
@@ -52,4 +53,7 @@ class AddAttendeeEvent with _$AddAttendeeEvent {
       _AddressLine2Changed;
 
   const factory AddAttendeeEvent.submitted() = _Submitted;
+  const factory AddAttendeeEvent.updateAttendee(Attendee attendee) =
+      _UpdateAttendee;
+  const factory AddAttendeeEvent.errorShown() = _ErrorShown;
 }

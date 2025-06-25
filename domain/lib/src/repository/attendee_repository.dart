@@ -7,7 +7,7 @@ abstract class AttendeeRepository {
 
   Future<void> addAttendee(int? schoolId, Attendee attendee);
 
-  Future<void> getAttendee(int attendeeId);
+  Future<Attendee> getAttendee(int attendeeId);
 
   Future<void> updateAttendee(Attendee attendee);
 

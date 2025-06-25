@@ -17,8 +17,9 @@ class RoutesRepositoryImpl with LogMixin implements RoutesRepository {
   }
 
   @override
-  Future<void> autoGenerate(int? schoolId) async {
-    await _appApiService.autoGenerateRoutes(schoolId);
+  Future<String> autoGenerate(int? schoolId) async {
+    final response = await _appApiService.autoGenerateRoutes(schoolId);
+    return response.message ?? "";
   }
 
   @override

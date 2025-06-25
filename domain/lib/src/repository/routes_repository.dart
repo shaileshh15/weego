@@ -7,7 +7,7 @@ abstract class RoutesRepository {
   Future<PagedList<Routes>> fetchRoutes(
       int? schoolId, String? searchText, int page, int perPage);
 
-  Future<void> autoGenerate(int? schoolId);
+  Future<String> autoGenerate(int? schoolId);
 
   Future<String> autoAssignStudents(int? schoolId);
 

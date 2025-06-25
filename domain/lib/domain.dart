@@ -44,7 +44,7 @@ export 'src/usecase/trips/end_trip_use_case.dart';
 export 'src/usecase/drivers/delete_driver_use_case.dart';
 export 'src/usecase/drivers/add_driver_use_case.dart';
 export 'src/usecase/drivers/update_driver_use_case.dart';
-
+export 'src/usecase/routes/auto_generate_route_use_case.dart';
 // export 'src/usecase/students/update_student_use_case.dart';
 // export 'src/usecase/students/delete_student_use_case.dart';
 export 'src/usecase/auth/user_role_use_case.dart';
@@ -58,6 +58,9 @@ export 'src/usecase/drivers/get_drivers_use_case.dart';
 export 'src/usecase/drivers/get_driver_use_case.dart';
 export 'src/usecase/routes/get_routes_use_case.dart';
 export 'src/usecase/auth/logout_use_case.dart';
+export 'src/usecase/attendee/delete_attendee_use_case.dart';
+export 'src/usecase/attendee/get_attendee_use_case.dart';
+export 'src/usecase/attendee/update_attendee_use_case.dart';
 
 // export 'src/usecase/drivers/get_current_driver_trips_use_case.dart';
 // export 'src/usecase/drivers/get_all_trip_for_driver_use_case.dart';

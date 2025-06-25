@@ -25,7 +25,7 @@ import '../modules/live_tracking/tracking_bloc.dart' as _i610;
 import '../modules/profile/profile_bloc.dart';
 import '../modules/rides/rides_bloc.dart' as _i118;
 import '../modules/splash/splash_page_bloc.dart' as _i665;
-import '../modules/trips/trip_summary_bloc.dart' as _i441;
+import '../modules/trips/trip_summary_bloc.dart';
 import '../navigation/app_router.dart' as _i630;
 import '../navigation/middleware/first_route_guard.dart' as _i398;
 import '../navigation/middleware/route_guard.dart' as _i779;
@@ -52,6 +52,10 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.GetCurrentDriverTripUseCase>(),
           gh<_i494.GetUserInfoUseCase>(),
         ));
+    gh.factory<TripSummaryBloc>(() => TripSummaryBloc(
+          gh<GetCurrentDriverTripUseCase>(),
+          gh<GetUserInfoUseCase>(),
+        ));
     gh.factory<ProfileBloc>(() => ProfileBloc(
           gh<LogoutUseCase>(),
           gh<GetUserInfoUseCase>(),
@@ -76,10 +80,6 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i779.RouteGuard>(
         () => _i779.RouteGuard(gh<_i494.IsLoggedInUseCase>()));
-    gh.factory<_i441.TripSummaryBloc>(() => _i441.TripSummaryBloc(
-          gh<_i494.GetCurrentDriverTripUseCase>(),
-          gh<_i494.GetUserInfoUseCase>(),
-        ));
     gh.lazySingleton<_i630.AppRootRouter>(() => _i630.AppRootRouter(
           routeGuard: gh<_i779.RouteGuard>(),
           firstTimeRouteGuard: gh<_i398.FirstTimeRouteGuard>(),

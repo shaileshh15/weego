@@ -10,5 +10,5 @@ sealed class RoutesEvent with _$RoutesEvent {
       String? sortBy,
       bool sortDescending) = _GetRoutes;
   // assign auto route event
-  const factory RoutesEvent.assignAutoRoute() = _AssignAutoRoute;
+  const factory RoutesEvent.autoGenerateRoute() = _AutoGenerateRoute;
 }

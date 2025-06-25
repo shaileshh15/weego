@@ -231,8 +231,8 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
               'licenseValidityUpto': TextEditingController(
                   text: driver.licenseValidityUpto
                       ?.format(DateTimeFormatConstants.appServerRequest)),
-              'address': TextEditingController(
-                  text: driver.address?.fullAddress ?? ''),
+              // 'address': TextEditingController(
+              //     text: driver.address?.fullAddress ?? ''),
             }));
       },
       doOnError: (e) async {

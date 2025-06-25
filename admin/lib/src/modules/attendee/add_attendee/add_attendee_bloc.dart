@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
+import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:phone_form_field/phone_form_field.dart';
@@ -16,9 +17,12 @@ part 'add_attendee_bloc.freezed.dart';
 @Injectable()
 class AddAttendeeBloc extends Bloc<AddAttendeeEvent, AddAttendeeState>
     with LogMixin {
-  AddAttendeeBloc(this._roleUseCase, this._attendeeUseCase)
-      : super(AddAttendeeState()) {
+  AddAttendeeBloc(this._roleUseCase, this._attendeeUseCase, this._getAttendeeUseCase, this._updateAttendeeUseCase)
+      : super(AddAttendeeState.initial()) {
+    exceptionMessageMapper = const ExceptionMessageMapper();
     on<AddAttendeeEvent>((event, emit) {});
+    on<_Started>(_onStarted);
+    on<_LoadAttendee>(_onLoadAttendee);
     on<_AttendeeFirstNameChanged>(_onAttendeeFirstNameChanged);
     on<_AttendeeLastNameChanged>(_onAttendeeLastNameChanged);
     on<_EmailAddressChanged>(_onAttendeeEmailChanged);
@@ -36,61 +40,90 @@ class AddAttendeeBloc extends Bloc<AddAttendeeEvent, AddAttendeeState>
     on<_PincodeChanged>(_onZipCodeChanged);
     on<_AddressChanged>(_onAddressChanged);
     on<_Submitted>(_onSubmitted);
+    on<_UpdateAttendee>(_onUpdateAttendee);
+    on<_ErrorShown>((event, emit) {
+      // Handle error shown event if needed
+      emit(state.copyWith(errorMessage: ""));
+    });
   }
 
   final AddAttendeeUseCase _attendeeUseCase;
   final UserRoleUseCase _roleUseCase;
+  late final ExceptionMessageMapper exceptionMessageMapper;
+
+  final GetAttendeeUseCase _getAttendeeUseCase;
+  final UpdateAttendeeUseCase _updateAttendeeUseCase;
+
+  _onStarted(_Started event, Emitter<AddAttendeeState> emit) {
+    // Initialize the state if needed
+    emit(state);
+  }
 
   _onAttendeeFirstNameChanged(
       _AttendeeFirstNameChanged event, Emitter<AddAttendeeState> emit) {
+    state.validationManager?.clearFieldError('firstName');
     final updatedAttendee = state.attendee.copyWith(firstName: event.value);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    // state.controllers['firstName']?.text = event.value;
+    emit(state.copyWith(attendee: updatedAttendee));
   }
 
   _onAttendeeLastNameChanged(
       _AttendeeLastNameChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAttendee = state.attendee.copyWith(lastName: event.value);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('lastName');
+    // state.controllers['lastName']?.text = event.value;
+    // Update the attendee's last name
+    logD("last name changed to ${event.value}");
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(lastName: event.value)));
   }
 
   _onAttendeeEmailChanged(
       _EmailAddressChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAttendee = state.attendee.copyWith(email: event.value);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('email');
+    // state.controllers['email']?.text = event.value;
+    emit(state.copyWith(attendee: state.attendee.copyWith(email: event.value)));
   }
 
   _onPhoneNumberChanged(
       _PhoneNumberChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAttendee =
-        state.attendee.copyWith(phoneNumber: event.value.nsn);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager.clearFieldError('phoneNumber');
+    // state.controllers['phoneNumber']?.text = event.value.nsn;
+    // Update the attendee's phone number
+    logD("phone number changed to ${event.value.nsn}");
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(phoneNumber: event.value.nsn)));
   }
 
   _onDateOfBirthChanged(
       _DateOfBirthChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAttendee = state.attendee.copyWith(
-        dateOfBirth:
-            event.query.format(DateTimeFormatConstants.appServerRequest));
-    final errors = _validateVehicle(updatedAttendee);
-    logD("birth of date ${updatedAttendee.dateOfBirth}");
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager.clearFieldError('dateOfBirth');
+    // state.controllers['dateOfBirth']?.text =
+    //     event.query.format(DateTimeFormatConstants.appServerRequest);
+    // Update the attendee's date of birth
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(dateOfBirth: event.query))); // format
+    // final updatedAttendee = state.attendee.copyWith(
+    //     dateOfBirth:
+    //         event.query.format(DateTimeFormatConstants.appServerRequest));
+    // final errors = _validateVehicle(updatedAttendee);
+    // logD("birth of date ${updatedAttendee.dateOfBirth}");
+    // emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
   }
 
   _onAadharChanged(_AadharChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAttendee = state.attendee.copyWith(aadharNumber: event.value);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('aadharNumber');
+    // state.controllers['aadharNumber']?.text = event.value;
+    // Update the attendee's Aadhar number
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(aadharNumber: event.value)));
   }
 
   _onPancardChanged(_PanCardChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAttendee =
-        state.attendee.copyWith(panNumber: event.value ?? "");
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('panNumber');
+    // state.controllers['panNumber']?.text = event.value ?? "";
+    // Update the attendee's PAN number
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(panNumber: event.value ?? "")));
   }
 
   _onAgeChanged(_AgeChanged event, Emitter<AddAttendeeState> emit) {
@@ -102,181 +135,226 @@ class AddAttendeeBloc extends Bloc<AddAttendeeEvent, AddAttendeeState>
     }
 
     final updatedAttendee = state.attendee.copyWith(age: age ?? 0);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    //final errors = _validateVehicle(updatedAttendee);
+    //emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
   }
 
   _onEmergencyContactNameChanged(
       _EmergencyContactNameChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAttendee =
-        state.attendee.copyWith(emergencyContactName: event.query);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('emergencyContactName');
+    // state.controllers['emergencyContactName']?.text = event.query;
+    // Update the attendee's emergency contact name
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(emergencyContactName: event.query)));
   }
 
   _onEmergencyContactPhoneChanged(_EmergencyContactPhoneNumberChanged event,
       Emitter<AddAttendeeState> emit) {
-    final updatedAttendee = state.attendee
-        .copyWith(emergencyContactPhoneNumber: event.phoneNumber.nsn);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager.clearFieldError('emergencyContactPhoneNumber');
+    // state.controllers['emergencyContactPhoneNumber']?.text =
+    //     event.phoneNumber.nsn;
+    // Update the attendee's emergency contact phone number
+    emit(state.copyWith(
+        attendee: state.attendee
+            .copyWith(emergencyContactPhoneNumber: event.phoneNumber.nsn)));
   }
 
   _onAddressLine1Changed(
       _AddressLine1Changed event, Emitter<AddAttendeeState> emit) {
-    final updatedAddress = state.attendee.address?.copyWith(
-      addressLine1: event.value,
-    );
-    final updatedAttendee = state.attendee.copyWith(address: updatedAddress);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('addressLine1');
+    // state.controllers['addressLine1']?.text = event.value;
+    // Update the attendee's address line 1
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(
+            address:
+                state.attendee.address?.copyWith(addressLine1: event.value))));
   }
 
   _onAddressLine2Changed(event, Emitter<AddAttendeeState> emit) {
-    final updatedAddress = state.attendee.address?.copyWith(
-      addressLine2: event.value,
-    );
-    final updatedAttendee = state.attendee.copyWith(address: updatedAddress);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('addressLine2');
+    // state.controllers['addressLine2']?.text = event.value;
+    // Update the attendee's address line 2
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(
+            address:
+                state.attendee.address?.copyWith(addressLine2: event.value))));
   }
 
   _onCityChanged(_CityChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAddress = state.attendee.address?.copyWith(
-      city: event.value,
-    );
-    final updatedAttendee = state.attendee.copyWith(address: updatedAddress);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('city');
+    // state.controllers['city']?.text = event.value;
+    // Update the attendee's city
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(
+            address: state.attendee.address?.copyWith(city: event.value))));
   }
 
   _onAreaChanged(_AreaChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAddress = state.attendee.address?.copyWith(
-      area: event.value,
-    );
-    final updatedAttendee = state.attendee.copyWith(address: updatedAddress);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('area');
+    // state.controllers['area']?.text = event.value;
+    // Update the attendee's area
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(
+            address: state.attendee.address?.copyWith(area: event.value))));
   }
 
   _onZipCodeChanged(_PincodeChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAddress = state.attendee.address?.copyWith(
-      pinCode: event.value,
-    );
-    final updatedAttendee = state.attendee.copyWith(address: updatedAddress);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('pincode');
+    // state.controllers['pincode']?.text = event.value;
+    // Update the attendee's zip code
+    emit(state.copyWith(
+        attendee: state.attendee.copyWith(
+            address: state.attendee.address?.copyWith(pinCode: event.value))));
   }
 
   _onAddressChanged(_AddressChanged event, Emitter<AddAttendeeState> emit) {
-    final updatedAddress = event.value;
-    final updatedAttendee = state.attendee.copyWith(address: updatedAddress);
-    final errors = _validateVehicle(updatedAttendee);
-    emit(state.copyWith(attendee: updatedAttendee, validationErrors: errors));
+    state.validationManager?.clearFieldError('address');
+    // state.controllers['address']?.text = event.value.fullAddress;
+    // Update the attendee's address
+    if (state.attendee.address == null) {
+      emit(state.copyWith(
+          attendee: state.attendee.copyWith(address: event.value)));
+      return;
+    } else {
+      // If the address is already present, update it
+      emit(state.copyWith(
+          attendee: state.attendee.copyWith(
+              address: state.attendee.address?.copyWith(
+                  addressLine1: event.value.addressLine1,
+                  addressLine2: event.value.addressLine2,
+                  area: event.value.area,
+                  pinCode: event.value.pinCode,
+                  city: event.value.city,
+                  state: event.value.state,
+                  country: event.value.country))));
+    }
   }
 
-  _onSubmitted(_Submitted event, Emitter<AddAttendeeState> emit) {
-    final errors = _validateVehicle(state.attendee);
-    if (errors.isNotEmpty) {
-      emit(state.copyWith(validationErrors: errors));
-      return;
-    }
-
+  _onSubmitted(_Submitted event, Emitter<AddAttendeeState> emit) async {
     emit(state.copyWith(isSubmitting: true, isSuccess: false));
+    await runBlocCatching(
+      action: () async {
+        await _attendeeUseCase.execute(
+          AddAttendeeInput(
+            attendee: state.attendee,
+            schoolId: getSchoolId(_roleUseCase),
+          ),
+        );
+        emit(state.copyWith(isSubmitting: false, isSuccess: true));
+      },
+      doOnError: (e) async {
+        logE(e);
+        final serverError = exceptionMessageMapper.getErrorMap(e);
+        if (serverError != null && serverError.errorArray != null) {
+          // Process server validation errors
+          // if (serverError.errorArray!.isNotEmpty && serverError.errorArray?['message'] != null) {
+          //   emit(state.copyWith(
+          //       isSubmitting: false,
+          //       errorMessage: exceptionMessageMapper.map(e)));
+          // }
+          state.validationManager
+              .updateServerErrors(serverError.errorArray ?? {});
+          emit(state.copyWith(
+            isSubmitting: false,
+            errorMessage: "Please correct the errors in the form",
+          ));
+        } else {
+          emit(state.copyWith(
+              isSubmitting: false,
+              errorMessage: exceptionMessageMapper.map(e)));
+        }
+      },
+    );
+  }
 
-    try {
-      _attendeeUseCase.execute(
-        AddAttendeeInput(
+  _onUpdateAttendee(
+      _UpdateAttendee event, Emitter<AddAttendeeState> emit) async {
+    // Update the attendee's information call the api
+    emit(state.copyWith(isSubmitting: true, isSuccess: false));
+    await runBlocCatching(
+    action: () async {
+      await _updateAttendeeUseCase.execute(
+        UpdateAttendeeInput(
           attendee: state.attendee,
           schoolId: getSchoolId(_roleUseCase),
         ),
       );
       emit(state.copyWith(isSubmitting: false, isSuccess: true));
-    } catch (e) {
-      emit(state.copyWith(
-          isSubmitting: false, isSuccess: false, errorMessage: e.toString()));
-    }
+    },
+    doOnError: (e) async {
+      logE(e);
+      final serverError = exceptionMessageMapper.getErrorMap(e);
+      if (serverError != null && serverError.errorArray != null) {
+        // Process server validation errors
+        // if (serverError.errorArray!.isNotEmpty && serverError.errorArray?['message'] != null) {
+        //   emit(state.copyWith(
+        //       isSubmitting: false,
+        //       errorMessage: exceptionMessageMapper.map(e)));
+        // }
+        state.validationManager
+            .updateServerErrors(serverError.errorArray ?? {});
+        emit(state.copyWith(
+          isSubmitting: false,
+          errorMessage: "Please correct the errors in the form",
+        ));
+      } else {
+        emit(state.copyWith(
+            isSubmitting: false,
+            errorMessage: exceptionMessageMapper.map(e)));
+      }
+    },
+    );
   }
 
-  Map<String, String> _validateVehicle(Attendee attendee) {
-    final errors = <String, String>{};
-    // First name validation
-    if (attendee.firstName.isEmpty) {
-      errors['firstName'] = 'First name is required';
-    } else if (!RegExp(r'^[A-Za-z]+$').hasMatch(attendee.firstName)) {
-      errors['firstName'] = 'Invalid first name format';
-    }
-    // Last name validation
-    if (attendee.lastName.isEmpty) {
-      errors['lastName'] = 'Last name is required';
-    } else if (!RegExp(r'^[A-Za-z]+$').hasMatch(attendee.lastName)) {
-      errors['lastName'] = 'Invalid last name format';
-    }
-    // Email validation
-    if (attendee.email.isEmpty) {
-      errors['email'] = 'Email is required';
-    } else if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-        .hasMatch(attendee.email)) {
-      errors['email'] = 'Invalid email format';
-    }
-    // Phone number validation
-
-    if (attendee.phoneNumber.isEmpty) {
-      errors['phoneNumber'] = 'Phone number is required';
-    } else if (!RegExp(r'^[0-9]{10}$').hasMatch(attendee.phoneNumber)) {
-      errors['phoneNumber'] = 'Invalid phone number format';
-    }
-    // Date of birth validation
-    if (attendee.dateOfBirth.isEmpty) {
-      errors['dateOfBirth'] = 'Date of birth is required';
-    } else if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(attendee.dateOfBirth)) {
-      errors['dateOfBirth'] = 'Invalid date of birth format';
-    }
-    // Aadhar number validation
-    if (attendee.aadharNumber.isEmpty) {
-      errors['aadharNumber'] = 'Aadhar number is required';
-    } else if (!RegExp(r'^\d{12}$').hasMatch(attendee.aadharNumber)) {
-      errors['aadharNumber'] = 'Invalid Aadhar number format';
-    }
-    // PAN number validation
-    if (attendee.panNumber.isEmpty) {
-      errors['panNumber'] = 'PAN number is required';
-    } else if (!RegExp(r'^[A-Z]{5}\d{4}[A-Z]$').hasMatch(attendee.panNumber)) {
-      errors['panNumber'] = 'Invalid PAN number format';
-    }
-    // Emergency contact name validation
-    if (attendee.emergencyContactName.isEmpty) {
-      errors['emergencyContactName'] = 'Emergency contact name is required';
-    } else if (!RegExp(r'^[A-Za-z]+$')
-        .hasMatch(attendee.emergencyContactName)) {
-      errors['emergencyContactName'] = 'Invalid emergency contact name format';
-    }
-    // Emergency contact phone number validation
-    if (attendee.emergencyContactPhoneNumber.isEmpty) {
-      errors['emergencyContactPhoneNumber'] =
-          'Emergency contact phone number is required';
-    } else if (!RegExp(r'^[0-9]{10}$')
-        .hasMatch(attendee.emergencyContactPhoneNumber)) {
-      errors['emergencyContactPhoneNumber'] =
-          'Invalid emergency contact phone number format';
-    }
-    // Address validation
-    if (attendee.address == null) {
-      errors['address'] = 'Address is required';
-    } else {
-      if (attendee.address!.addressLine1.isEmpty) {
-        errors['addressLine1'] = 'Address line 1 is required';
-      }
-      if (attendee.address!.city.isEmpty) {
-        errors['city'] = 'City is required';
-      }
-      if (attendee.address!.area.isEmpty) {
-        errors['area'] = 'Area is required';
-      }
-      if (attendee.address!.pinCode.isEmpty) {
-        errors['pincode'] = 'Pincode is required';
-      }
-    }
-    return errors;
+  _onLoadAttendee(_LoadAttendee event, Emitter<AddAttendeeState> emit) async {
+    await runBlocCatching(
+      action: () async {
+        final output = await _getAttendeeUseCase
+            .execute(GetAttendeeInput(attendeeId: event.attendee?.id ?? 0));
+        final attendee = output.attendee.extractNamesFromFullName();
+        logD("attendee ${attendee.address}");
+        emit(state.copyWith(
+            isSubmitting: false,
+            isSuccess: false,
+            attendee: attendee,
+            isLoading: false,
+            emergencyPhoneController: PhoneController(
+                initialValue: PhoneNumber(
+                    nsn: attendee.emergencyContactPhoneNumber,
+                    isoCode: IsoCode.IN)),
+            phoneController: PhoneController(
+                initialValue: PhoneNumber(
+                    nsn: attendee.phoneNumber, isoCode: IsoCode.IN)),
+            controllers: {
+              'firstName': TextEditingController(text: attendee.firstName),
+              'lastName': TextEditingController(text: attendee.lastName),
+              'email': TextEditingController(text: attendee.email),
+              'dateOfBirth': TextEditingController(
+                  text: attendee.dateOfBirth
+                      ?.format(DateTimeFormatConstants.appServerRequest)),
+              'aadharNumber':
+                  TextEditingController(text: attendee.aadharNumber),
+              'panNumber': TextEditingController(text: attendee.panNumber),
+              // 'address': TextEditingController(
+              //     text: attendee.address?.fullAddress ?? ''),
+            }));
+      },
+      doOnError: (e) async {
+        final serverError = exceptionMessageMapper.getErrorMap(e);
+        if (serverError != null && serverError.errorArray != null) {
+          // Process server validation errors
+          state.validationManager
+              .updateServerErrors(serverError.errorArray ?? {});
+          emit(state.copyWith(
+            isSubmitting: false,
+            errorMessage: "Please correct the errors in the form",
+          ));
+        } else {
+          emit(state.copyWith(
+              isSubmitting: false,
+              errorMessage: exceptionMessageMapper.map(e)));
+        }
+      },
+    );
   }
 }

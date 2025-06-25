@@ -36,7 +36,6 @@ class RoutesPage extends StatelessWidget
                       mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Spacer(),
                         topBarWidget(
                           context,
                           schoolId,
@@ -450,12 +449,13 @@ class RoutesPage extends StatelessWidget
         spacing: 8,
         children: [
           Spacer(),
-          OutlinedButton(
-            onPressed: () {
-              context.read<RoutesBloc>().add(RoutesEvent.assignAutoRoute());
-            },
-            child: Text("Auto Assign Student"),
-          ),
+          if (isEmpty)
+            OutlinedButton(
+              onPressed: () {
+                context.read<RoutesBloc>().add(RoutesEvent.autoGenerateRoute());
+              },
+              child: Text("Auto Generate Route"),
+            ),
           Flexible(
             child: OutlinedButton(
               onPressed: () {

@@ -132,6 +132,16 @@ sealed class Address with _$Address {
   factory Address.fromJson(Map<String, Object?> json) =>
       _$AddressFromJson(json);
 }
+extension AddressExtension on Address {
+  // Custom toJson with condition
+  Map<String, dynamic> toFilteredJson({bool ignoreId = false}) {
+    final data = toJson();
+    if (ignoreId) {
+      data.remove('id'); // Remove sensitive field based on condition
+    }
+    return data;
+  }
+}
 
 @freezed
 sealed class Parents with _$Parents {

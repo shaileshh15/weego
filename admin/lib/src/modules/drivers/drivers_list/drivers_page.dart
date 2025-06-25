@@ -65,7 +65,6 @@ class DriversPage extends StatelessWidget
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Spacer(),
             topBarWidget(context, schoolId, isEmpty: true),
           ],
         ),

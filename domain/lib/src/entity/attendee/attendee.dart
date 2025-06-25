@@ -14,7 +14,7 @@ sealed class Attendee with _$Attendee {
     @JsonKey(name: 'last_name') @Default('') String lastName,
     @JsonKey(name: 'email') @Default('') String email,
     @JsonKey(name: 'phone_number') @Default('') String phoneNumber,
-    @JsonKey(name: 'date_of_birth') @Default('') String dateOfBirth,
+    @JsonKey(name: 'date_of_birth') DateTime? dateOfBirth,
     @JsonKey(name: 'age') @Default(0) int age,
     @JsonKey(name: 'aadhar_number') @Default('') String aadharNumber,
     @JsonKey(name: 'pan_number') @Default('') String panNumber,
@@ -24,7 +24,7 @@ sealed class Attendee with _$Attendee {
     @JsonKey(name: 'emergency_contact_phone_number')
     @Default('')
     String emergencyContactPhoneNumber,
-    @JsonKey(name: 'address_attributes') @Default(Address()) Address? address,
+    @JsonKey(name: 'address') @Default(Address()) Address? address,
   }) = _Attendee;
 
   factory Attendee.fromJson(Map<String, Object?> json) =>
@@ -37,9 +37,27 @@ extension AttendeeExtension on Attendee {
   Map<String, dynamic> toFilteredJson({bool ignoreId = false}) {
     final data = toJson();
     if (ignoreId) {
-      data.remove('id'); // Remove sensitive field based on condition
+      print(data);
+      final updatedAddress = address?.toFilteredJson(ignoreId: true);
+      data['address'] = updatedAddress;
+      data.remove('id');
     }
     return data;
+  }
+
+  Attendee extractNamesFromFullName() {
+    if (fullName.isEmpty) return this;
+
+    final nameParts = fullName.trim().split(' ');
+    if (nameParts.isEmpty) return this;
+
+    final extractedFirstName = nameParts.first;
+    final extractedLastName =
+    nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+    return copyWith(
+      firstName: extractedFirstName,
+      lastName: extractedLastName,
+    );
   }
 }
 

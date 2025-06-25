@@ -29,7 +29,7 @@ class GradeSectionsPage extends StatelessWidget
           builder: (context, state) {
             return switch (state) {
               GradeSectionStateEmpty(schoolId: final schoolId) =>
-                buildFileUploadComponent(schoolId),
+                buildFileUploadComponent(context, schoolId),
               GradeSectionStateLoaded(
                 grades: final grades,
                 schoolId: final schoolId
@@ -119,94 +119,7 @@ class GradeSectionsPage extends StatelessWidget
             _ => (List<Grade>.empty(), null),
           };
         },
-        filterBarChild: Flexible(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Spacer(),
-              Flexible(
-                child: OutlinedButton(
-                  onPressed: () {
-                    openCustomSettings(context, 0);
-                  },
-                  child: Text("+ Add Grade"),
-                ),
-              ),
-              SizedBox(
-                width: 8,
-              ),
-              Flexible(
-                child: ElevatedButton(
-                  onPressed: () {
-                    openFileUploadDialog(
-                        context, "grades", "grades", schoolId ?? 0);
-                  },
-                  child: Text("Upload Grade Data",
-                      style: TextStyle().buttonLabelStyle(context),
-                      textAlign: TextAlign.center),
-                ),
-              ),
-              SizedBox(
-                width: 8,
-              ),
-              PopupMenuButton(
-                icon: const Icon(Icons.more_vert_outlined),
-                itemBuilder: (context) => <PopupMenuEntry>[
-                  PopupMenuItem(
-                    child: const Text("Print selected rows"),
-                    onTap: () {
-                      debugPrint(tableController.selectedRows.toString());
-                      debugPrint(tableController.selectedItems.toString());
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Select random row"),
-                    onTap: () {
-                      final index =
-                          Random().nextInt(tableController.totalItems);
-                      tableController.selectRow(index);
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Select all rows"),
-                    onTap: () {
-                      tableController.selectAllRows();
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Unselect all rows"),
-                    onTap: () {
-                      tableController.unselectAllRows();
-                    },
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    child: const Text("Remove first row"),
-                    onTap: () {
-                      tableController.removeRowAt(0);
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Remove last row"),
-                    onTap: () {
-                      tableController
-                          .removeRowAt(tableController.totalItems - 1);
-                    },
-                  ),
-                  PopupMenuItem(
-                    child: const Text("Remove random row"),
-                    onTap: () {
-                      final index =
-                          Random().nextInt(tableController.totalItems);
-                      tableController.removeRowAt(index);
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        filterBarChild: topBarWidget(context, schoolId),
         filters: [
           TextTableFilter(
             id: "Driver_Name",
@@ -349,11 +262,112 @@ class GradeSectionsPage extends StatelessWidget
     );
   }
 
-  Widget buildFileUploadComponent(int? schoolId) {
-    return FileUploadComponent(
-      uploadUrl: "GradeSection",
-      method: 'GradeSection',
-      schoolId: schoolId,
+  Flexible topBarWidget(BuildContext context, int? schoolId,
+      {bool isEmpty = false}) {
+    return Flexible(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Spacer(),
+          Flexible(
+            child: OutlinedButton(
+              onPressed: () {
+                openCustomSettings(context, 0);
+              },
+              child: Text("+ Add Grade"),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          Flexible(
+            child: ElevatedButton(
+              onPressed: () {
+                openFileUploadDialog(
+                    context, "grades", "grades", schoolId ?? 0);
+              },
+              child: Text("Upload Grade Data",
+                  style: TextStyle().buttonLabelStyle(context),
+                  textAlign: TextAlign.center),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          if (!isEmpty)
+            PopupMenuButton(
+              icon: const Icon(Icons.more_vert_outlined),
+              itemBuilder: (context) => <PopupMenuEntry>[
+                PopupMenuItem(
+                  child: const Text("Print selected rows"),
+                  onTap: () {
+                    debugPrint(tableController.selectedRows.toString());
+                    debugPrint(tableController.selectedItems.toString());
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.selectRow(index);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select all rows"),
+                  onTap: () {
+                    tableController.selectAllRows();
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Unselect all rows"),
+                  onTap: () {
+                    tableController.unselectAllRows();
+                  },
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  child: const Text("Remove first row"),
+                  onTap: () {
+                    tableController.removeRowAt(0);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove last row"),
+                  onTap: () {
+                    tableController.removeRowAt(tableController.totalItems - 1);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.removeRowAt(index);
+                  },
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildFileUploadComponent(BuildContext context, int? schoolId) {
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            topBarWidget(context, schoolId, isEmpty: true),
+          ],
+        ),
+        FileUploadComponent(
+          uploadUrl: "GradeSection",
+          method: 'GradeSection',
+          schoolId: schoolId,
+        ),
+      ],
     );
   }
 }

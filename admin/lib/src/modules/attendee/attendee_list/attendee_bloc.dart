@@ -12,7 +12,8 @@ part 'attendee_bloc.freezed.dart';
 
 @Injectable()
 class AttendeeBloc extends Bloc<AttendeeEvent, AttendeeState> with LogMixin {
-  AttendeeBloc(this._getAttendeesUseCase, this._roleUseCase)
+  AttendeeBloc(
+      this._getAttendeesUseCase, this._deleteAttendeeUseCase, this._roleUseCase)
       : super(const AttendeeState.initial()) {
     exceptionMessageMapper = const ExceptionMessageMapper();
     on<AttendeeEvent>((event, emit) async {
@@ -21,11 +22,14 @@ class AttendeeBloc extends Bloc<AttendeeEvent, AttendeeState> with LogMixin {
           await _initial(event, emit);
         case _GetAttendees():
           await _fetchAllAttendees(event, emit);
+        case _DeleteAttendee():
+          await _deleteAttendee(event, emit);
       }
     });
   }
 
   final GetAttendeesUseCase _getAttendeesUseCase;
+  final DeleteAttendeeUseCase _deleteAttendeeUseCase;
   final UserRoleUseCase _roleUseCase;
   Iterable<Attendee> query = [];
   late final ExceptionMessageMapper exceptionMessageMapper;
@@ -53,6 +57,15 @@ class AttendeeBloc extends Bloc<AttendeeEvent, AttendeeState> with LogMixin {
       }
     }, doOnError: (e) async {
       logE("Error : - ${exceptionMessageMapper.map(e)}");
+      emit(AttendeeState.error(exceptionMessageMapper.map(e)));
+    });
+  }
+
+  _deleteAttendee(_DeleteAttendee event, Emitter<AttendeeState> emit) async {
+    return runBlocCatching(action: () async {
+      await _deleteAttendeeUseCase.execute(DeleteAttendeeInput(
+          schoolId: getSchoolId(_roleUseCase), attendeeId: event.attendeeId));
+    }, doOnError: (e) async {
       emit(AttendeeState.error(exceptionMessageMapper.map(e)));
     });
   }

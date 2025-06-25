@@ -681,11 +681,11 @@ class AppApiService with LogMixin {
     );
   }
 
-  Future<DataResponse<Attendee>> deleteAttendee(int attendeeId) async {
+  Future<void> deleteAttendee(int attendeeId) async {
     return _authAppServerApiClient.request(
       method: RestMethod.delete,
       path: '/attendees/$attendeeId',
-      successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
+      successResponseMapperType: SuccessResponseMapperType.empty,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
     );
   }
