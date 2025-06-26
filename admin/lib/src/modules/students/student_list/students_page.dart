@@ -31,13 +31,13 @@ class StudentsPage extends StatelessWidget
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: BlocConsumer<StudentsBloc, StudentsState>(
           listener: (context, state) {
-            if (state.status == StudentBlocStatus.error) {
+            if (state.status == BlocStatus.error) {
               errorToast(context,
                   errorTitle: state.errorMessage, errorDescription: null);
             }
           },
           builder: (context, state) {
-            if (state.status == StudentBlocStatus.empty) {
+            if (state.status == BlocStatus.empty) {
               return buildFileUploadComponent(context, state.schoolId);
             } else {
               return _buildDataTable(context,
@@ -93,12 +93,12 @@ class StudentsPage extends StatelessWidget
           final newState =
           await context.read<StudentsBloc>().stream.firstWhere(
                 (state) =>
-            state.status == StudentBlocStatus.loaded ||
-                state.status == StudentBlocStatus.error,
+            state.status == BlocStatus.loaded ||
+                state.status == BlocStatus.error,
           );
 
           return switch (newState.status) {
-            StudentBlocStatus.loaded when newState.students != null => (
+            BlocStatus.loaded when newState.students != null => (
             newState.students!.items,
             newState.students!.nextPageToken
             ),

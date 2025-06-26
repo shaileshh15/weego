@@ -66,6 +66,8 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
           await _loadStudent(event, emit);
         case _UpdateStudent _:
           await _updateStudent(event, emit);
+        case _ErrorShown _:
+          emit(state.copyWith(errorMessage: some('')));
       }
     });
   }
@@ -76,6 +78,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
   final UpdateStudentUseCase _getUpdateStudentUseCase;
   final UserRoleUseCase _roleUseCase;
   late final ExceptionMessageMapper exceptionMessageMapper;
+
   // int? schoolId;
 
   _initial(_Started event, Emitter<AddStudentFormState> emit) async {
@@ -85,7 +88,10 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
 
   Future<List<Grade>> fetchAllGrades() async {
     final output = await _getGradesUseCase.execute(GetGradesInput(
-        schoolId: getSchoolId(_roleUseCase), scheduleId: null, page: 1, perPage: 100));
+        schoolId: getSchoolId(_roleUseCase),
+        scheduleId: null,
+        page: 1,
+        perPage: 100));
     List<Grade> grades = [];
     grades.insert(0, Grade(id: 0, label: 'Select Grade'));
     grades.addAll(output.grades);
@@ -283,8 +289,8 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     emit(state.copyWith(isSubmitting: true));
     await runBlocCatching(
       action: () async {
-        await _addStudentUseCase.execute(
-            AddStudentInput(schoolId: getSchoolId(_roleUseCase), student: event.studentInfo));
+        await _addStudentUseCase.execute(AddStudentInput(
+            schoolId: getSchoolId(_roleUseCase), student: event.studentInfo));
         emit(state.copyWith(
           isSubmitting: false,
           isSuccess: true,
@@ -305,8 +311,8 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     emit(state.copyWith(isSubmitting: true));
     await runBlocCatching(
       action: () async {
-        await _getUpdateStudentUseCase.execute(
-            UpdateStudentInput(schoolId: getSchoolId(_roleUseCase), student: event.studentInfo));
+        await _getUpdateStudentUseCase.execute(UpdateStudentInput(
+            schoolId: getSchoolId(_roleUseCase), student: event.studentInfo));
         emit(state.copyWith(
           isSubmitting: false,
           isSuccess: true,
@@ -324,7 +330,7 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
 
   _studentRollNoChanged(
       _StudentRollNoChanged e, Emitter<AddStudentFormState> emit) {
-   // state.controllers['rollNumber']?.text = e.value;
+    // state.controllers['rollNumber']?.text = e.value;
     final updateStudent = state.studentInfo.copyWith(admissionNumber: e.value);
     final errors = _validateStudent(state.studentInfo);
     emit(state.copyWith(

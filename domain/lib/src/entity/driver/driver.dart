@@ -52,6 +52,8 @@ extension DriverInfoExtension on Driver {
           .map((item) => item?.toFilteredJson(ignoreId: true))
           .toList();
       data['documents_urls'] = updateDocuments;
+      final updatedAddress = address?.toFilteredJson(ignoreId: true);
+      data['address'] = updatedAddress;
       data.remove('id'); // Remove sensitive field based on condition
     }
     return data;

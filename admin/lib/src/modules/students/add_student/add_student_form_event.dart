@@ -33,6 +33,7 @@ sealed class AddStudentFormEvent with _$AddStudentFormEvent {
   const factory AddStudentFormEvent.submitted(StudentInfo studentInfo) = _Submitted;
   const factory AddStudentFormEvent.updateStudent(StudentInfo studentInfo) = _UpdateStudent;
   const factory AddStudentFormEvent.clear() = _Clear;
+  const factory AddStudentFormEvent.errorShown() = _ErrorShown;
 
 // Add other events for remaining fields
 }

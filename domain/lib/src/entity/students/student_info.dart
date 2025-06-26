@@ -48,6 +48,8 @@ extension StudentInfoExtension on StudentInfo {
       final updatedParents =
           parents.map((item) => item?.toFilteredJson(ignoreId: true)).toList();
       data['parents'] = updatedParents;
+      final updatedAddress = address?.toFilteredJson(ignoreId: true);
+      data['address'] = updatedAddress;
       data.remove('id');
     }
     return data;

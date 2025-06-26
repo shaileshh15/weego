@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:admin/src/modules/common/file_upload/widget_ext.dart';
 import 'package:admin/src/modules/rides/rides_bottom_sheet/ride_detail_page.dart';
 import 'package:admin/src/navigation/app_router.dart';
+import 'package:admin/src/resource/generated/assets.gen.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:paged_datatable/paged_datatable.dart';
 import 'package:shared/shared.dart';
 
 import '../../common/file_upload/file_upload_component.dart';
+import '../../students/student_list/students_bloc.dart';
 import 'routes_bloc.dart';
 
 @RoutePage()
@@ -20,17 +22,24 @@ class RoutesPage extends StatelessWidget
     implements AutoRouteWrapper {
   RoutesPage({super.key});
 
-  final tableController = PagedDataTableController<String, Routes>();
+  //final tableController = PagedDataTableController<String, Routes>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: BlocBuilder<RoutesBloc, RoutesState>(
+        child: BlocConsumer<RoutesBloc, RoutesState>(
+          listener: (context, state) {
+            if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+              final message = state.errorMessage ?? "An error occurred";
+              errorToast(context,
+                  errorTitle: "Error", errorDescription: message);
+            }
+          },
           builder: (context, state) {
-            return switch (state) {
-              Empty(schoolId: final schoolId) => Column(
+            return switch (state.status) {
+              BlocStatus.empty => Column(
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.max,
@@ -38,7 +47,8 @@ class RoutesPage extends StatelessWidget
                       children: [
                         topBarWidget(
                           context,
-                          schoolId,
+                          state.schoolId,
+                          state.tableController,
                           isEmpty: true,
                         ),
                       ],
@@ -46,19 +56,41 @@ class RoutesPage extends StatelessWidget
                     FileUploadComponent(
                       uploadUrl: "routes",
                       method: 'routes',
-                      schoolId: schoolId,
+                      schoolId: state.schoolId,
                     ),
                   ],
                 ),
-              Loaded(
-                :final PaginatedList<Routes> routes,
-                :final int? schoolId
-              ) =>
-                _buildDataTable(context, routes, schoolId),
-              _ => _buildDataTable(context, PaginatedList(items: []), 0),
+            _ => _buildDataTable(
+                    context,
+                    state.routes,
+                    state.schoolId,
+                    state.tableController,
+                  ),
+              // _ => _buildDataTable(
+              //     context,
+              //     state.routes,
+              //     state.schoolId,
+              //     state.tableController),
             };
           },
         ),
+      ),
+    );
+  }
+
+  Widget errorBody(
+    BuildContext context,
+    String? message
+  ) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Assets.images.noData.image(height: 400, width: 400),
+          ElevatedButton(
+              onPressed: () {} ,//tableController.refresh(fromStart: true)
+              child: Text("Refresh")),
+        ],
       ),
     );
   }
@@ -83,14 +115,18 @@ class RoutesPage extends StatelessWidget
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
-      create: (context) => GetIt.instance.get<RoutesBloc>(param1: null)
+      create: (context) => GetIt.instance.get<RoutesBloc>()
         ..add(RoutesEvent.started()),
       child: this, // this as the child Important!
     );
   }
 
   Widget _buildDataTable(
-      BuildContext context, PaginatedList<Routes> data, int? schoolId) {
+    BuildContext context,
+    PaginatedList<Routes> data,
+    int? schoolId,
+    PagedDataTableController<String, Routes> tableController,
+  ) {
     return PagedDataTableTheme(
       data: PagedDataTableThemeData(
           selectedRow: context.theme.colorScheme.primary.withValues(alpha: 0.2),
@@ -103,6 +139,7 @@ class RoutesPage extends StatelessWidget
         configuration: const PagedDataTableConfiguration(),
         pageSizes: PagingConstants.perPages,
         fetcher: (pageSize, sortModel, filterModel, pageToken) async {
+          if (!context.mounted) return (List<Routes>.empty(), null);
           context.read<RoutesBloc>().add(
                 RoutesEvent.getRoutes(
                   pageSize,
@@ -114,22 +151,21 @@ class RoutesPage extends StatelessWidget
               );
 
           final newState = await context.read<RoutesBloc>().stream.firstWhere(
-            (state) {
-              return switch (state) {
-                Loaded _ => true,
-                Error _ => true,
-                _ => false,
-              };
-            },
-          );
-          return switch (newState) {
-            Loaded(:final PaginatedList<Routes> routes, :final int? schoolId) =>
-              (routes.items, routes.nextPageToken),
-            Error _ => (List<Routes>.empty(), null),
+                (state) =>
+                    state.status == BlocStatus.loaded ||
+                    state.status == BlocStatus.error,
+              );
+// Check again before returning result
+          if (!context.mounted) return (List<Routes>.empty(), null);
+          return switch (newState.status) {
+            BlocStatus.loaded when newState.routes != null => (
+                newState.routes.items,
+                newState.routes.nextPageToken
+              ),
             _ => (List<Routes>.empty(), null),
           };
         },
-        filterBarChild: topBarWidget(context, schoolId),
+        filterBarChild: topBarWidget(context, schoolId, tableController),
         filters: [
           TextTableFilter(
             id: "Driver_Name",
@@ -144,16 +180,6 @@ class RoutesPage extends StatelessWidget
             id: "authorGender",
             name: "Author's Gender",
           ),
-          // DateTimePickerTableFilter(
-          //   id: "1",
-          //   name: "Date picker",
-          //   chipFormatter: (date) => "Date is $date",
-          //   initialValue: DateTime.now(),
-          //   firstDate:
-          //       DateTime.now().subtract(const Duration(days: 30)),
-          //   lastDate: DateTime.now(),
-          //   dateFormat: DateFormat.yMd(),
-          // ),
           DateRangePickerTableFilter(
             id: "2",
             name: "DateRange picker",
@@ -197,21 +223,6 @@ class RoutesPage extends StatelessWidget
             size: const RemainingColumnSize(),
             //size: const FractionalColumnSize(.3),
           ),
-          // TableColumn(
-          //   sortable: true,
-          //   format: AlignColumnFormat(alignment: Alignment.center),
-          //   title: const Text("Date"),
-          //   cellBuilder: (context, item, index) => Column(
-          //     children: [
-          //       Text(item.date.format("DDD MMM dd, yyyy")),
-          //       Text(item.routeNumber),
-          //     ],
-          //   ),
-          //   // size: const FractionalColumnSize(.08),
-          //   id: "ride_date",
-          //   size: const RemainingColumnSize(),
-          //   // size: const FixedColumnSize(120),
-          // ),
           TableColumn(
             sortable: true,
             format: AlignColumnFormat(alignment: Alignment.centerLeft),
@@ -271,123 +282,6 @@ class RoutesPage extends StatelessWidget
             size: const RemainingColumnSize(),
             // size: const RemainingColumnSize()
           ),
-          // TableColumn(
-          //   sortable: true,
-          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
-          //   title: const Text("Status"),
-          //   cellBuilder: (context, item, index) => Row(
-          //     children: [
-          //       item.isActive
-          //           ? Assets.icons.active.svg(
-          //               color: context.theme.colorScheme.primary,
-          //               width: 20,
-          //               height: 20,
-          //             )
-          //           : Assets.icons.inactive.svg(
-          //               color: context.theme.colorScheme.error,
-          //               width: 20,
-          //               height: 20,
-          //             ),
-          //       Text(item.duration.toString()),
-          //     ],
-          //   ),
-          //   id: "Duration",
-          //   size: const RemainingColumnSize(),
-          //   // size: const RemainingColumnSize()
-          // ),
-          // TableColumn(
-          //   sortable: true,
-          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
-          //   title: const Text("Duration"),
-          //   cellBuilder: (context, item, index) => Text(item.routeNumber),
-          //   id: "d",
-          //   size: const RemainingColumnSize(),
-          //   // size: const RemainingColumnSize()
-          // ),
-          // TableColumn(
-          //   sortable: true,
-          //   format: AlignColumnFormat(alignment: Alignment.centerLeft),
-          //   title: const Text("Stops"),
-          //   cellBuilder: (context, item, index) => Column(
-          //     children: [
-          //       Text('${item.stops.length.toString()} Stops'),
-          //       Text('${item.totalDrivers.toString()} Drivers'),
-          //     ],
-          //   ),
-          //   id: "stops",
-          //   size: const RemainingColumnSize(),
-          //   // size: const RemainingColumnSize()
-          // ),
-          // DropdownTableColumn(
-          //   title: const Text("Grade/Class"),
-          //   // cellBuilder: (context, item, index) => Text(item.isEnabled ? "Yes" : "No"),
-          //   items: const <DropdownMenuItem<bool>>[
-          //     DropdownMenuItem(value: true, child: Text("Yes")),
-          //     DropdownMenuItem(value: false, child: Text("No")),
-          //   ],
-          //   size: const FixedColumnSize(100),
-          //   getter: (item, index) => item.isEnabled,
-          //   setter: (item, newValue, index) async {
-          //     await Future.delayed(const Duration(seconds: 2));
-          //     item.isEnabled = newValue;
-          //     return true;
-          //   },
-          // ),
-          // TableColumn(
-          //   title: const Text("Parent Name"),
-          //   cellBuilder: (context, item, index) => Text(item.parents
-          //           .firstOrDefault(defaultValue: Parents())
-          //           ?.fullName ??
-          //       ""),
-          //   sortable: true,
-          //   id: "parentName",
-          //   size: const FractionalColumnSize(.15),
-          // ),
-          // TextTableColumn(
-          //   title: const Text("Parent Mobile No"),
-          //   format: const NumericColumnFormat(),
-          //   id: "parentMobileNo",
-          //   size: const RemainingColumnSize(),
-          //   getter: (item, index) =>
-          //       item.parents
-          //           .firstOrDefault(defaultValue: Parents())
-          //           ?.phoneNumber ??
-          //       "".toString(),
-          //   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          //   setter: (item, newValue, index) async {
-          //     // await Future.delayed(const Duration(seconds: 2));
-          //     // item.number = int.parse(newValue);
-          //     return true;
-          //   },
-          // getter: (item, index) => item.content,
-          // fieldLabel: "Parent Mobile No",
-          // setter: (item, newValue, index) async {
-          //   await Future.delayed(const Duration(seconds: 2));
-          //   item.content = newValue;
-          //   return true;
-          // },
-          // ),
-          // TextTableColumn(
-          //   title: const Text("Area"),
-          //   format: const NumericColumnFormat(),
-          //   // cellBuilder: (context, item, index) => Text(item.number.toString()),
-          //   // size: const MaxColumnSize(
-          //   //     FixedColumnSize(100), FractionalColumnSize(.1)),
-          //   size: const RemainingColumnSize(),
-          //   getter: (item, index) =>
-          //       item.parents
-          //           .firstOrDefault(defaultValue: Parents())
-          //           ?.phoneNumber ??
-          //       "".toString(),
-          //   inputFormatters: [
-          //     FilteringTextInputFormatter.singleLineFormatter
-          //   ],
-          //   setter: (item, newValue, index) async {
-          //     // await Future.delayed(const Duration(seconds: 2));
-          //     // item.number = int.parse(newValue);
-          //     return true;
-          //   },
-          // ),
           TableColumn(
             cellBuilder: (context, item, rowIndex) => PopupMenuButton(
               color: context.theme.colorScheme.surface,
@@ -441,6 +335,7 @@ class RoutesPage extends StatelessWidget
   }
 
   Flexible topBarWidget(BuildContext context, int? schoolId,
+      PagedDataTableController<String, Routes> tableController,
       {bool isEmpty = false}) {
     return Flexible(
       child: Row(

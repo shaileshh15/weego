@@ -3,14 +3,14 @@ part of 'students_bloc.dart';
 @freezed
 sealed class StudentsState with _$StudentsState {
  const factory StudentsState({
-     @Default(StudentBlocStatus.initial) StudentBlocStatus status,
+     @Default(BlocStatus.initial) BlocStatus status,
       PaginatedList<StudentInfo>? students,
      int? schoolId,
      String? errorMessage,
    }) = _StudentsState;
  }
 
- enum StudentBlocStatus {
+ enum BlocStatus {
    initial,
    loading,
    loaded,

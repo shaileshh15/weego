@@ -21,5 +21,6 @@ sealed class AddDriverFormEvent with _$AddDriverFormEvent {
   const factory AddDriverFormEvent.emergencyContactNumberChanged(PhoneNumber value) = _EmergencyContactNumberChanged;
   const factory AddDriverFormEvent.assignedVehicleChanged(String value) = _AssignedVehicleChanged;
   const factory AddDriverFormEvent.statusChanged(String value) = _StatusChanged;
+  const factory AddDriverFormEvent.errorShown() = _ErrorShown;
 
 }

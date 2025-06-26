@@ -37,6 +37,9 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     on<_NoteChanged>(_onNoteChanged);
     on<_ImageUploaded>(_onImageUploaded);
     on<_Submitted>(_onSubmitted);
+    on<_ErrorShown>(
+      (event, emit) => emit(state.copyWith(errorMessage: "")),
+    );
   }
 
   final AddVehicleUseCase _addVehicleUseCase;
@@ -44,31 +47,31 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
   final GetDriversUseCase _driverUseCase;
   final UserRoleUseCase _roleUseCase;
 
-  FutureOr<void> _onVehicleNumberChanged(_VehicleNumberChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onVehicleNumberChanged(
+      _VehicleNumberChanged event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(vehicleNumber: event.value);
     final errors = _validateVehicle(updatedVehicle);
     emit(state.copyWith(vehicle: updatedVehicle, validationErrors: errors));
   }
 
-  FutureOr<void> _onNumberPlateChanged(_NumberPlateChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onNumberPlateChanged(
+      _NumberPlateChanged event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(numberPlate: event.value);
     final errors = _validateVehicle(updatedVehicle);
     emit(state.copyWith(vehicle: updatedVehicle, validationErrors: errors));
   }
 
-  FutureOr<void> _onVehicleTypeChanged(_VehicleTypeChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onVehicleTypeChanged(
+      _VehicleTypeChanged event, Emitter<AddVehicleState> emit) {
     logD("Vehicle Type selected ${event.value}");
     final updatedVehicle =
-    state.vehicle.copyWith(vehicleType: event.value ?? VehicleType.none);
+        state.vehicle.copyWith(vehicleType: event.value ?? VehicleType.none);
     final errors = _validateVehicle(updatedVehicle);
     emit(state.copyWith(vehicle: updatedVehicle, validationErrors: errors));
   }
 
-  FutureOr<void> _onCapacityChanged(_CapacityChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onCapacityChanged(
+      _CapacityChanged event, Emitter<AddVehicleState> emit) {
     int? capacity;
     try {
       capacity = int.parse(event.value);
@@ -81,15 +84,15 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     emit(state.copyWith(vehicle: updatedVehicle, validationErrors: errors));
   }
 
-  FutureOr<void> _onModelChanged(_ModelChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onModelChanged(
+      _ModelChanged event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(model: event.value);
     final errors = _validateVehicle(updatedVehicle);
     emit(state.copyWith(vehicle: updatedVehicle, validationErrors: errors));
   }
 
-  FutureOr<void> _onDriverSearched(_DriverSearched event,
-      Emitter<AddVehicleState> emit) async {
+  FutureOr<void> _onDriverSearched(
+      _DriverSearched event, Emitter<AddVehicleState> emit) async {
     if (event.query.isEmpty) {
       emit(state.copyWith(driverSuggestions: [], isSearchingDrivers: false));
       return;
@@ -102,7 +105,10 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     logD("search query ${event.query}");
     try {
       final response = await _driverUseCase.execute(GetDriversInput(
-          schoolId: getSchoolId(_roleUseCase), search: event.query, page: 1, perPage: 10));
+          schoolId: getSchoolId(_roleUseCase),
+          search: event.query,
+          page: 1,
+          perPage: 10));
       emit(state.copyWith(
           driverSuggestions: response.drivers, isSearchingDrivers: false));
     } catch (e) {
@@ -113,8 +119,8 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     }
   }
 
-  FutureOr<void> _onDriverSelected(_DriverSelected event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onDriverSelected(
+      _DriverSelected event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(driver: event.driver);
     final errors = _validateVehicle(updatedVehicle);
     emit(state.copyWith(
@@ -123,8 +129,8 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
         validationErrors: errors));
   }
 
-  FutureOr<void> _onAttendeeSearched(_AttendeeSearched event,
-      Emitter<AddVehicleState> emit) async {
+  FutureOr<void> _onAttendeeSearched(
+      _AttendeeSearched event, Emitter<AddVehicleState> emit) async {
     if (event.query.isEmpty) {
       emit(
           state.copyWith(attendeeSuggestions: [], isSearchingAttendees: false));
@@ -139,7 +145,11 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     logD("search query ${event.query}");
     try {
       final response = await _getAttendeesUseCase.execute(GetAttendeesInput(
-          schoolId: getSchoolId(_roleUseCase), search: event.query, withoutVehicle: false, page: 1, perPage: 10));
+          schoolId: getSchoolId(_roleUseCase),
+          search: event.query,
+          withoutVehicle: false,
+          page: 1,
+          perPage: 10));
       emit(state.copyWith(
           attendeeSuggestions: response.attendees,
           isSearchingAttendees: false));
@@ -151,8 +161,8 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     }
   }
 
-  FutureOr<void> _onAttendeeSelected(_AttendeeSelected event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onAttendeeSelected(
+      _AttendeeSelected event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(attendee: event.attendee);
     final errors = _validateVehicle(updatedVehicle);
     emit(state.copyWith(
@@ -161,38 +171,38 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
         validationErrors: errors));
   }
 
-  FutureOr<void> _onParkingLocationChanged(_ParkingLocationChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onParkingLocationChanged(
+      _ParkingLocationChanged event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(parkingLocation: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
 
-  FutureOr<void> _onFuelTypeChanged(_FuelTypeChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onFuelTypeChanged(
+      _FuelTypeChanged event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(fuelType: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
 
-  FutureOr<void> _onStatusChanged(_StatusChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onStatusChanged(
+      _StatusChanged event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(status: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
 
-  FutureOr<void> _onNoteChanged(_NoteChanged event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onNoteChanged(
+      _NoteChanged event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(note: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
 
-  FutureOr<void> _onImageUploaded(_ImageUploaded event,
-      Emitter<AddVehicleState> emit) {
+  FutureOr<void> _onImageUploaded(
+      _ImageUploaded event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(imageUrl: event.imageUrl);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
 
-  FutureOr<void> _onSubmitted(_Submitted event,
-      Emitter<AddVehicleState> emit) async {
+  FutureOr<void> _onSubmitted(
+      _Submitted event, Emitter<AddVehicleState> emit) async {
     final errors = _validateVehicle(state.vehicle);
 
     if (errors.isNotEmpty) {
@@ -203,8 +213,8 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     emit(state.copyWith(isSubmitting: true, errorMessage: ''));
     logD("Vehicle ${state.vehicle}");
     try {
-      final response = await _addVehicleUseCase.execute(
-          AddVehicleInput(schoolId: getSchoolId(_roleUseCase), vehicle: state.vehicle));
+      final response = await _addVehicleUseCase.execute(AddVehicleInput(
+          schoolId: getSchoolId(_roleUseCase), vehicle: state.vehicle));
       emit(state.copyWith(isSubmitting: false));
       GetIt.instance.get<AppRootRouter>().maybePop();
       // Navigation or success handling would be done at the UI level

@@ -75,13 +75,13 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
     var resultSet = query.take(e.pageSize + 1).toList();
     if (resultSet.isNotEmpty) {
       logD(resultSet.toString());
-      emit(state.copyWith(status: StudentBlocStatus.loaded,
+      emit(state.copyWith(status: BlocStatus.loaded,
           students:
           PaginatedList(
               items: resultSet, nextPageToken: response.nextPageToken),
           schoolId: getSchoolId(_roleUseCase)));
     } else {
-      emit(state.copyWith(status: StudentBlocStatus.empty, schoolId: getSchoolId(_roleUseCase)));
+      emit(state.copyWith(status: BlocStatus.empty, schoolId: getSchoolId(_roleUseCase)));
     }
   }
 
@@ -92,7 +92,7 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
       await _deleteStudentUseCase.execute(DeleteStudentInput(
           schoolId: getSchoolId(_roleUseCase), studentId: e.studentId));
     }, doOnError: (e) async {
-      emit(state.copyWith(status: StudentBlocStatus.error, errorMessage: exceptionMessageMapper.map(e)));
+      emit(state.copyWith(status: BlocStatus.error, errorMessage: exceptionMessageMapper.map(e)));
     });
   }
 
@@ -104,7 +104,7 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> with LogMixin {
       ));
     }, doOnError: (e) async {
       logE("Error : - ${exceptionMessageMapper.map(e)}");
-      emit(state.copyWith(status: StudentBlocStatus.error, errorMessage: exceptionMessageMapper.map(e)));
+      emit(state.copyWith(status: BlocStatus.error, errorMessage: exceptionMessageMapper.map(e)));
     });
   }
 }

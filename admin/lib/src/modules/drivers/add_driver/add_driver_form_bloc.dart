@@ -23,13 +23,11 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
   final UpdateDriverUseCase _updateDriverUseCase;
   final GetDriverUseCase _getDriverUseCase;
   late final ExceptionMessageMapper exceptionMessageMapper;
+
   // final FormValidationManager _validationManager;
 
-  AddDriverFormBloc(
-      this._addDriverUseCase,
-      this._roleUseCase,
-      this._updateDriverUseCase,
-      this._getDriverUseCase)
+  AddDriverFormBloc(this._addDriverUseCase, this._roleUseCase,
+      this._updateDriverUseCase, this._getDriverUseCase)
       : super(AddDriverFormState.initial()) {
     exceptionMessageMapper = ExceptionMessageMapper();
     on<AddDriverFormEvent>((event, emit) async {
@@ -98,6 +96,8 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
           await _loadDriver(event, emit);
         case _UpdateDriver():
           await _updateDriver(event, emit);
+        case _ErrorShown():
+          emit(state.copyWith(errorMessage: ""));
       }
     });
   }
@@ -155,7 +155,8 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
         logE("Error Map: $serverError");
         if (serverError != null && serverError.errorArray != null) {
           // Process server validation errors
-          state.validationManager.updateServerErrors(serverError.errorArray ?? {});
+          state.validationManager
+              .updateServerErrors(serverError.errorArray ?? {});
           emit(state.copyWith(
             isSubmitting: false,
             errorMessage: "Please correct the errors in the form",
@@ -184,7 +185,8 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
         final serverError = exceptionMessageMapper.getErrorMap(e);
         if (serverError != null && serverError.errorArray != null) {
           // Process server validation errors
-          state.validationManager.updateServerErrors(serverError.errorArray ?? {});
+          state.validationManager
+              .updateServerErrors(serverError.errorArray ?? {});
           emit(state.copyWith(
             isSubmitting: false,
             errorMessage: "Please correct the errors in the form",
@@ -239,7 +241,8 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
         final serverError = exceptionMessageMapper.getErrorMap(e);
         if (serverError != null && serverError.errorArray != null) {
           // Process server validation errors
-          state.validationManager.updateServerErrors(serverError.errorArray ?? {});
+          state.validationManager
+              .updateServerErrors(serverError.errorArray ?? {});
           emit(state.copyWith(
             isSubmitting: false,
             errorMessage: "Please correct the errors in the form",

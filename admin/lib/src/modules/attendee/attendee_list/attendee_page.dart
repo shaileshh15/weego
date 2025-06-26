@@ -183,14 +183,7 @@ class AttendeePage extends StatelessWidget
                 logD("Tap on Attendee Name ${item.fullName}");
                 // openCustomSettings(context, item);
               },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.fullName),
-                  // Text(item.phoneNumber.toString()),
-                  // Text(item.email.toString()),
-                ],
-              ),
+              child: Text(item.fullName),
             ),
             format: AlignColumnFormat(alignment: Alignment.centerLeft),
             sortable: true,
