@@ -8,7 +8,7 @@ import 'tracking_bloc.dart';
 import 'tracking_progress_indicator.dart';
 
 @RoutePage()
-class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
+class TrackingMapPage extends StatelessWidget with LogMixin implements AutoRouteWrapper {
   final int rideId;
   final CameraPosition initialCameraPosition;
 
@@ -31,8 +31,17 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
   Widget build(BuildContext context) {
     return BlocConsumer<TrackingBloc, TrackingState>(
       listenWhen: (previous, current) =>
-          previous.error != current.error && current.error != null,
+          previous.error != current.error ||  previous.toastMessage != current.toastMessage,
       listener: (context, state) {
+        logD("Listing  ${state.toastMessage}");
+        if (state.toastMessage != null) {
+          logD("state.toastMessage ${state.toastMessage}");
+          infoToast(
+            context,
+            title: state.toastMessage,
+          );
+        }
+
         if (state.error != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.error!)),
@@ -41,6 +50,7 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
       },
       buildWhen: (previous, current) {
         return previous.markers != current.markers ||
+            previous.toastMessage != current.toastMessage ||
             previous.polylines != current.polylines ||
             previous.isLoading != current.isLoading ||
             previous.directionMode != current.directionMode ||
@@ -279,14 +289,12 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
                             final shouldStop =
                                 await _showStopTripDialog(context);
                             if (!context.mounted) return;
+                            context
+                                .read<TrackingBloc>()
+                                .add(const TrackingEvent.toggleDirectionMode());
                             context.read<TrackingBloc>().add(
-                                const TrackingEvent.toggleDirectionMode());
-                            if (shouldStop == true) {
-                              context.read<TrackingBloc>().add(
-                                  TrackingEvent.stopTracking(rideId,
-                                      "started" /* add second argument here */
-                                      ));
-                            }
+                                TrackingEvent.stopTracking(
+                                    rideId, shouldStop ?? false));
                           },
                         ),
                         // ETA and distance
@@ -348,7 +356,7 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
                         IconButton(
                           icon:
                               const Icon(Icons.arrow_back, color: Colors.white),
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: () => context.router.maybePop(),
                         ),
                         const Expanded(
                           child: Text(
@@ -635,7 +643,7 @@ class TrackingMapPage extends StatelessWidget implements AutoRouteWrapper {
         target: LatLng(latitude, longitude),
         zoom: 17.0,
         bearing: state.directionMode ? heading : 0,
-        tilt: state.directionMode ? 45.0 : 0,
+        tilt: state.directionMode ? 20.0 : 0,
       );
     }
     return initialCameraPosition;

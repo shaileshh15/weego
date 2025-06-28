@@ -248,7 +248,7 @@ class TripSummaryPage extends StatelessWidget
                   : () {
                       logD("Trip Id ${trip.id}");
                       context.router
-                          .navigate(TrackingMapRoute(rideId: trip.id ?? 1));
+                          .navigate(TrackingMapRoute(rideId: trip.id));
                       // context.read<TripSummaryBloc>().add(
                       //   TripSummaryEvent.startRide(trip.id),
                       // );

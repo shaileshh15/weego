@@ -67,8 +67,11 @@ class $AssetsIconsGen {
   /// File path: assets/icons/Union.svg
   SvgGenImage get union => const SvgGenImage('assets/icons/Union.svg');
 
+  /// File path: assets/icons/bus.svg
+  SvgGenImage get bus => const SvgGenImage('assets/icons/bus.svg');
+
   /// List of all assets
-  List<SvgGenImage> get values => [chat, home, profile, union];
+  List<SvgGenImage> get values => [chat, home, profile, union, bus];
 }
 
 class $AssetsImagesGen {

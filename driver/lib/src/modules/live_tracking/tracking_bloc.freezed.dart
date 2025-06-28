@@ -110,10 +110,10 @@ class __$StartTrackingCopyWithImpl<$Res>
 /// @nodoc
 
 class _StopTracking implements TrackingEvent {
-  const _StopTracking(this.tripeId, this.tripStatus);
+  const _StopTracking(this.tripeId, this.shouldEndTrip);
 
   final int tripeId;
-  final String tripStatus;
+  final bool shouldEndTrip;
 
   /// Create a copy of TrackingEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -128,16 +128,16 @@ class _StopTracking implements TrackingEvent {
         (other.runtimeType == runtimeType &&
             other is _StopTracking &&
             (identical(other.tripeId, tripeId) || other.tripeId == tripeId) &&
-            (identical(other.tripStatus, tripStatus) ||
-                other.tripStatus == tripStatus));
+            (identical(other.shouldEndTrip, shouldEndTrip) ||
+                other.shouldEndTrip == shouldEndTrip));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, tripeId, tripStatus);
+  int get hashCode => Object.hash(runtimeType, tripeId, shouldEndTrip);
 
   @override
   String toString() {
-    return 'TrackingEvent.stopTracking(tripeId: $tripeId, tripStatus: $tripStatus)';
+    return 'TrackingEvent.stopTracking(tripeId: $tripeId, shouldEndTrip: $shouldEndTrip)';
   }
 }
 
@@ -148,7 +148,7 @@ abstract mixin class _$StopTrackingCopyWith<$Res>
           _StopTracking value, $Res Function(_StopTracking) _then) =
       __$StopTrackingCopyWithImpl;
   @useResult
-  $Res call({int tripeId, String tripStatus});
+  $Res call({int tripeId, bool shouldEndTrip});
 }
 
 /// @nodoc
@@ -164,17 +164,17 @@ class __$StopTrackingCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   $Res call({
     Object? tripeId = null,
-    Object? tripStatus = null,
+    Object? shouldEndTrip = null,
   }) {
     return _then(_StopTracking(
       null == tripeId
           ? _self.tripeId
           : tripeId // ignore: cast_nullable_to_non_nullable
               as int,
-      null == tripStatus
-          ? _self.tripStatus
-          : tripStatus // ignore: cast_nullable_to_non_nullable
-              as String,
+      null == shouldEndTrip
+          ? _self.shouldEndTrip
+          : shouldEndTrip // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -679,6 +679,7 @@ class __$SocketStatusChangedCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$TrackingState {
+  String? get toastMessage;
   Set<Marker> get markers;
   Set<Polyline> get polylines;
   List<Location> get locationHistory;
@@ -695,6 +696,7 @@ mixin _$TrackingState {
   Location? get currentLocation;
   String? get error;
   GoogleMapController? get mapController;
+  RideDetail? get rideDetail;
 
   /// Create a copy of TrackingState
   /// with the given fields replaced by the non-null parameter values.
@@ -709,6 +711,8 @@ mixin _$TrackingState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is TrackingState &&
+            (identical(other.toastMessage, toastMessage) ||
+                other.toastMessage == toastMessage) &&
             const DeepCollectionEquality().equals(other.markers, markers) &&
             const DeepCollectionEquality().equals(other.polylines, polylines) &&
             const DeepCollectionEquality()
@@ -736,12 +740,15 @@ mixin _$TrackingState {
                 other.currentLocation == currentLocation) &&
             (identical(other.error, error) || other.error == error) &&
             (identical(other.mapController, mapController) ||
-                other.mapController == mapController));
+                other.mapController == mapController) &&
+            (identical(other.rideDetail, rideDetail) ||
+                other.rideDetail == rideDetail));
   }
 
   @override
   int get hashCode => Object.hash(
       runtimeType,
+      toastMessage,
       const DeepCollectionEquality().hash(markers),
       const DeepCollectionEquality().hash(polylines),
       const DeepCollectionEquality().hash(locationHistory),
@@ -757,11 +764,12 @@ mixin _$TrackingState {
       socketStatus,
       currentLocation,
       error,
-      mapController);
+      mapController,
+      rideDetail);
 
   @override
   String toString() {
-    return 'TrackingState(markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController)';
+    return 'TrackingState(toastMessage: $toastMessage, markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController, rideDetail: $rideDetail)';
   }
 }
 
@@ -772,7 +780,8 @@ abstract mixin class $TrackingStateCopyWith<$Res> {
       _$TrackingStateCopyWithImpl;
   @useResult
   $Res call(
-      {Set<Marker> markers,
+      {String? toastMessage,
+      Set<Marker> markers,
       Set<Polyline> polylines,
       List<Location> locationHistory,
       double progress,
@@ -787,9 +796,11 @@ abstract mixin class $TrackingStateCopyWith<$Res> {
       WebSocketStatus socketStatus,
       Location? currentLocation,
       String? error,
-      GoogleMapController? mapController});
+      GoogleMapController? mapController,
+      RideDetail? rideDetail});
 
   $LocationCopyWith<$Res>? get currentLocation;
+  $RideDetailCopyWith<$Res>? get rideDetail;
 }
 
 /// @nodoc
@@ -805,6 +816,7 @@ class _$TrackingStateCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? toastMessage = freezed,
     Object? markers = null,
     Object? polylines = null,
     Object? locationHistory = null,
@@ -821,8 +833,13 @@ class _$TrackingStateCopyWithImpl<$Res>
     Object? currentLocation = freezed,
     Object? error = freezed,
     Object? mapController = freezed,
+    Object? rideDetail = freezed,
   }) {
     return _then(_self.copyWith(
+      toastMessage: freezed == toastMessage
+          ? _self.toastMessage
+          : toastMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
       markers: null == markers
           ? _self.markers
           : markers // ignore: cast_nullable_to_non_nullable
@@ -887,6 +904,10 @@ class _$TrackingStateCopyWithImpl<$Res>
           ? _self.mapController
           : mapController // ignore: cast_nullable_to_non_nullable
               as GoogleMapController?,
+      rideDetail: freezed == rideDetail
+          ? _self.rideDetail
+          : rideDetail // ignore: cast_nullable_to_non_nullable
+              as RideDetail?,
     ));
   }
 
@@ -903,13 +924,28 @@ class _$TrackingStateCopyWithImpl<$Res>
       return _then(_self.copyWith(currentLocation: value));
     });
   }
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $RideDetailCopyWith<$Res>? get rideDetail {
+    if (_self.rideDetail == null) {
+      return null;
+    }
+
+    return $RideDetailCopyWith<$Res>(_self.rideDetail!, (value) {
+      return _then(_self.copyWith(rideDetail: value));
+    });
+  }
 }
 
 /// @nodoc
 
 class _TrackingState implements TrackingState {
   const _TrackingState(
-      {final Set<Marker> markers = const {},
+      {this.toastMessage,
+      final Set<Marker> markers = const {},
       final Set<Polyline> polylines = const {},
       final List<Location> locationHistory = const [],
       this.progress = 0.0,
@@ -924,12 +960,15 @@ class _TrackingState implements TrackingState {
       this.socketStatus = WebSocketStatus.disconnected,
       this.currentLocation,
       this.error,
-      this.mapController})
+      this.mapController,
+      this.rideDetail})
       : _markers = markers,
         _polylines = polylines,
         _locationHistory = locationHistory,
         _allStops = allStops;
 
+  @override
+  final String? toastMessage;
   final Set<Marker> _markers;
   @override
   @JsonKey()
@@ -1003,6 +1042,8 @@ class _TrackingState implements TrackingState {
   final String? error;
   @override
   final GoogleMapController? mapController;
+  @override
+  final RideDetail? rideDetail;
 
   /// Create a copy of TrackingState
   /// with the given fields replaced by the non-null parameter values.
@@ -1017,6 +1058,8 @@ class _TrackingState implements TrackingState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _TrackingState &&
+            (identical(other.toastMessage, toastMessage) ||
+                other.toastMessage == toastMessage) &&
             const DeepCollectionEquality().equals(other._markers, _markers) &&
             const DeepCollectionEquality()
                 .equals(other._polylines, _polylines) &&
@@ -1045,12 +1088,15 @@ class _TrackingState implements TrackingState {
                 other.currentLocation == currentLocation) &&
             (identical(other.error, error) || other.error == error) &&
             (identical(other.mapController, mapController) ||
-                other.mapController == mapController));
+                other.mapController == mapController) &&
+            (identical(other.rideDetail, rideDetail) ||
+                other.rideDetail == rideDetail));
   }
 
   @override
   int get hashCode => Object.hash(
       runtimeType,
+      toastMessage,
       const DeepCollectionEquality().hash(_markers),
       const DeepCollectionEquality().hash(_polylines),
       const DeepCollectionEquality().hash(_locationHistory),
@@ -1066,11 +1112,12 @@ class _TrackingState implements TrackingState {
       socketStatus,
       currentLocation,
       error,
-      mapController);
+      mapController,
+      rideDetail);
 
   @override
   String toString() {
-    return 'TrackingState(markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController)';
+    return 'TrackingState(toastMessage: $toastMessage, markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController, rideDetail: $rideDetail)';
   }
 }
 
@@ -1083,7 +1130,8 @@ abstract mixin class _$TrackingStateCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {Set<Marker> markers,
+      {String? toastMessage,
+      Set<Marker> markers,
       Set<Polyline> polylines,
       List<Location> locationHistory,
       double progress,
@@ -1098,10 +1146,13 @@ abstract mixin class _$TrackingStateCopyWith<$Res>
       WebSocketStatus socketStatus,
       Location? currentLocation,
       String? error,
-      GoogleMapController? mapController});
+      GoogleMapController? mapController,
+      RideDetail? rideDetail});
 
   @override
   $LocationCopyWith<$Res>? get currentLocation;
+  @override
+  $RideDetailCopyWith<$Res>? get rideDetail;
 }
 
 /// @nodoc
@@ -1117,6 +1168,7 @@ class __$TrackingStateCopyWithImpl<$Res>
   @override
   @pragma('vm:prefer-inline')
   $Res call({
+    Object? toastMessage = freezed,
     Object? markers = null,
     Object? polylines = null,
     Object? locationHistory = null,
@@ -1133,8 +1185,13 @@ class __$TrackingStateCopyWithImpl<$Res>
     Object? currentLocation = freezed,
     Object? error = freezed,
     Object? mapController = freezed,
+    Object? rideDetail = freezed,
   }) {
     return _then(_TrackingState(
+      toastMessage: freezed == toastMessage
+          ? _self.toastMessage
+          : toastMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
       markers: null == markers
           ? _self._markers
           : markers // ignore: cast_nullable_to_non_nullable
@@ -1199,6 +1256,10 @@ class __$TrackingStateCopyWithImpl<$Res>
           ? _self.mapController
           : mapController // ignore: cast_nullable_to_non_nullable
               as GoogleMapController?,
+      rideDetail: freezed == rideDetail
+          ? _self.rideDetail
+          : rideDetail // ignore: cast_nullable_to_non_nullable
+              as RideDetail?,
     ));
   }
 
@@ -1213,6 +1274,20 @@ class __$TrackingStateCopyWithImpl<$Res>
 
     return $LocationCopyWith<$Res>(_self.currentLocation!, (value) {
       return _then(_self.copyWith(currentLocation: value));
+    });
+  }
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $RideDetailCopyWith<$Res>? get rideDetail {
+    if (_self.rideDetail == null) {
+      return null;
+    }
+
+    return $RideDetailCopyWith<$Res>(_self.rideDetail!, (value) {
+      return _then(_self.copyWith(rideDetail: value));
     });
   }
 }

@@ -3,6 +3,7 @@ part of 'tracking_bloc.dart';
 @freezed
 sealed class TrackingState with _$TrackingState {
   const factory TrackingState({
+    String? toastMessage,
     @Default({}) Set<Marker> markers,
     @Default({}) Set<Polyline> polylines,
     @Default([]) List<Location> locationHistory,
@@ -19,5 +20,6 @@ sealed class TrackingState with _$TrackingState {
     Location? currentLocation,
     String? error,
     GoogleMapController? mapController,
+    RideDetail? rideDetail,
   }) = _TrackingState;
 }

@@ -23,7 +23,7 @@ Future<Result<O>> runAsyncCatching<O>({
 }
 
 
-Future<void> runBlocCatching<O>({
+Future<void> runBlocCatching({
   required Future<void> Function() action,
   Future<void> Function()? doOnRetry,
   Future<void> Function(AppException)? doOnError,

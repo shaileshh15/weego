@@ -3,7 +3,7 @@ part of 'tracking_bloc.dart';
 @freezed
 sealed class TrackingEvent with _$TrackingEvent {
   const factory TrackingEvent.startTracking(int tripeId, String tripStatus) = _StartTracking;
-  const factory TrackingEvent.stopTracking(int tripeId, String tripStatus) = _StopTracking;
+  const factory TrackingEvent.stopTracking(int tripeId, bool shouldEndTrip) = _StopTracking;
   const factory TrackingEvent.fetchTripDetail(int tripId) = _FetchTripDetail;
   const factory TrackingEvent.locationUpdated(Location location) = _LocationUpdated;
   const factory TrackingEvent.progressUpdated(double progress) = _ProgressUpdated;

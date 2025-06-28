@@ -18,7 +18,10 @@ import '../app/bloc/app_bloc.dart' as _i488;
 import '../helper/local_push_notification_helper.dart' as _i409;
 import '../modules/auth/registration/registration_bloc.dart' as _i653;
 import '../modules/chat/chat_bloc.dart' as _i54;
+import '../modules/dashboard/dashboard_bloc.dart';
 import '../modules/home/home_bloc.dart' as _i879;
+import '../modules/live_tracking/tracking_bloc.dart' as _i610;
+import '../modules/profile/profile_bloc.dart' as _i1044;
 import '../modules/rides/rides_bloc.dart' as _i118;
 import '../modules/splash/splash_page_bloc.dart' as _i665;
 import '../modules/trips/trip_summary_bloc.dart' as _i441;
@@ -48,27 +51,27 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.GetCurrentDriverTripUseCase>(),
           gh<_i494.GetUserInfoUseCase>(),
         ));
-    gh.factory<ProfileBloc>(() => ProfileBloc(
-          gh<LogoutUseCase>(),
-          gh<GetUserInfoUseCase>(),
+    gh.factory<_i1044.ProfileBloc>(() => _i1044.ProfileBloc(
+          gh<_i494.LogoutUseCase>(),
+          gh<_i494.GetUserInfoUseCase>(),
         ));
     gh.factory<_i649.CommonBloc>(
         () => _i649.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));
     gh.factory<_i398.FirstTimeRouteGuard>(
         () => _i398.FirstTimeRouteGuard(gh<_i494.IsFirstTimeLaunchUseCase>()));
-    gh.factory<TrackingBloc>(() => TrackingBloc(
-          gh<StartTrackingUseCase>(),
-          gh<StopTrackingUseCase>(),
-          gh<StartTripUseCase>(),
-          gh<EndTripUseCase>(),
-          gh<GetStopsUseCase>(),
-          gh<GetDeviceLocationStreamUseCase>(),
-          gh<GetCurrentLocationUseCase>(),
-        ));
     gh.lazySingleton<_i488.AppBloc>(() => _i488.AppBloc(
           gh<_i494.GetInitialAppDataUseCase>(),
           gh<_i494.SaveIsDarkModeUseCase>(),
           gh<_i494.SaveLanguageCodeUseCase>(),
+        ));
+    gh.factory<_i610.TrackingBloc>(() => _i610.TrackingBloc(
+          gh<_i494.StartTrackingUseCase>(),
+          gh<_i494.StopTrackingUseCase>(),
+          gh<_i494.StartTripUseCase>(),
+          gh<_i494.EndTripUseCase>(),
+          gh<_i494.GetStopsUseCase>(),
+          gh<_i494.GetDeviceLocationStreamUseCase>(),
+          gh<_i494.GetCurrentLocationUseCase>(),
         ));
     gh.factory<_i779.RouteGuard>(
         () => _i779.RouteGuard(gh<_i494.IsLoggedInUseCase>()));

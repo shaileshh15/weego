@@ -32,3 +32,18 @@ void successToast(BuildContext context, {String? title, String? description}) {
     borderRadius: BorderRadius.circular(12.0),
   );
 }
+
+
+void infoToast(BuildContext context, {String? title, String? description}) {
+  toastification.show(
+    context: context,
+    showProgressBar: false,
+    type: ToastificationType.info,
+    style: ToastificationStyle.simple,
+    title: Text(title ?? ""),
+    description: Text(description ?? ""),
+    alignment: Alignment.topRight,
+    autoCloseDuration: const Duration(seconds: 2),
+    borderRadius: BorderRadius.circular(12.0),
+  );
+}

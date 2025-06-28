@@ -6,6 +6,6 @@ part 'result.freezed.dart';
 
 @freezed
 sealed class Result<T> with _$Result<T> {
-  const factory Result.success(T data) = _Success;
-  const factory Result.failure(AppException exception) = _Error;
+  const factory Result.success(T data) = Success;
+  const factory Result.failure(AppException exception) = Failure;
 }

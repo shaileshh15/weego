@@ -18,7 +18,7 @@ class VehicleTrackingRepositoryImpl
 
   @override
   Future<void> startTracking(int tripId) async {
-    logD("startTracking");
+    logD("startTracking $tripId");
     await _webSocketDataSource.connectWebSocket();
     await _webSocketDataSource.subscribeChannel(tripId);
   }
