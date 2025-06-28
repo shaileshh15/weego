@@ -33,7 +33,6 @@ class TrackingMapPage extends StatelessWidget with LogMixin implements AutoRoute
       listenWhen: (previous, current) =>
           previous.error != current.error ||  previous.toastMessage != current.toastMessage,
       listener: (context, state) {
-        logD("Listing  ${state.toastMessage}");
         if (state.toastMessage != null) {
           logD("state.toastMessage ${state.toastMessage}");
           infoToast(
@@ -72,14 +71,15 @@ class TrackingMapPage extends StatelessWidget with LogMixin implements AutoRoute
                 myLocationEnabled: true,
                 myLocationButtonEnabled: false,
                 // We'll add our own button
-                zoomControlsEnabled: false,
+                zoomControlsEnabled: true,
                 // Hide default zoom controls
                 compassEnabled: !state.directionMode,
                 trafficEnabled: true,
                 // Show traffic data
-                rotateGesturesEnabled: !state.directionMode,
+                rotateGesturesEnabled: true,
+
                 // Prevent rotation in direction mode
-                tiltGesturesEnabled: !state.directionMode,
+                tiltGesturesEnabled: true,
                 // Prevent tilting in direction mode
                 onMapCreated: (controller) {
                   context.read<TrackingBloc>().add(

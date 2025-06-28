@@ -109,7 +109,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     try {
       await getPermission();
       // Pre-load custom marker icons
-      await _loadCustomMarkers();
+     // await _loadCustomMarkers();
       logD("Custom markers loaded successfully");
     } catch (e) {
       logE("Error loading custom markers: $e");

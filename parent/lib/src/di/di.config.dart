@@ -10,7 +10,6 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:domain/domain.dart' as _i494;
-import 'package:domain/domain.dart';
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -28,7 +27,7 @@ import '../modules/profile/profile_bloc.dart' as _i1044;
 import '../modules/rides/rides_bloc.dart' as _i118;
 import '../modules/splash/splash_page_bloc.dart' as _i665;
 import '../modules/student_profile/student_profile_bloc.dart' as _i226;
-import '../modules/trip/trip_bloc.dart';
+import '../modules/trip/trip_bloc.dart' as _i952;
 import '../navigation/app_router.dart' as _i630;
 import '../navigation/middleware/first_route_guard.dart' as _i398;
 import '../navigation/middleware/route_guard.dart' as _i779;
@@ -59,6 +58,10 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i114.AbsenceBloc>(
         () => _i114.AbsenceBloc(gh<_i494.SubmitAbsenceUseCase>()));
+    gh.factory<_i952.TripBloc>(() => _i952.TripBloc(
+          gh<_i494.GetRideUseCase>(),
+          gh<_i494.GetParentChildrenUseCase>(),
+        ));
     gh.factory<_i1044.ProfileBloc>(() => _i1044.ProfileBloc(
           gh<_i494.LogoutUseCase>(),
           gh<_i494.GetUserInfoUseCase>(),
@@ -75,10 +78,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i649.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));
     gh.factory<_i398.FirstTimeRouteGuard>(
         () => _i398.FirstTimeRouteGuard(gh<_i494.IsFirstTimeLaunchUseCase>()));
-    gh.factory<TripBloc>(() => TripBloc(
-          gh<GetRideUseCase>(),
-          gh<GetParentChildrenUseCase>(),
-        ));
     gh.lazySingleton<_i488.AppBloc>(() => _i488.AppBloc(
           gh<_i494.GetInitialAppDataUseCase>(),
           gh<_i494.SaveIsDarkModeUseCase>(),
