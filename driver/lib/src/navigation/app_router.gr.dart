@@ -260,18 +260,10 @@ class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
   TrackingMapRoute({
     Key? key,
     required int rideId,
-    CameraPosition initialCameraPosition = const CameraPosition(
-      target: LatLng(37.42796133580664, -122.085749655962),
-      zoom: 14.4746,
-    ),
     List<PageRouteInfo>? children,
   }) : super(
           TrackingMapRoute.name,
-          args: TrackingMapRouteArgs(
-            key: key,
-            rideId: rideId,
-            initialCameraPosition: initialCameraPosition,
-          ),
+          args: TrackingMapRouteArgs(key: key, rideId: rideId),
           initialChildren: children,
         );
 
@@ -282,49 +274,33 @@ class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
     builder: (data) {
       final args = data.argsAs<TrackingMapRouteArgs>();
       return WrappedRoute(
-        child: TrackingMapPage(
-          key: args.key,
-          rideId: args.rideId,
-          initialCameraPosition: args.initialCameraPosition,
-        ),
+        child: TrackingMapPage(key: args.key, rideId: args.rideId),
       );
     },
   );
 }
 
 class TrackingMapRouteArgs {
-  const TrackingMapRouteArgs({
-    this.key,
-    required this.rideId,
-    this.initialCameraPosition = const CameraPosition(
-      target: LatLng(37.42796133580664, -122.085749655962),
-      zoom: 14.4746,
-    ),
-  });
+  const TrackingMapRouteArgs({this.key, required this.rideId});
 
   final Key? key;
 
   final int rideId;
 
-  final CameraPosition initialCameraPosition;
-
   @override
   String toString() {
-    return 'TrackingMapRouteArgs{key: $key, rideId: $rideId, initialCameraPosition: $initialCameraPosition}';
+    return 'TrackingMapRouteArgs{key: $key, rideId: $rideId}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! TrackingMapRouteArgs) return false;
-    return key == other.key &&
-        rideId == other.rideId &&
-        initialCameraPosition == other.initialCameraPosition;
+    return key == other.key && rideId == other.rideId;
   }
 
   @override
-  int get hashCode =>
-      key.hashCode ^ rideId.hashCode ^ initialCameraPosition.hashCode;
+  int get hashCode => key.hashCode ^ rideId.hashCode;
 }
 
 /// generated route for

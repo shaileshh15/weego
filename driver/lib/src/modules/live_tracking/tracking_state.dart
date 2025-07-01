@@ -9,7 +9,7 @@ sealed class TrackingState with _$TrackingState {
     @Default([]) List<Location> locationHistory,
     @Default(0.0) double progress,
     @Default(false) bool isLoading,
-    @Default(true) bool directionMode, // Default to true for direction mode
+    @Default(false) bool directionMode, // Default to true for direction mode
     Stop? nextStop,                    // The next stop on the route
     List<Stop>? allStops,              // All stops in order
     String? nextTurnInstruction,       // Next turn instruction

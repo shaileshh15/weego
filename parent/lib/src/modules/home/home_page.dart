@@ -242,10 +242,14 @@ class HomePage extends StatelessWidget
                   .map((child) => _buildChildCard(context, child))
                   .toList(),
             ),
-          Loading() => const Center(child: CircularProgressIndicator()),
+          Loading() => Column(
+            children: List.generate(2, (_) => _buildChildCardSkeleton(context)),
+          ),
           Error(:final String message) =>
             Center(child: Text('Error: $message')),
-          Initial() => const Center(child: CircularProgressIndicator()),
+          Initial() => Column(
+            children: List.generate(2, (_) => _buildChildCardSkeleton(context)),
+          ),
         };
       },
     );
@@ -338,8 +342,8 @@ class HomePage extends StatelessWidget
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         return switch (state) {
-          Initial _ => const Center(child: CircularProgressIndicator()),
-          Loading() => const Center(child: CircularProgressIndicator()),
+          Initial _ => _buildSkeletonTimeline(context),
+          Loading() => _buildSkeletonTimeline(context),
           Loaded(
             :final User userInfo,
             :final BusLocation busLocation,
@@ -729,6 +733,148 @@ class HomePage extends StatelessWidget
       },
     );
   }
+
+
+// Add a new method for skeleton timeline
+  Widget _buildSkeletonTimeline(BuildContext context) {
+    return Column(
+      children: List.generate(3, (_) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                _skeletonContainer(width: 30, height: 30, borderRadius: 15),
+                SizedBox(
+                  height: 160,
+                  child: VerticalDivider(
+                    color: Colors.grey.shade300,
+                    thickness: 2.5,
+                  ),
+                ),
+              ],
+            ),
+            Expanded(child: _buildTripCardSkeleton(context)),
+          ],
+        );
+      }),
+    );
+  }
+
+  // Create a reusable skeleton container
+  Widget _skeletonContainer({
+    required double width,
+    required double height,
+    double borderRadius = 8.0
+  }) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        borderRadius: BorderRadius.circular(borderRadius),
+      ),
+    );
+  }
+
+// Skeleton for the child card
+  Widget _buildChildCardSkeleton(BuildContext context) {
+    return Card(
+      color: context.theme.cardColor,
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _skeletonContainer(width: 40, height: 40, borderRadius: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _skeletonContainer(width: 150, height: 18),
+                  const SizedBox(height: 8),
+                  _skeletonContainer(width: 100, height: 14),
+                  const SizedBox(height: 4),
+                  _skeletonContainer(width: 120, height: 14),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      _skeletonContainer(width: 10, height: 10, borderRadius: 5),
+                      const SizedBox(width: 8),
+                      _skeletonContainer(width: 100, height: 14),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+// Skeleton for the trip timeline item
+  Widget _buildTripCardSkeleton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 0, bottom: 16.0),
+      child: Card(
+        elevation: 1,
+        color: context.theme.cardColor,
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _skeletonContainer(width: 80, height: 16),
+                  const Spacer(),
+                  _skeletonContainer(width: 60, height: 24, borderRadius: 12),
+                  const SizedBox(width: 8),
+                  _skeletonContainer(width: 60, height: 24, borderRadius: 12),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _skeletonContainer(width: 28, height: 28, borderRadius: 14),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _skeletonContainer(width: 120, height: 16),
+                      const SizedBox(height: 4),
+                      _skeletonContainer(width: 70, height: 12),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _skeletonContainer(width: 14, height: 14),
+                  const SizedBox(width: 4),
+                  _skeletonContainer(width: 200, height: 14),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  _skeletonContainer(width: 14, height: 14),
+                  const SizedBox(width: 4),
+                  _skeletonContainer(width: 180, height: 14),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
 }
 
 //

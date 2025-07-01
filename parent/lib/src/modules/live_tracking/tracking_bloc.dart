@@ -13,7 +13,6 @@ import 'package:injectable/injectable.dart';
 import 'package:parent/src/helper/polyline_extension.dart';
 import 'package:parent/src/resource/generated/assets.gen.dart';
 import 'package:shared/shared.dart';
-import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle, ByteData;
 
 part 'tracking_event.dart';

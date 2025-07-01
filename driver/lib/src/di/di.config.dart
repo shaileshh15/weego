@@ -18,7 +18,7 @@ import '../app/bloc/app_bloc.dart' as _i488;
 import '../helper/local_push_notification_helper.dart' as _i409;
 import '../modules/auth/registration/registration_bloc.dart' as _i653;
 import '../modules/chat/chat_bloc.dart' as _i54;
-import '../modules/dashboard/dashboard_bloc.dart';
+import '../modules/dashboard/dashboard_bloc.dart' as _i2;
 import '../modules/home/home_bloc.dart' as _i879;
 import '../modules/live_tracking/tracking_bloc.dart' as _i610;
 import '../modules/profile/profile_bloc.dart' as _i1044;
@@ -44,7 +44,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i118.RidesBloc>(() => _i118.RidesBloc());
     gh.factory<_i54.ChatBloc>(() => _i54.ChatBloc());
     gh.factory<_i653.RegistrationBloc>(() => _i653.RegistrationBloc());
-    gh.factory<DashboardBloc>(() => DashboardBloc());
+    gh.factory<_i2.DashboardBloc>(() => _i2.DashboardBloc());
     gh.lazySingleton<_i409.LocalPushNotificationHelper>(
         () => _i409.LocalPushNotificationHelper());
     gh.factory<_i879.HomeBloc>(() => _i879.HomeBloc(

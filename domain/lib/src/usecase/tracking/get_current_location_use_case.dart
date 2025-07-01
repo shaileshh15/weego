@@ -15,6 +15,7 @@ class GetCurrentLocationUseCase extends BaseFutureUseCase<
   @protected
   @override
   Future<GetCurrentLocationOutput> buildUseCase(GetCurrentLocationInput input) async {
+    logD("use case ");
     return GetCurrentLocationOutput(location: await _repository.getCurrentLocation());
   }
 }

@@ -18,14 +18,18 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
   //   accuracy: LocationAccuracy.high,
   //   distanceFilter: 10,
   // );
+  final distanceFilter = 0;
+  final timeLimit = const Duration(seconds: 60);
+
 
   LocationSettings getLocationSettings() {
     if (defaultTargetPlatform == TargetPlatform.android) {
       return AndroidSettings(
           accuracy: LocationAccuracy.high,
-          distanceFilter: 100,
+          distanceFilter: distanceFilter,
           forceLocationManager: true,
-          intervalDuration: const Duration(seconds: 10),
+          //intervalDuration: const Duration(seconds: 10),
+          timeLimit: timeLimit,
           //(Optional) Set foreground notification config to keep the app alive
           //when going to the background
           foregroundNotificationConfig: const ForegroundNotificationConfig(
@@ -39,7 +43,9 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
       return AppleSettings(
         accuracy: LocationAccuracy.high,
         activityType: ActivityType.fitness,
-        distanceFilter: 100,
+        distanceFilter: distanceFilter,
+        allowBackgroundLocationUpdates: true,
+        timeLimit: timeLimit,
         pauseLocationUpdatesAutomatically: true,
         // Only set to true if our app will be started up in the background.
         showBackgroundLocationIndicator: false,
@@ -47,13 +53,15 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
     } else if (kIsWeb) {
       return WebSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 100,
+        distanceFilter: distanceFilter,
+        timeLimit: timeLimit,
         maximumAge: Duration(minutes: 5),
       );
     } else {
       return LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 100,
+        distanceFilter: distanceFilter,
+        timeLimit: timeLimit
       );
     }
   }
@@ -73,9 +81,10 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
 
   @override
   Future<Location> getCurrentLocation() async {
+    logD("getCurrentLocation fetching");
     Position position = await Geolocator.getCurrentPosition(
         locationSettings: getLocationSettings());
-
+    logD("psosition $position");
     return Location(
       latitude: position.latitude.toString(),
       longitude: position.longitude.toString(),

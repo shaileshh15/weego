@@ -37,6 +37,68 @@ class $TrackingEventCopyWith<$Res> {
 
 /// @nodoc
 
+class _Initial implements TrackingEvent {
+  const _Initial(this.tripeId);
+
+  final int tripeId;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$InitialCopyWith<_Initial> get copyWith =>
+      __$InitialCopyWithImpl<_Initial>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _Initial &&
+            (identical(other.tripeId, tripeId) || other.tripeId == tripeId));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, tripeId);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.initial(tripeId: $tripeId)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$InitialCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$InitialCopyWith(_Initial value, $Res Function(_Initial) _then) =
+      __$InitialCopyWithImpl;
+  @useResult
+  $Res call({int tripeId});
+}
+
+/// @nodoc
+class __$InitialCopyWithImpl<$Res> implements _$InitialCopyWith<$Res> {
+  __$InitialCopyWithImpl(this._self, this._then);
+
+  final _Initial _self;
+  final $Res Function(_Initial) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? tripeId = null,
+  }) {
+    return _then(_Initial(
+      null == tripeId
+          ? _self.tripeId
+          : tripeId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
 class _StartTracking implements TrackingEvent {
   const _StartTracking(this.tripeId, this.tripStatus);
 
@@ -678,6 +740,71 @@ class __$SocketStatusChangedCopyWithImpl<$Res>
 }
 
 /// @nodoc
+
+class _RecalculateRoute implements TrackingEvent {
+  const _RecalculateRoute(this.currentPosition);
+
+  final LatLng currentPosition;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$RecalculateRouteCopyWith<_RecalculateRoute> get copyWith =>
+      __$RecalculateRouteCopyWithImpl<_RecalculateRoute>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _RecalculateRoute &&
+            (identical(other.currentPosition, currentPosition) ||
+                other.currentPosition == currentPosition));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, currentPosition);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.recalculateRoute(currentPosition: $currentPosition)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$RecalculateRouteCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$RecalculateRouteCopyWith(
+          _RecalculateRoute value, $Res Function(_RecalculateRoute) _then) =
+      __$RecalculateRouteCopyWithImpl;
+  @useResult
+  $Res call({LatLng currentPosition});
+}
+
+/// @nodoc
+class __$RecalculateRouteCopyWithImpl<$Res>
+    implements _$RecalculateRouteCopyWith<$Res> {
+  __$RecalculateRouteCopyWithImpl(this._self, this._then);
+
+  final _RecalculateRoute _self;
+  final $Res Function(_RecalculateRoute) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? currentPosition = null,
+  }) {
+    return _then(_RecalculateRoute(
+      null == currentPosition
+          ? _self.currentPosition
+          : currentPosition // ignore: cast_nullable_to_non_nullable
+              as LatLng,
+    ));
+  }
+}
+
+/// @nodoc
 mixin _$TrackingState {
   String? get toastMessage;
   Set<Marker> get markers;
@@ -950,7 +1077,7 @@ class _TrackingState implements TrackingState {
       final List<Location> locationHistory = const [],
       this.progress = 0.0,
       this.isLoading = false,
-      this.directionMode = true,
+      this.directionMode = false,
       this.nextStop,
       final List<Stop>? allStops,
       this.nextTurnInstruction,

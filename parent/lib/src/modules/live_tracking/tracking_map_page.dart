@@ -19,8 +19,6 @@ class TrackingMapPage extends StatelessWidget
   final int tripId;
   final int studentId;
 
-  //final String viewId = 'map_view_${DateTime.now().millisecondsSinceEpoch}';
-
   TrackingMapPage({
     super.key,
     required this.tripId,
@@ -29,129 +27,336 @@ class TrackingMapPage extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TrackingBloc, TrackingState>(
-      listenWhen: (previous, current) =>
-          previous.error != current.error && current.error != null,
-      listener: (context, state) {
-        if (state.error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.error!)),
-          );
-        }
-      },
-      buildWhen: (previous, current) {
-        // logD("buildWhen current: $current previous $previous");
-        return previous.markers != current.markers ||
-            previous.polylines != current.polylines ||
-            previous.isLoading != current.isLoading ||
-            previous.progress != current.progress ||
-            previous.error != current.error ||
-            previous.child != current.child ||
-            previous.plannedRoute != current.plannedRoute ||
-            previous.mapController != current.mapController ||
-            previous.socketStatus != current.socketStatus;
-      },
-      builder: (context, state) {
-        if (state.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
-        }
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              DateTime.now()
-                  .toStringWithFormat(DateTimeFormatConstants.uiLongDateTime),
-            ),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.stop),
-                onPressed: () {
-                  context.read<TrackingBloc>().add(
-                        TrackingEvent.stopTracking(tripId),
-                      );
-                },
+    return Scaffold(
+      body: BlocConsumer<TrackingBloc, TrackingState>(
+        listenWhen: (previous, current) =>
+        previous.error != current.error && current.error != null,
+        listener: (context, state) {
+          if (state.error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.error!)),
+            );
+          }
+        },
+        buildWhen: (previous, current) {
+          return previous.markers != current.markers ||
+              previous.polylines != current.polylines ||
+              previous.isLoading != current.isLoading ||
+              previous.progress != current.progress ||
+              previous.error != current.error ||
+              previous.child != current.child ||
+              previous.plannedRoute != current.plannedRoute ||
+              previous.mapController != current.mapController ||
+              previous.socketStatus != current.socketStatus;
+        },
+        builder: (context, state) {
+          if (state.isLoading) {
+            return _buildSkeletonLoader(context);
+          }
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                DateTime.now()
+                    .toStringWithFormat(DateTimeFormatConstants.uiLongDateTime),
               ),
-            ],
-          ),
-          body: Stack(
-            children: [
-              GoogleMap(
-                initialCameraPosition: _getCameraPosition(state),
-                markers: state.markers,
-                polylines: state.polylines,
-                mapType: MapType.normal,
-                myLocationEnabled: true,
-                myLocationButtonEnabled: true,
-                zoomControlsEnabled: true,
-                onMapCreated: (controller) {
-                  // Can store controller if needed for later use
-                  context.read<TrackingBloc>().add(
-                      TrackingEvent.mapControllerCreated(controller, tripId, studentId));
-                },
-              ),
-              // WebSocket Status Indicator
-              Positioned(
-                top: 16,
-                right: 16,
-                child: _buildConnectionIndicator(state.socketStatus),
-              ),
-              if (state.progress > 0)
-                Positioned(
-                  bottom: 16,
-                  left: 16,
-                  right: 16,
-                  child: TrackingProgressIndicator(progress: state.progress),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.stop),
+                  onPressed: () {
+                    context.read<TrackingBloc>().add(
+                      TrackingEvent.stopTracking(tripId),
+                    );
+                  },
                 ),
+              ],
+            ),
+            body: Stack(
+              children: [
+                GoogleMap(
+                  initialCameraPosition: _getCameraPosition(state),
+                  markers: state.markers,
+                  polylines: state.polylines,
+                  mapType: MapType.normal,
+                  myLocationEnabled: true,
+                  myLocationButtonEnabled: true,
+                  zoomControlsEnabled: true,
+                  onMapCreated: (controller) {
+                    context.read<TrackingBloc>().add(
+                        TrackingEvent.mapControllerCreated(controller, tripId, studentId));
+                  },
+                ),
+                Positioned(
+                  top: 16,
+                  right: 16,
+                  child: _buildConnectionIndicator(state.socketStatus),
+                ),
+                if (state.progress > 0)
+                  Positioned(
+                    bottom: 16,
+                    left: 16,
+                    right: 16,
+                    child: TrackingProgressIndicator(progress: state.progress),
+                  ),
 
-              DraggableScrollableSheet(
-                initialChildSize: 0.5,
-                minChildSize: 0.25,
-                maxChildSize: 0.85,
-                builder: (context, scrollController) {
-                  return Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(20),
-                        topRight: Radius.circular(20),
+                DraggableScrollableSheet(
+                  initialChildSize: 0.5,
+                  minChildSize: 0.25,
+                  maxChildSize: 0.85,
+                  builder: (context, scrollController) {
+                    return Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(20),
+                          topRight: Radius.circular(20),
+                        ),
+                      ),
+                      child: SingleChildScrollView(
+                        controller: scrollController,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const DragHandleWidget(),
+                            ActionButtonsWidget(),
+                            DriverInfoWidget(driver: state.ride?.driver),
+                            BusInfoWidget(),
+                            StudentInfoWidget(state.child),
+                            TripTimelineWidget(
+                                pickupRide: state.child?.pickupStop,
+                                dropOffRide: state.child?.dropOffStop
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSkeletonLoader(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Container(
+          width: 200,
+          height: 20,
+          decoration: BoxDecoration(
+            color: Colors.grey[300],
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+      ),
+      body: Stack(
+        children: [
+          // Map skeleton
+          Container(
+            color: Colors.grey[200],
+            width: double.infinity,
+            height: double.infinity,
+            child: Center(
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: CircularProgressIndicator(
+                  strokeWidth: 4,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Theme.of(context).primaryColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      
+          // Bottom sheet skeleton
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: MediaQuery.of(context).size.height * 0.5,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  spacing: 16,
+                  children: [
+                    const DragHandleWidget(),
+                      
+                    // Action buttons skeleton
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: List.generate(4, (index) =>
+                            Column(
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[300],
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  width: 60,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                              ],
+                            )
+                        ),
                       ),
                     ),
-                    child: SingleChildScrollView(
-                      controller: scrollController,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      
+                    const SizedBox(height: 24),
+                      
+                    // Driver info skeleton
+                    _buildSkeletonCard(context),
+                      
+                    // Bus info skeleton
+                    _buildSkeletonCard(context),
+                      
+                    // Student info skeleton
+                    _buildSkeletonCard(context),
+                      
+                    // Timeline skeleton
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
                         children: [
-                          // Drag handle indicator
-                          DragHandleWidget(),
-
-                          // Action buttons row
-                          ActionButtonsWidget(),
-
-                          // Student info section
-                          DriverInfoWidget(driver: state.ride?.driver),
-                          // Bus info section
-                          BusInfoWidget(),
-
-                          // Student info section
-                          StudentInfoWidget(state.child),
-
-                          // Trip timeline section
-                          TripTimelineWidget(pickupRide: state.child?.pickupStop , dropOffRide: state.child?.dropOffStop ),
+                          Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[300],
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: double.infinity,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  width: 200,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonCard(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Container(
+        width: double.infinity,
+        height: 100,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 150,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 100,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 120,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildConnectionIndicator(WebSocketStatus status) {
+    // Existing connection indicator code
     Color color;
     String text;
     IconData icon;
@@ -212,7 +417,7 @@ class TrackingMapPage extends StatelessWidget
   }
 
   CameraPosition _getCameraPosition(TrackingState state) {
-    // logD("State $state");
+    // Existing code
     if (state.plannedRoute.isNotEmpty) {
       return CameraPosition(
         target: LatLng(double.parse(state.plannedRoute.first.latitude),
@@ -229,8 +434,6 @@ class TrackingMapPage extends StatelessWidget
       );
     }
   }
-
-
 
   @override
   Widget wrappedRoute(BuildContext context) {

@@ -53,6 +53,51 @@ scripts:
     env:
       MELOS_TEST: true
 
+    # Version management scripts for driver app
+  # Interactive versioning (may not work in all environments)
+  version:driver:
+    run: dart tools/update_version.dart driver
+    description: Interactive version update for driver app
+
+  # Non-interactive versioning with specific increment types
+  version:driver:major:
+    run: dart tools/update_version.dart driver major
+    description: Update driver app with major version increment
+
+  version:driver:minor:
+    run: dart tools/update_version.dart driver minor
+    description: Update driver app with minor version increment
+
+  version:driver:patch:
+    run: dart tools/update_version.dart driver patch
+    description: Update driver app with patch version increment
+
+  version:driver:build:
+    run: dart tools/update_version.dart driver build
+    description: Update driver app build number only
+
+  # Same for parent app
+  version:parent:
+    run: dart tools/update_version.dart parent
+    description: Interactive version update for parent app
+
+  version:parent:major:
+    run: dart tools/update_version.dart parent major
+    description: Update parent app with major version increment
+
+  version:parent:minor:
+    run: dart tools/update_version.dart parent minor
+    description: Update parent app with minor version increment
+
+  version:parent:patch:
+    run: dart tools/update_version.dart parent patch
+    description: Update parent app with patch version increment
+
+  version:parent:build:
+    run: dart tools/update_version.dart parent build
+    description: Update parent app build number only
+
+
   activate:
     description: Activate the local version of melos for development.
     run:

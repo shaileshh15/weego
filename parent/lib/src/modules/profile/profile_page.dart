@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared/shared.dart';
 
 import 'profile_bloc.dart';
@@ -112,6 +113,8 @@ class ProfilePage extends StatelessWidget
                         label: const Text("Logout"),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    Center(child: _buildVersionInfo(context)),
                   ],
                 ),
               ),
@@ -208,7 +211,29 @@ class ProfilePage extends StatelessWidget
   void _handleAbout(BuildContext context) {
     // Navigation or logic for about page
   }
+  Widget _buildVersionInfo(BuildContext context) {
+    return FutureBuilder<String>(
+      future: _getAppVersion(),
+      builder: (context, snapshot) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 16, bottom: 8),
+          child: Text(
+            snapshot.data ?? 'Loading version...',
+            style: TextStyle().styleProximaNova(
+              context,
+              fontSize: 12,
+              color: context.theme.colorScheme.onSurface.withOpacity(0.5),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
+  Future<String> _getAppVersion() async {
+    final packageInfo = await PackageInfo.fromPlatform();
+    return 'Version ${packageInfo.version} (${packageInfo.buildNumber})';
+  }
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(

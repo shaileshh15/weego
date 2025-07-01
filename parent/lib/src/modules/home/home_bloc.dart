@@ -185,7 +185,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState>  with LogMixin {
   Future<List<Child>> _fetchParentChild() async {
     final response = await _getParentChildrenUseCase.execute(
         GetParentChildrenInput(
-            status: [Status.scheduled, Status.started, Status.ended], page: 1, perPage: 100));
+            status: [Status.scheduled, Status.started], page: 1, perPage: 100));
     return response.children;
   }
 

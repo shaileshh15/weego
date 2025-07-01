@@ -45,10 +45,6 @@ class AppRootRouter extends RootStackRouter {
                     page: HomeRoute.page,
                   ),
                   AutoRoute(
-                    path: "liveTracking",
-                    page: TrackingMapRoute.page,
-                  ),
-                  AutoRoute(
                     path: "tripDetails",
                     page: TripDetailsRoute.page,
                   ),
@@ -85,6 +81,10 @@ class AppRootRouter extends RootStackRouter {
                 ],
               ),
             ]),
+        AutoRoute(
+          path: "/liveTracking",
+          page: TrackingMapRoute.page,
+        ),
         AutoRoute(
           path: "/driverProfile",
           page: DriverProfileRoute.page,
