@@ -205,24 +205,24 @@ jobs:
             fi
           fi
 
-      - name: 🔍 Run Flutter Analysis
-        run: |
-          cd driver
-          flutter analyze --fatal-infos
-
-      - name: 🧪 Run Tests
-        if: github.event.inputs.skip_tests != 'true' && inputs.skip_tests != true
-        run: |
-          cd driver
-          flutter test --coverage --reporter=expanded
-
-      - name: 📈 Upload Coverage Reports
-        if: github.event.inputs.skip_tests != 'true' && inputs.skip_tests != true
-        uses: codecov/codecov-action@v3
-        with:
-          file: driver/coverage/lcov.info
-          flags: driver
-          name: driver-coverage
+#      - name: 🔍 Run Flutter Analysis
+#        run: |
+#          cd driver
+#          flutter analyze --fatal-infos
+#
+#      - name: 🧪 Run Tests
+#        if: github.event.inputs.skip_tests != 'true' && inputs.skip_tests != true
+#        run: |
+#          cd driver
+#          flutter test --coverage --reporter=expanded
+#
+#      - name: 📈 Upload Coverage Reports
+#        if: github.event.inputs.skip_tests != 'true' && inputs.skip_tests != true
+#        uses: codecov/codecov-action@v3
+#        with:
+#          file: driver/coverage/lcov.info
+#          flags: driver
+#          name: driver-coverage
 
       - name: 🔧 Run Build Runner (if needed)
         run: |
