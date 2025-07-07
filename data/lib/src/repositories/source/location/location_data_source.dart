@@ -107,7 +107,7 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
         Position position = await Geolocator.getCurrentPosition(
           locationSettings: getLocationSettings(),
         ).timeout(const Duration(seconds: 120));
-        
+
         logD("High accuracy position: $position");
         return Location(
           latitude: position.latitude,
