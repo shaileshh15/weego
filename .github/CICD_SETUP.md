@@ -13,6 +13,17 @@ The CI/CD setup includes:
 - **Automatic version incrementing**
 - **Modular reusable workflows**
 
+## 🔧 Flutter Version Compatibility
+
+### Current Setup
+- **Flutter Version**: 3.27.0
+- **Dart SDK**: 3.6.0 (included with Flutter 3.27.0)
+- **Java Version**: 17
+- **Melos Compatibility**: ✅ Compatible with melos ^6.3.3
+
+### Version Requirements
+The project uses melos ^6.3.3 which requires Dart SDK >=3.6.0. Flutter 3.27.0 includes Dart SDK 3.6.0, ensuring full compatibility.
+
 ## 📋 Required Secrets
 
 ### 🔐 General Secrets

@@ -10,7 +10,7 @@ on:
       flutter_version:
         required: false
         type: string
-        default: '3.24.0'
+        default: '3.27.0'
         description: 'Flutter version to use'
       java_version:
         required: false
