@@ -60,6 +60,12 @@ on:
         type: string
         default: 'Manual build triggered'
 
+permissions:
+  contents: write
+  actions: read
+  checks: write
+  pull-requests: write
+
 jobs:
   determine_builds:
     name: Determine Build Strategy

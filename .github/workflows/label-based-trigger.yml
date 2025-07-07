@@ -5,6 +5,13 @@ on:
     types: [labeled, unlabeled, synchronize, opened, reopened]
     branches: [develop, qa, staging, main]
 
+permissions:
+  contents: read
+  actions: read
+  checks: write
+  pull-requests: write
+  issues: write
+
 jobs:
   analyze_labels:
     name: Analyze PR Labels
