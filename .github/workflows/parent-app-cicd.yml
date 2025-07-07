@@ -42,9 +42,54 @@ on:
           - apk
           - appbundle
           - both
+      skip_tests:
+        description: 'Skip tests (faster build)'
+        required: false
+        type: boolean
+        default: false
+      force_deploy:
+        description: 'Force deployment even if no changes'
+        required: false
+        type: boolean
+        default: false
+      custom_version:
+        description: 'Custom version (optional, format: 1.0.5+10)'
+        required: false
+        type: string
+        default: ''
+      release_notes:
+        description: 'Custom release notes'
+        required: false
+        type: string
+        default: 'Manual build triggered'
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      build_type:
+        required: false
+        type: string
+        default: 'apk'
+      skip_tests:
+        required: false
+        type: boolean
+        default: false
+      force_deploy:
+        required: false
+        type: boolean
+        default: false
+      custom_version:
+        required: false
+        type: string
+        default: ''
+      release_notes:
+        required: false
+        type: string
+        default: 'Automated build'
 
 env:
-  FLUTTER_VERSION: '3.27.0'
+  FLUTTER_VERSION: '3.32.0'
   JAVA_VERSION: '17'
   WORKING_DIRECTORY: './parent'
 
@@ -115,31 +160,49 @@ jobs:
             echo "should_deploy=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: 📊 Increment Version
+      - name: 📊 Handle Version Management
         id: version
         run: |
           cd parent
           
-          # Get current version from pubspec.yaml
-          CURRENT_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //')
-          VERSION_NAME=$(echo $CURRENT_VERSION | cut -d'+' -f1)
-          VERSION_CODE=$(echo $CURRENT_VERSION | cut -d'+' -f2)
+          # Check if custom version is provided
+          CUSTOM_VERSION="${{ github.event.inputs.custom_version || inputs.custom_version }}"
           
-          # Increment version code for builds
-          if [[ "${{ steps.env.outputs.should_deploy }}" == "true" ]]; then
-            NEW_VERSION_CODE=$((VERSION_CODE + 1))
-            NEW_VERSION="${VERSION_NAME}+${NEW_VERSION_CODE}"
+          if [[ -n "$CUSTOM_VERSION" ]]; then
+            # Use custom version
+            echo "🎯 Using custom version: $CUSTOM_VERSION"
             
-            # Update pubspec.yaml
-            sed -i "s/version: $CURRENT_VERSION/version: $NEW_VERSION/" pubspec.yaml
+            # Update pubspec.yaml with custom version
+            sed -i "s/version: .*/version: $CUSTOM_VERSION/" pubspec.yaml
             
-            echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
-            echo "version_code=$NEW_VERSION_CODE" >> $GITHUB_OUTPUT
-            echo "Updated version to: $NEW_VERSION"
-          else
+            VERSION_NAME=$(echo $CUSTOM_VERSION | cut -d'+' -f1)
+            VERSION_CODE=$(echo $CUSTOM_VERSION | cut -d'+' -f2)
+            
             echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
             echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
-            echo "Version unchanged: $CURRENT_VERSION"
+            echo "Custom version applied: $CUSTOM_VERSION"
+          else
+            # Standard version increment logic
+            CURRENT_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //')
+            VERSION_NAME=$(echo $CURRENT_VERSION | cut -d'+' -f1)
+            VERSION_CODE=$(echo $CURRENT_VERSION | cut -d'+' -f2)
+            
+            # Increment version code for builds (only if deploying)
+            if [[ "${{ steps.env.outputs.should_deploy }}" == "true" ]]; then
+              NEW_VERSION_CODE=$((VERSION_CODE + 1))
+              NEW_VERSION="${VERSION_NAME}+${NEW_VERSION_CODE}"
+              
+              # Update pubspec.yaml
+              sed -i "s/version: $CURRENT_VERSION/version: $NEW_VERSION/" pubspec.yaml
+              
+              echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+              echo "version_code=$NEW_VERSION_CODE" >> $GITHUB_OUTPUT
+              echo "Auto-incremented version to: $NEW_VERSION"
+            else
+              echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+              echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
+              echo "Version unchanged: $CURRENT_VERSION"
+            fi
           fi
 
       - name: 🔍 Run Flutter Analysis

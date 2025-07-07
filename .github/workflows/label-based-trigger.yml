@@ -1,0 +1,263 @@
+name: Label Based Trigger
+
+on:
+  pull_request:
+    types: [labeled, unlabeled, synchronize, opened, reopened]
+    branches: [develop, qa, staging, main]
+
+jobs:
+  analyze_labels:
+    name: Analyze PR Labels
+    runs-on: ubuntu-latest
+    outputs:
+      build_driver: ${{ steps.analyze.outputs.build_driver }}
+      build_parent: ${{ steps.analyze.outputs.build_parent }}
+      build_admin: ${{ steps.analyze.outputs.build_admin }}
+      skip_tests: ${{ steps.analyze.outputs.skip_tests }}
+      build_type: ${{ steps.analyze.outputs.build_type }}
+      environment: ${{ steps.analyze.outputs.environment }}
+      should_build: ${{ steps.analyze.outputs.should_build }}
+    
+    steps:
+      - name: 🏷️ Analyze PR Labels
+        id: analyze
+        run: |
+          # Get labels from the PR
+          LABELS='${{ toJson(github.event.pull_request.labels.*.name) }}'
+          echo "🏷️ PR Labels: $LABELS"
+          
+          # Initialize flags
+          BUILD_DRIVER=false
+          BUILD_PARENT=false
+          BUILD_ADMIN=false
+          SKIP_TESTS=false
+          BUILD_TYPE="apk"
+          SHOULD_BUILD=false
+          
+          # Determine environment based on target branch
+          case "${{ github.event.pull_request.base.ref }}" in
+            "develop") ENVIRONMENT="develop" ;;
+            "qa") ENVIRONMENT="qa" ;;
+            "staging") ENVIRONMENT="staging" ;;
+            "main") ENVIRONMENT="production" ;;
+            *) ENVIRONMENT="develop" ;;
+          esac
+          
+          # Parse labels
+          echo "$LABELS" | jq -r '.[]' | while read label; do
+            case "$label" in
+              # App-specific labels
+              "build:driver"|"🚗 driver"|"driver")
+                echo "BUILD_DRIVER=true" >> $GITHUB_ENV
+                echo "SHOULD_BUILD=true" >> $GITHUB_ENV
+                echo "🎯 Driver build enabled by label: $label"
+                ;;
+              "build:parent"|"👨‍👩‍👧‍👦 parent"|"parent")
+                echo "BUILD_PARENT=true" >> $GITHUB_ENV
+                echo "SHOULD_BUILD=true" >> $GITHUB_ENV
+                echo "🎯 Parent build enabled by label: $label"
+                ;;
+              "build:admin"|"🌐 admin"|"admin")
+                echo "BUILD_ADMIN=true" >> $GITHUB_ENV
+                echo "SHOULD_BUILD=true" >> $GITHUB_ENV
+                echo "🎯 Admin build enabled by label: $label"
+                ;;
+              
+              # Multi-app labels
+              "build:all"|"🚀 build-all"|"build-all")
+                echo "BUILD_DRIVER=true" >> $GITHUB_ENV
+                echo "BUILD_PARENT=true" >> $GITHUB_ENV
+                echo "BUILD_ADMIN=true" >> $GITHUB_ENV
+                echo "SHOULD_BUILD=true" >> $GITHUB_ENV
+                echo "🎯 All apps build enabled by label: $label"
+                ;;
+              "build:mobile"|"📱 mobile"|"mobile")
+                echo "BUILD_DRIVER=true" >> $GITHUB_ENV
+                echo "BUILD_PARENT=true" >> $GITHUB_ENV
+                echo "SHOULD_BUILD=true" >> $GITHUB_ENV
+                echo "🎯 Mobile apps build enabled by label: $label"
+                ;;
+              
+              # Build options
+              "skip-tests"|"🧪 skip-tests"|"no-tests")
+                echo "SKIP_TESTS=true" >> $GITHUB_ENV
+                echo "🧪 Tests will be skipped by label: $label"
+                ;;
+              "build:appbundle"|"📦 appbundle"|"aab")
+                echo "BUILD_TYPE=appbundle" >> $GITHUB_ENV
+                echo "📦 Build type set to appbundle by label: $label"
+                ;;
+              "build:both"|"📦 both"|"apk-aab")
+                echo "BUILD_TYPE=both" >> $GITHUB_ENV
+                echo "📦 Build type set to both by label: $label"
+                ;;
+              
+              # Priority labels
+              "priority:high"|"🔥 urgent")
+                echo "SHOULD_BUILD=true" >> $GITHUB_ENV
+                echo "🔥 High priority build triggered by label: $label"
+                ;;
+            esac
+          done
+          
+          # Read environment variables set in the loop
+          BUILD_DRIVER=${BUILD_DRIVER:-false}
+          BUILD_PARENT=${BUILD_PARENT:-false}
+          BUILD_ADMIN=${BUILD_ADMIN:-false}
+          SKIP_TESTS=${SKIP_TESTS:-false}
+          BUILD_TYPE=${BUILD_TYPE:-apk}
+          SHOULD_BUILD=${SHOULD_BUILD:-false}
+          
+          # If no build labels found, check for "test" or "ci" labels to trigger default behavior
+          if [[ "$SHOULD_BUILD" == "false" ]]; then
+            if echo "$LABELS" | jq -r '.[]' | grep -E "(test|ci|check|build)" > /dev/null; then
+              # Default to building apps based on file changes
+              BUILD_DRIVER=true
+              BUILD_PARENT=true
+              SHOULD_BUILD=true
+              echo "🎯 Default mobile build triggered by CI-related labels"
+            fi
+          fi
+          
+          # Output results
+          echo "build_driver=$BUILD_DRIVER" >> $GITHUB_OUTPUT
+          echo "build_parent=$BUILD_PARENT" >> $GITHUB_OUTPUT
+          echo "build_admin=$BUILD_ADMIN" >> $GITHUB_OUTPUT
+          echo "skip_tests=$SKIP_TESTS" >> $GITHUB_OUTPUT
+          echo "build_type=$BUILD_TYPE" >> $GITHUB_OUTPUT
+          echo "environment=$ENVIRONMENT" >> $GITHUB_OUTPUT
+          echo "should_build=$SHOULD_BUILD" >> $GITHUB_OUTPUT
+          
+          echo ""
+          echo "🎯 Final Build Strategy from Labels:"
+          echo "  Should Build: $SHOULD_BUILD"
+          echo "  Driver: $BUILD_DRIVER"
+          echo "  Parent: $BUILD_PARENT"
+          echo "  Admin: $BUILD_ADMIN"
+          echo "  Environment: $ENVIRONMENT"
+          echo "  Build Type: $BUILD_TYPE"
+          echo "  Skip Tests: $SKIP_TESTS"
+
+  trigger_driver_build:
+    name: Build Driver App
+    needs: analyze_labels
+    if: needs.analyze_labels.outputs.should_build == 'true' && needs.analyze_labels.outputs.build_driver == 'true'
+    uses: ./.github/workflows/driver-app-cicd.yml
+    with:
+      environment: ${{ needs.analyze_labels.outputs.environment }}
+      build_type: ${{ needs.analyze_labels.outputs.build_type }}
+      skip_tests: ${{ needs.analyze_labels.outputs.skip_tests == 'true' }}
+      force_deploy: false  # PR builds don't deploy
+    secrets: inherit
+
+  trigger_parent_build:
+    name: Build Parent App
+    needs: analyze_labels
+    if: needs.analyze_labels.outputs.should_build == 'true' && needs.analyze_labels.outputs.build_parent == 'true'
+    uses: ./.github/workflows/parent-app-cicd.yml
+    with:
+      environment: ${{ needs.analyze_labels.outputs.environment }}
+      build_type: ${{ needs.analyze_labels.outputs.build_type }}
+      skip_tests: ${{ needs.analyze_labels.outputs.skip_tests == 'true' }}
+      force_deploy: false  # PR builds don't deploy
+    secrets: inherit
+
+  trigger_admin_build:
+    name: Build Admin App
+    needs: analyze_labels
+    if: needs.analyze_labels.outputs.should_build == 'true' && needs.analyze_labels.outputs.build_admin == 'true'
+    uses: ./.github/workflows/admin-web-deployment.yml
+    with:
+      environment: ${{ needs.analyze_labels.outputs.environment }}
+      force_deploy: false  # PR builds don't deploy
+    secrets: inherit
+
+  update_pr_status:
+    name: Update PR Status
+    runs-on: ubuntu-latest
+    needs: [analyze_labels, trigger_driver_build, trigger_parent_build, trigger_admin_build]
+    if: always() && needs.analyze_labels.outputs.should_build == 'true'
+    
+    steps:
+      - name: 📝 Update PR with Build Results
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number
+            });
+            
+            let buildSummary = "## 🏗️ Build Results\n\n";
+            buildSummary += "| App | Status | Result |\n";
+            buildSummary += "|-----|--------|--------|\n";
+            
+            const driverResult = "${{ needs.trigger_driver_build.result || 'skipped' }}";
+            const parentResult = "${{ needs.trigger_parent_build.result || 'skipped' }}";
+            const adminResult = "${{ needs.trigger_admin_build.result || 'skipped' }}";
+            
+            if ("${{ needs.analyze_labels.outputs.build_driver }}" === "true") {
+              const icon = driverResult === "success" ? "✅" : driverResult === "failure" ? "❌" : "⏭️";
+              buildSummary += `| 📱 Driver | ${icon} | ${driverResult} |\n`;
+            }
+            
+            if ("${{ needs.analyze_labels.outputs.build_parent }}" === "true") {
+              const icon = parentResult === "success" ? "✅" : parentResult === "failure" ? "❌" : "⏭️";
+              buildSummary += `| 👨‍👩‍👧‍👦 Parent | ${icon} | ${parentResult} |\n`;
+            }
+            
+            if ("${{ needs.analyze_labels.outputs.build_admin }}" === "true") {
+              const icon = adminResult === "success" ? "✅" : adminResult === "failure" ? "❌" : "⏭️";
+              buildSummary += `| 🌐 Admin | ${icon} | ${adminResult} |\n`;
+            }
+            
+            buildSummary += `\n**Environment**: ${{ needs.analyze_labels.outputs.environment }}\n`;
+            buildSummary += `**Build Type**: ${{ needs.analyze_labels.outputs.build_type }}\n`;
+            buildSummary += `**Tests**: ${{ needs.analyze_labels.outputs.skip_tests == 'true' && 'Skipped' || 'Enabled' }}\n`;
+            
+            // Post comment
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: buildSummary
+            });
+
+  suggest_labels:
+    name: Suggest Labels
+    runs-on: ubuntu-latest
+    if: github.event.action == 'opened' || github.event.action == 'reopened'
+    
+    steps:
+      - name: 💡 Suggest Build Labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const suggestionsComment = `## 🏷️ Available Build Labels
+            
+            Add labels to trigger specific builds:
+            
+            ### 🎯 App Selection
+            - \`build:driver\` or \`🚗 driver\` - Build Driver app only
+            - \`build:parent\` or \`👨‍👩‍👧‍👦 parent\` - Build Parent app only  
+            - \`build:admin\` or \`🌐 admin\` - Build Admin web app only
+            - \`build:mobile\` or \`📱 mobile\` - Build both Driver and Parent apps
+            - \`build:all\` or \`🚀 build-all\` - Build all apps
+            
+            ### ⚙️ Build Options
+            - \`build:appbundle\` or \`📦 appbundle\` - Build as App Bundle (.aab)
+            - \`build:both\` or \`📦 both\` - Build both APK and App Bundle
+            - \`skip-tests\` or \`🧪 skip-tests\` - Skip tests for faster builds
+            
+            ### 🔥 Priority
+            - \`priority:high\` or \`🔥 urgent\` - Trigger builds immediately
+            
+            **Default**: Without labels, builds are triggered based on file changes.`;
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: suggestionsComment
+            });

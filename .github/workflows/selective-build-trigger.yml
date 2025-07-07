@@ -1,0 +1,230 @@
+name: Selective Build Trigger
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps_to_build:
+        description: 'Select apps to build'
+        required: true
+        type: choice
+        options:
+          - driver-only
+          - parent-only
+          - admin-only
+          - driver-and-parent
+          - all-apps
+        default: 'driver-only'
+      
+      environment:
+        description: 'Target Environment'
+        required: true
+        type: choice
+        options:
+          - develop
+          - qa
+          - staging
+          - production
+        default: 'qa'
+      
+      build_type:
+        description: 'Build Type'
+        required: true
+        type: choice
+        options:
+          - apk
+          - appbundle
+          - both
+        default: 'apk'
+      
+      skip_tests:
+        description: 'Skip tests (faster build)'
+        required: false
+        type: boolean
+        default: false
+      
+      force_deploy:
+        description: 'Force deployment even if no changes'
+        required: false
+        type: boolean
+        default: false
+      
+      custom_version:
+        description: 'Custom version (optional, format: 1.0.5+10)'
+        required: false
+        type: string
+        default: ''
+      
+      release_notes:
+        description: 'Custom release notes'
+        required: false
+        type: string
+        default: 'Manual build triggered'
+
+jobs:
+  determine_builds:
+    name: Determine Build Strategy
+    runs-on: ubuntu-latest
+    outputs:
+      build_driver: ${{ steps.strategy.outputs.build_driver }}
+      build_parent: ${{ steps.strategy.outputs.build_parent }}
+      build_admin: ${{ steps.strategy.outputs.build_admin }}
+      environment: ${{ steps.strategy.outputs.environment }}
+      version_override: ${{ steps.strategy.outputs.version_override }}
+    
+    steps:
+      - name: 📋 Determine Build Strategy
+        id: strategy
+        run: |
+          # Set build flags based on selection
+          case "${{ github.event.inputs.apps_to_build }}" in
+            "driver-only")
+              echo "build_driver=true" >> $GITHUB_OUTPUT
+              echo "build_parent=false" >> $GITHUB_OUTPUT
+              echo "build_admin=false" >> $GITHUB_OUTPUT
+              ;;
+            "parent-only")
+              echo "build_driver=false" >> $GITHUB_OUTPUT
+              echo "build_parent=true" >> $GITHUB_OUTPUT
+              echo "build_admin=false" >> $GITHUB_OUTPUT
+              ;;
+            "admin-only")
+              echo "build_driver=false" >> $GITHUB_OUTPUT
+              echo "build_parent=false" >> $GITHUB_OUTPUT
+              echo "build_admin=true" >> $GITHUB_OUTPUT
+              ;;
+            "driver-and-parent")
+              echo "build_driver=true" >> $GITHUB_OUTPUT
+              echo "build_parent=true" >> $GITHUB_OUTPUT
+              echo "build_admin=false" >> $GITHUB_OUTPUT
+              ;;
+            "all-apps")
+              echo "build_driver=true" >> $GITHUB_OUTPUT
+              echo "build_parent=true" >> $GITHUB_OUTPUT
+              echo "build_admin=true" >> $GITHUB_OUTPUT
+              ;;
+          esac
+          
+          # Set environment
+          echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+          
+          # Handle custom version
+          if [[ -n "${{ github.event.inputs.custom_version }}" ]]; then
+            echo "version_override=${{ github.event.inputs.custom_version }}" >> $GITHUB_OUTPUT
+          else
+            echo "version_override=" >> $GITHUB_OUTPUT
+          fi
+          
+          # Debug output
+          echo "🎯 Build Selection: ${{ github.event.inputs.apps_to_build }}"
+          echo "🌍 Environment: ${{ github.event.inputs.environment }}"
+          echo "📦 Build Type: ${{ github.event.inputs.build_type }}"
+          echo "🧪 Skip Tests: ${{ github.event.inputs.skip_tests }}"
+          echo "🚀 Force Deploy: ${{ github.event.inputs.force_deploy }}"
+
+  trigger_driver_build:
+    name: Trigger Driver Build
+    needs: determine_builds
+    if: needs.determine_builds.outputs.build_driver == 'true'
+    uses: ./.github/workflows/driver-app-cicd.yml
+    with:
+      environment: ${{ needs.determine_builds.outputs.environment }}
+      build_type: ${{ github.event.inputs.build_type }}
+      skip_tests: ${{ github.event.inputs.skip_tests == 'true' }}
+      force_deploy: ${{ github.event.inputs.force_deploy == 'true' }}
+      custom_version: ${{ needs.determine_builds.outputs.version_override }}
+      release_notes: ${{ github.event.inputs.release_notes }}
+    secrets: inherit
+
+  trigger_parent_build:
+    name: Trigger Parent Build
+    needs: determine_builds
+    if: needs.determine_builds.outputs.build_parent == 'true'
+    uses: ./.github/workflows/parent-app-cicd.yml
+    with:
+      environment: ${{ needs.determine_builds.outputs.environment }}
+      build_type: ${{ github.event.inputs.build_type }}
+      skip_tests: ${{ github.event.inputs.skip_tests == 'true' }}
+      force_deploy: ${{ github.event.inputs.force_deploy == 'true' }}
+      custom_version: ${{ needs.determine_builds.outputs.version_override }}
+      release_notes: ${{ github.event.inputs.release_notes }}
+    secrets: inherit
+
+  trigger_admin_build:
+    name: Trigger Admin Build
+    needs: determine_builds
+    if: needs.determine_builds.outputs.build_admin == 'true'
+    uses: ./.github/workflows/admin-web-deployment.yml
+    with:
+      environment: ${{ needs.determine_builds.outputs.environment }}
+      force_deploy: ${{ github.event.inputs.force_deploy == 'true' }}
+    secrets: inherit
+
+  summary:
+    name: Build Summary
+    runs-on: ubuntu-latest
+    needs: [determine_builds, trigger_driver_build, trigger_parent_build, trigger_admin_build]
+    if: always()
+    
+    steps:
+      - name: 📊 Generate Build Summary
+        run: |
+          echo "## 🎯 Selective Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| App | Built | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          
+          # Driver status
+          if [[ "${{ needs.determine_builds.outputs.build_driver }}" == "true" ]]; then
+            STATUS="${{ needs.trigger_driver_build.result || 'skipped' }}"
+            echo "| 📱 Driver | ✅ Yes | $STATUS |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| 📱 Driver | ❌ No | skipped |" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          # Parent status
+          if [[ "${{ needs.determine_builds.outputs.build_parent }}" == "true" ]]; then
+            STATUS="${{ needs.trigger_parent_build.result || 'skipped' }}"
+            echo "| 👨‍👩‍👧‍👦 Parent | ✅ Yes | $STATUS |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| 👨‍👩‍👧‍👦 Parent | ❌ No | skipped |" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          # Admin status
+          if [[ "${{ needs.determine_builds.outputs.build_admin }}" == "true" ]]; then
+            STATUS="${{ needs.trigger_admin_build.result || 'skipped' }}"
+            echo "| 🌐 Admin | ✅ Yes | $STATUS |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| 🌐 Admin | ❌ No | skipped |" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📋 Build Configuration" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: ${{ needs.determine_builds.outputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build Type**: ${{ github.event.inputs.build_type }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Skip Tests**: ${{ github.event.inputs.skip_tests }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Force Deploy**: ${{ github.event.inputs.force_deploy }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Custom Version**: ${{ needs.determine_builds.outputs.version_override || 'None' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Release Notes**: ${{ github.event.inputs.release_notes }}" >> $GITHUB_STEP_SUMMARY
+
+      - name: 📢 Slack Notification
+        if: always()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_CHANNEL: ci-cd-builds
+          SLACK_COLOR: ${{ contains(needs.*.result, 'failure') && 'danger' || 'good' }}
+          SLACK_TITLE: Selective Build Completed
+          SLACK_MESSAGE: |
+            🎯 **Selective Build Summary**
+            
+            **Apps Built**: ${{ github.event.inputs.apps_to_build }}
+            **Environment**: ${{ needs.determine_builds.outputs.environment }}
+            **Build Type**: ${{ github.event.inputs.build_type }}
+            
+            **Results**:
+            • Driver: ${{ needs.determine_builds.outputs.build_driver == 'true' && needs.trigger_driver_build.result || 'skipped' }}
+            • Parent: ${{ needs.determine_builds.outputs.build_parent == 'true' && needs.trigger_parent_build.result || 'skipped' }}
+            • Admin: ${{ needs.determine_builds.outputs.build_admin == 'true' && needs.trigger_admin_build.result || 'skipped' }}
+            
+            **Triggered by**: ${{ github.actor }}
+            **Notes**: ${{ github.event.inputs.release_notes }}

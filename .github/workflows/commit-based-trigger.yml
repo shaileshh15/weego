@@ -1,0 +1,204 @@
+name: Commit Message Based Trigger
+
+on:
+  push:
+    branches: [develop, qa, staging, main]
+  pull_request:
+    branches: [develop, qa, staging, main]
+
+jobs:
+  analyze_commit:
+    name: Analyze Commit Messages
+    runs-on: ubuntu-latest
+    outputs:
+      build_driver: ${{ steps.analyze.outputs.build_driver }}
+      build_parent: ${{ steps.analyze.outputs.build_parent }}
+      build_admin: ${{ steps.analyze.outputs.build_admin }}
+      skip_tests: ${{ steps.analyze.outputs.skip_tests }}
+      force_deploy: ${{ steps.analyze.outputs.force_deploy }}
+      build_type: ${{ steps.analyze.outputs.build_type }}
+      environment: ${{ steps.analyze.outputs.environment }}
+    
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔍 Analyze Commit Messages
+        id: analyze
+        run: |
+          # Get commit messages from this push/PR
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            COMMITS=$(git log --pretty=format:"%s" ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }})
+          else
+            COMMITS=$(git log --pretty=format:"%s" -10) # Last 10 commits
+          fi
+          
+          echo "📝 Analyzing commit messages:"
+          echo "$COMMITS"
+          echo ""
+          
+          # Initialize flags
+          BUILD_DRIVER=false
+          BUILD_PARENT=false
+          BUILD_ADMIN=false
+          SKIP_TESTS=false
+          FORCE_DEPLOY=false
+          BUILD_TYPE="apk"
+          
+          # Determine environment based on branch
+          case "${{ github.ref_name }}" in
+            "develop") ENVIRONMENT="develop" ;;
+            "qa") ENVIRONMENT="qa" ;;
+            "staging") ENVIRONMENT="staging" ;;
+            "main") ENVIRONMENT="production" ;;
+            *) ENVIRONMENT="develop" ;;
+          esac
+          
+          # Analyze commit messages for trigger keywords
+          while IFS= read -r commit; do
+            commit_lower=$(echo "$commit" | tr '[:upper:]' '[:lower:]')
+            
+            # App-specific triggers
+            if [[ $commit_lower =~ \[driver\]|\[📱\]|driver:|📱: ]]; then
+              BUILD_DRIVER=true
+              echo "🎯 Driver build triggered by: $commit"
+            fi
+            
+            if [[ $commit_lower =~ \[parent\]|\[👨‍👩‍👧‍👦\]|parent:|👨‍👩‍👧‍👦: ]]; then
+              BUILD_PARENT=true
+              echo "🎯 Parent build triggered by: $commit"
+            fi
+            
+            if [[ $commit_lower =~ \[admin\]|\[🌐\]|admin:|🌐: ]]; then
+              BUILD_ADMIN=true
+              echo "🎯 Admin build triggered by: $commit"
+            fi
+            
+            # Build all apps triggers
+            if [[ $commit_lower =~ \[all\]|\[🚀\]|\[build-all\]|build.*all|all.*apps ]]; then
+              BUILD_DRIVER=true
+              BUILD_PARENT=true
+              BUILD_ADMIN=true
+              echo "🎯 All apps build triggered by: $commit"
+            fi
+            
+            # Mobile apps only
+            if [[ $commit_lower =~ \[mobile\]|\[📱👨‍👩‍👧‍👦\]|mobile.*apps ]]; then
+              BUILD_DRIVER=true
+              BUILD_PARENT=true
+              echo "🎯 Mobile apps build triggered by: $commit"
+            fi
+            
+            # Build options
+            if [[ $commit_lower =~ \[skip-tests\]|\[no-tests\]|skip.*test ]]; then
+              SKIP_TESTS=true
+              echo "🧪 Tests will be skipped"
+            fi
+            
+            if [[ $commit_lower =~ \[force-deploy\]|\[deploy\]|force.*deploy ]]; then
+              FORCE_DEPLOY=true
+              echo "🚀 Force deploy enabled"
+            fi
+            
+            if [[ $commit_lower =~ \[appbundle\]|\[aab\] ]]; then
+              BUILD_TYPE="appbundle"
+              echo "📦 Build type set to: appbundle"
+            elif [[ $commit_lower =~ \[both\]|\[apk-aab\] ]]; then
+              BUILD_TYPE="both"
+              echo "📦 Build type set to: both"
+            fi
+            
+          done <<< "$COMMITS"
+          
+          # If no specific app mentioned, check file changes
+          if [[ "$BUILD_DRIVER" == "false" && "$BUILD_PARENT" == "false" && "$BUILD_ADMIN" == "false" ]]; then
+            echo "🔍 No app-specific triggers found, checking file changes..."
+            
+            # Get changed files
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              CHANGED_FILES=$(git diff --name-only ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }})
+            else
+              CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD)
+            fi
+            
+            echo "📁 Changed files:"
+            echo "$CHANGED_FILES"
+            
+            # Check if files are related to specific apps
+            if echo "$CHANGED_FILES" | grep -E "^driver/|driver\.md" > /dev/null; then
+              BUILD_DRIVER=true
+              echo "🎯 Driver build triggered by file changes"
+            fi
+            
+            if echo "$CHANGED_FILES" | grep -E "^parent/|parent\.md" > /dev/null; then
+              BUILD_PARENT=true
+              echo "🎯 Parent build triggered by file changes"
+            fi
+            
+            if echo "$CHANGED_FILES" | grep -E "^admin/|admin\.md" > /dev/null; then
+              BUILD_ADMIN=true
+              echo "🎯 Admin build triggered by file changes"
+            fi
+            
+            # Shared dependencies affect mobile apps
+            if echo "$CHANGED_FILES" | grep -E "^(shared|data|domain|initializer|resources)/" > /dev/null; then
+              BUILD_DRIVER=true
+              BUILD_PARENT=true
+              echo "🎯 Mobile apps build triggered by shared dependency changes"
+            fi
+          fi
+          
+          # Output results
+          echo "build_driver=$BUILD_DRIVER" >> $GITHUB_OUTPUT
+          echo "build_parent=$BUILD_PARENT" >> $GITHUB_OUTPUT
+          echo "build_admin=$BUILD_ADMIN" >> $GITHUB_OUTPUT
+          echo "skip_tests=$SKIP_TESTS" >> $GITHUB_OUTPUT
+          echo "force_deploy=$FORCE_DEPLOY" >> $GITHUB_OUTPUT
+          echo "build_type=$BUILD_TYPE" >> $GITHUB_OUTPUT
+          echo "environment=$ENVIRONMENT" >> $GITHUB_OUTPUT
+          
+          echo ""
+          echo "🎯 Final Build Strategy:"
+          echo "  Driver: $BUILD_DRIVER"
+          echo "  Parent: $BUILD_PARENT"
+          echo "  Admin: $BUILD_ADMIN"
+          echo "  Environment: $ENVIRONMENT"
+          echo "  Build Type: $BUILD_TYPE"
+          echo "  Skip Tests: $SKIP_TESTS"
+          echo "  Force Deploy: $FORCE_DEPLOY"
+
+  trigger_driver_build:
+    name: Build Driver App
+    needs: analyze_commit
+    if: needs.analyze_commit.outputs.build_driver == 'true'
+    uses: ./.github/workflows/driver-app-cicd.yml
+    with:
+      environment: ${{ needs.analyze_commit.outputs.environment }}
+      build_type: ${{ needs.analyze_commit.outputs.build_type }}
+      skip_tests: ${{ needs.analyze_commit.outputs.skip_tests == 'true' }}
+      force_deploy: ${{ needs.analyze_commit.outputs.force_deploy == 'true' }}
+    secrets: inherit
+
+  trigger_parent_build:
+    name: Build Parent App
+    needs: analyze_commit
+    if: needs.analyze_commit.outputs.build_parent == 'true'
+    uses: ./.github/workflows/parent-app-cicd.yml
+    with:
+      environment: ${{ needs.analyze_commit.outputs.environment }}
+      build_type: ${{ needs.analyze_commit.outputs.build_type }}
+      skip_tests: ${{ needs.analyze_commit.outputs.skip_tests == 'true' }}
+      force_deploy: ${{ needs.analyze_commit.outputs.force_deploy == 'true' }}
+    secrets: inherit
+
+  trigger_admin_build:
+    name: Build Admin App
+    needs: analyze_commit
+    if: needs.analyze_commit.outputs.build_admin == 'true'
+    uses: ./.github/workflows/admin-web-deployment.yml
+    with:
+      environment: ${{ needs.analyze_commit.outputs.environment }}
+      force_deploy: ${{ needs.analyze_commit.outputs.force_deploy == 'true' }}
+    secrets: inherit
