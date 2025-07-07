@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-extension PolylineUtils on PolylinePoints {
+extension PolylineUtils on PolylinePoints{
   Future<Map<PolylineId, Polyline>> getPolylineWithWaypoints({
     required String apiKey,
     required List<LatLng> wayPoints,
@@ -42,7 +44,10 @@ extension PolylineUtils on PolylinePoints {
           wayPoints: [PolylineWayPoint(location: wayPointString)],
         ),
       );
-
+      print("Result distanceTexts : - ${result.distanceTexts?.map((e) => e,)}");
+      print("Result durationTexts : - ${result.durationTexts?.map((e) => e,)}");
+      print("Result status : - ${result.status}");
+      print("Result durationTexts : - ${result.durationTexts?.map((e) => e,)}");
       if (result.points.isEmpty) {
         return {};
       }

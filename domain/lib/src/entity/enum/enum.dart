@@ -54,6 +54,27 @@ enum NotificationType {
   liked,
 }
 
+// Navigation enums
+enum NavigationManeuver {
+  turnLeft,
+  turnRight,
+  goStraight,
+  uTurn,
+  merge,
+  exit,
+  continue_,
+  arrive,
+}
+
+enum NavigationStatus {
+  initial,
+  loading,
+  ready,
+  active,
+  completed,
+  error,
+}
+
 enum BottomTab {
   home(icon: Icon(Icons.home), activeIcon: Icon(Icons.home)),
   search(icon: Icon(Icons.search), activeIcon: Icon(Icons.search)),
@@ -152,4 +173,15 @@ enum AbsenceCategory {
   firstHalf,
   secondHalf,
   fullDay
+}
+
+enum TripStatus {
+  @JsonValue('not_started')
+  notStarted,
+  @JsonValue('in_progress')
+  inProgress,
+  @JsonValue('completed')
+  completed,
+  @JsonValue('paused')
+  paused,
 }

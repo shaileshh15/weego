@@ -3,6 +3,7 @@ plugins {
     id "kotlin-android"
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id "dev.flutter.flutter-gradle-plugin"
+    id 'com.google.gms.google-services'
 //    id "com.google.android.libraries.mapsplatform.secrets-gradle-plugin"
 }
 def localProperties = new Properties()
@@ -13,14 +14,32 @@ if (localPropertiesFile.exists()) {
     }
 }
 
+// Read version from pubspec.yaml instead of local.properties
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
-if (flutterVersionCode == null) {
-    flutterVersionCode = '1'
-}
-
 def flutterVersionName = localProperties.getProperty('flutter.versionName')
-if (flutterVersionName == null) {
-    flutterVersionName = '1.0.0'
+
+// If not found in local.properties, read from pubspec.yaml
+if (flutterVersionCode == null || flutterVersionName == null) {
+    def pubspecFile = file('../../pubspec.yaml')
+    if (pubspecFile.exists()) {
+        def pubspecContent = pubspecFile.text
+        def versionMatch = pubspecContent =~ /version:\s*(\d+\.\d+\.\d+)\+(\d+)/
+        if (versionMatch) {
+            flutterVersionName = versionMatch[0][1]
+            flutterVersionCode = versionMatch[0][2]
+            println "Using version from pubspec.yaml: $flutterVersionName+$flutterVersionCode"
+        } else {
+            println "Warning: Could not parse version from pubspec.yaml, using defaults"
+            flutterVersionName = flutterVersionName ?: '1.0.0'
+            flutterVersionCode = flutterVersionCode ?: '1'
+        }
+    } else {
+        println "Warning: pubspec.yaml not found, using defaults"
+        flutterVersionName = flutterVersionName ?: '1.0.0'
+        flutterVersionCode = flutterVersionCode ?: '1'
+    }
+} else {
+    println "Using version from local.properties: $flutterVersionName+$flutterVersionCode"
 }
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -81,10 +100,20 @@ android {
         applicationId = "com.weego.driver"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 23 //flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+        
+        // Debug output
+        println "📱 Building with versionName: $flutterVersionName, versionCode: $flutterVersionCode"
+    }
+
+    packagingOptions {
+        pickFirst '**/libflutter.so'
+        pickFirst '**/libc++_shared.so'
+        // Resolve duplicate class conflicts by picking first occurrence
+        pickFirst 'com/google/android/gms/maps/**.class'
     }
 
     signingConfigs{
@@ -116,6 +145,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
         }
     }
 
@@ -170,6 +205,11 @@ android {
 flutter {
     source = "../.."
 }
+// Note: Removed exclusion of play-services-maps to allow Google Maps to work
+// configurations.all {
+//     exclude group: 'com.google.android.gms', module: 'play-services-maps'
+// }
+
 dependencies {
     // For AGP 7.4+
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
@@ -177,4 +217,10 @@ dependencies {
     // coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.2.3'
     // For AGP 4.0 to 7.2
     // coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.9'
+    
+    // Google Maps and Play Services dependencies
+    implementation 'com.google.android.gms:play-services-maps:19.2.0'
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+    implementation platform('com.google.firebase:firebase-bom:33.16.0')
+    implementation 'com.google.firebase:firebase-analytics'
 }

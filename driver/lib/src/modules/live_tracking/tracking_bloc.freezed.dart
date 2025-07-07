@@ -805,6 +805,359 @@ class __$RecalculateRouteCopyWithImpl<$Res>
 }
 
 /// @nodoc
+
+class _ArrivedAtStop implements TrackingEvent {
+  const _ArrivedAtStop(this.stop);
+
+  final Stop stop;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ArrivedAtStopCopyWith<_ArrivedAtStop> get copyWith =>
+      __$ArrivedAtStopCopyWithImpl<_ArrivedAtStop>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _ArrivedAtStop &&
+            (identical(other.stop, stop) || other.stop == stop));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, stop);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.arrivedAtStop(stop: $stop)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ArrivedAtStopCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$ArrivedAtStopCopyWith(
+          _ArrivedAtStop value, $Res Function(_ArrivedAtStop) _then) =
+      __$ArrivedAtStopCopyWithImpl;
+  @useResult
+  $Res call({Stop stop});
+
+  $StopCopyWith<$Res> get stop;
+}
+
+/// @nodoc
+class __$ArrivedAtStopCopyWithImpl<$Res>
+    implements _$ArrivedAtStopCopyWith<$Res> {
+  __$ArrivedAtStopCopyWithImpl(this._self, this._then);
+
+  final _ArrivedAtStop _self;
+  final $Res Function(_ArrivedAtStop) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? stop = null,
+  }) {
+    return _then(_ArrivedAtStop(
+      null == stop
+          ? _self.stop
+          : stop // ignore: cast_nullable_to_non_nullable
+              as Stop,
+    ));
+  }
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StopCopyWith<$Res> get stop {
+    return $StopCopyWith<$Res>(_self.stop, (value) {
+      return _then(_self.copyWith(stop: value));
+    });
+  }
+}
+
+/// @nodoc
+
+class _ToggleStudentPickup implements TrackingEvent {
+  const _ToggleStudentPickup(this.student);
+
+  final RideStudent student;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ToggleStudentPickupCopyWith<_ToggleStudentPickup> get copyWith =>
+      __$ToggleStudentPickupCopyWithImpl<_ToggleStudentPickup>(
+          this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _ToggleStudentPickup &&
+            (identical(other.student, student) || other.student == student));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, student);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.toggleStudentPickup(student: $student)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ToggleStudentPickupCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$ToggleStudentPickupCopyWith(_ToggleStudentPickup value,
+          $Res Function(_ToggleStudentPickup) _then) =
+      __$ToggleStudentPickupCopyWithImpl;
+  @useResult
+  $Res call({RideStudent student});
+
+  $RideStudentCopyWith<$Res> get student;
+}
+
+/// @nodoc
+class __$ToggleStudentPickupCopyWithImpl<$Res>
+    implements _$ToggleStudentPickupCopyWith<$Res> {
+  __$ToggleStudentPickupCopyWithImpl(this._self, this._then);
+
+  final _ToggleStudentPickup _self;
+  final $Res Function(_ToggleStudentPickup) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? student = null,
+  }) {
+    return _then(_ToggleStudentPickup(
+      null == student
+          ? _self.student
+          : student // ignore: cast_nullable_to_non_nullable
+              as RideStudent,
+    ));
+  }
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $RideStudentCopyWith<$Res> get student {
+    return $RideStudentCopyWith<$Res>(_self.student, (value) {
+      return _then(_self.copyWith(student: value));
+    });
+  }
+}
+
+/// @nodoc
+
+class _ToggleStopDetails implements TrackingEvent {
+  const _ToggleStopDetails();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _ToggleStopDetails);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'TrackingEvent.toggleStopDetails()';
+  }
+}
+
+/// @nodoc
+
+class _CompleteStop implements TrackingEvent {
+  const _CompleteStop(this.stop);
+
+  final Stop stop;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$CompleteStopCopyWith<_CompleteStop> get copyWith =>
+      __$CompleteStopCopyWithImpl<_CompleteStop>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _CompleteStop &&
+            (identical(other.stop, stop) || other.stop == stop));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, stop);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.completeStop(stop: $stop)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$CompleteStopCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$CompleteStopCopyWith(
+          _CompleteStop value, $Res Function(_CompleteStop) _then) =
+      __$CompleteStopCopyWithImpl;
+  @useResult
+  $Res call({Stop stop});
+
+  $StopCopyWith<$Res> get stop;
+}
+
+/// @nodoc
+class __$CompleteStopCopyWithImpl<$Res>
+    implements _$CompleteStopCopyWith<$Res> {
+  __$CompleteStopCopyWithImpl(this._self, this._then);
+
+  final _CompleteStop _self;
+  final $Res Function(_CompleteStop) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? stop = null,
+  }) {
+    return _then(_CompleteStop(
+      null == stop
+          ? _self.stop
+          : stop // ignore: cast_nullable_to_non_nullable
+              as Stop,
+    ));
+  }
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StopCopyWith<$Res> get stop {
+    return $StopCopyWith<$Res>(_self.stop, (value) {
+      return _then(_self.copyWith(stop: value));
+    });
+  }
+}
+
+/// @nodoc
+
+class _ToggleNavigationPanel implements TrackingEvent {
+  const _ToggleNavigationPanel();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _ToggleNavigationPanel);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'TrackingEvent.toggleNavigationPanel()';
+  }
+}
+
+/// @nodoc
+
+class _UpdateNavigationInstruction implements TrackingEvent {
+  const _UpdateNavigationInstruction(
+      this.instruction, this.distance, this.roadName);
+
+  final String instruction;
+  final double? distance;
+  final String? roadName;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$UpdateNavigationInstructionCopyWith<_UpdateNavigationInstruction>
+      get copyWith => __$UpdateNavigationInstructionCopyWithImpl<
+          _UpdateNavigationInstruction>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _UpdateNavigationInstruction &&
+            (identical(other.instruction, instruction) ||
+                other.instruction == instruction) &&
+            (identical(other.distance, distance) ||
+                other.distance == distance) &&
+            (identical(other.roadName, roadName) ||
+                other.roadName == roadName));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, instruction, distance, roadName);
+
+  @override
+  String toString() {
+    return 'TrackingEvent.updateNavigationInstruction(instruction: $instruction, distance: $distance, roadName: $roadName)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$UpdateNavigationInstructionCopyWith<$Res>
+    implements $TrackingEventCopyWith<$Res> {
+  factory _$UpdateNavigationInstructionCopyWith(
+          _UpdateNavigationInstruction value,
+          $Res Function(_UpdateNavigationInstruction) _then) =
+      __$UpdateNavigationInstructionCopyWithImpl;
+  @useResult
+  $Res call({String instruction, double? distance, String? roadName});
+}
+
+/// @nodoc
+class __$UpdateNavigationInstructionCopyWithImpl<$Res>
+    implements _$UpdateNavigationInstructionCopyWith<$Res> {
+  __$UpdateNavigationInstructionCopyWithImpl(this._self, this._then);
+
+  final _UpdateNavigationInstruction _self;
+  final $Res Function(_UpdateNavigationInstruction) _then;
+
+  /// Create a copy of TrackingEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? instruction = null,
+    Object? distance = freezed,
+    Object? roadName = freezed,
+  }) {
+    return _then(_UpdateNavigationInstruction(
+      null == instruction
+          ? _self.instruction
+          : instruction // ignore: cast_nullable_to_non_nullable
+              as String,
+      freezed == distance
+          ? _self.distance
+          : distance // ignore: cast_nullable_to_non_nullable
+              as double?,
+      freezed == roadName
+          ? _self.roadName
+          : roadName // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
 mixin _$TrackingState {
   String? get toastMessage;
   Set<Marker> get markers;
@@ -812,18 +1165,29 @@ mixin _$TrackingState {
   List<Location> get locationHistory;
   double get progress;
   bool get isLoading;
-  bool get directionMode; // Default to true for direction mode
-  Stop? get nextStop; // The next stop on the route
-  List<Stop>? get allStops; // All stops in order
-  String? get nextTurnInstruction; // Next turn instruction
-  String? get estimatedTimeOfArrival; // ETA (e.g., "10 min")
-  String? get estimatedArrivalTime; // Arrival time (e.g., "3:42 am")
-  String? get distanceToDestination; // Distance (e.g., "421 km")
+  bool get directionMode;
+  Stop? get nextStop;
+  List<Stop>? get allStops;
+  String? get nextTurnInstruction;
+  String? get estimatedTimeOfArrival;
+  String? get estimatedArrivalTime;
+  String? get distanceToDestination;
   WebSocketStatus get socketStatus;
   Location? get currentLocation;
   String? get error;
   GoogleMapController? get mapController;
-  RideDetail? get rideDetail;
+  RideDetail? get rideDetail; // New fields for student management
+  List<RideStudent> get studentsAtCurrentStop;
+  List<RideStudent> get allStudents;
+  bool get showStopDetails;
+  bool get isAtStop;
+  Stop? get currentStop;
+  int get completedStopsCount;
+  List<Stop> get completedStops;
+  bool get showNavigationPanel;
+  String? get currentInstruction;
+  double? get distanceToNextTurn;
+  String? get nextRoadName;
 
   /// Create a copy of TrackingState
   /// with the given fields replaced by the non-null parameter values.
@@ -869,34 +1233,68 @@ mixin _$TrackingState {
             (identical(other.mapController, mapController) ||
                 other.mapController == mapController) &&
             (identical(other.rideDetail, rideDetail) ||
-                other.rideDetail == rideDetail));
+                other.rideDetail == rideDetail) &&
+            const DeepCollectionEquality()
+                .equals(other.studentsAtCurrentStop, studentsAtCurrentStop) &&
+            const DeepCollectionEquality()
+                .equals(other.allStudents, allStudents) &&
+            (identical(other.showStopDetails, showStopDetails) ||
+                other.showStopDetails == showStopDetails) &&
+            (identical(other.isAtStop, isAtStop) ||
+                other.isAtStop == isAtStop) &&
+            (identical(other.currentStop, currentStop) ||
+                other.currentStop == currentStop) &&
+            (identical(other.completedStopsCount, completedStopsCount) ||
+                other.completedStopsCount == completedStopsCount) &&
+            const DeepCollectionEquality()
+                .equals(other.completedStops, completedStops) &&
+            (identical(other.showNavigationPanel, showNavigationPanel) ||
+                other.showNavigationPanel == showNavigationPanel) &&
+            (identical(other.currentInstruction, currentInstruction) ||
+                other.currentInstruction == currentInstruction) &&
+            (identical(other.distanceToNextTurn, distanceToNextTurn) ||
+                other.distanceToNextTurn == distanceToNextTurn) &&
+            (identical(other.nextRoadName, nextRoadName) ||
+                other.nextRoadName == nextRoadName));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      toastMessage,
-      const DeepCollectionEquality().hash(markers),
-      const DeepCollectionEquality().hash(polylines),
-      const DeepCollectionEquality().hash(locationHistory),
-      progress,
-      isLoading,
-      directionMode,
-      nextStop,
-      const DeepCollectionEquality().hash(allStops),
-      nextTurnInstruction,
-      estimatedTimeOfArrival,
-      estimatedArrivalTime,
-      distanceToDestination,
-      socketStatus,
-      currentLocation,
-      error,
-      mapController,
-      rideDetail);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        toastMessage,
+        const DeepCollectionEquality().hash(markers),
+        const DeepCollectionEquality().hash(polylines),
+        const DeepCollectionEquality().hash(locationHistory),
+        progress,
+        isLoading,
+        directionMode,
+        nextStop,
+        const DeepCollectionEquality().hash(allStops),
+        nextTurnInstruction,
+        estimatedTimeOfArrival,
+        estimatedArrivalTime,
+        distanceToDestination,
+        socketStatus,
+        currentLocation,
+        error,
+        mapController,
+        rideDetail,
+        const DeepCollectionEquality().hash(studentsAtCurrentStop),
+        const DeepCollectionEquality().hash(allStudents),
+        showStopDetails,
+        isAtStop,
+        currentStop,
+        completedStopsCount,
+        const DeepCollectionEquality().hash(completedStops),
+        showNavigationPanel,
+        currentInstruction,
+        distanceToNextTurn,
+        nextRoadName
+      ]);
 
   @override
   String toString() {
-    return 'TrackingState(toastMessage: $toastMessage, markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController, rideDetail: $rideDetail)';
+    return 'TrackingState(toastMessage: $toastMessage, markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController, rideDetail: $rideDetail, studentsAtCurrentStop: $studentsAtCurrentStop, allStudents: $allStudents, showStopDetails: $showStopDetails, isAtStop: $isAtStop, currentStop: $currentStop, completedStopsCount: $completedStopsCount, completedStops: $completedStops, showNavigationPanel: $showNavigationPanel, currentInstruction: $currentInstruction, distanceToNextTurn: $distanceToNextTurn, nextRoadName: $nextRoadName)';
   }
 }
 
@@ -924,10 +1322,23 @@ abstract mixin class $TrackingStateCopyWith<$Res> {
       Location? currentLocation,
       String? error,
       GoogleMapController? mapController,
-      RideDetail? rideDetail});
+      RideDetail? rideDetail,
+      List<RideStudent> studentsAtCurrentStop,
+      List<RideStudent> allStudents,
+      bool showStopDetails,
+      bool isAtStop,
+      Stop? currentStop,
+      int completedStopsCount,
+      List<Stop> completedStops,
+      bool showNavigationPanel,
+      String? currentInstruction,
+      double? distanceToNextTurn,
+      String? nextRoadName});
 
+  $StopCopyWith<$Res>? get nextStop;
   $LocationCopyWith<$Res>? get currentLocation;
   $RideDetailCopyWith<$Res>? get rideDetail;
+  $StopCopyWith<$Res>? get currentStop;
 }
 
 /// @nodoc
@@ -961,6 +1372,17 @@ class _$TrackingStateCopyWithImpl<$Res>
     Object? error = freezed,
     Object? mapController = freezed,
     Object? rideDetail = freezed,
+    Object? studentsAtCurrentStop = null,
+    Object? allStudents = null,
+    Object? showStopDetails = null,
+    Object? isAtStop = null,
+    Object? currentStop = freezed,
+    Object? completedStopsCount = null,
+    Object? completedStops = null,
+    Object? showNavigationPanel = null,
+    Object? currentInstruction = freezed,
+    Object? distanceToNextTurn = freezed,
+    Object? nextRoadName = freezed,
   }) {
     return _then(_self.copyWith(
       toastMessage: freezed == toastMessage
@@ -1035,7 +1457,65 @@ class _$TrackingStateCopyWithImpl<$Res>
           ? _self.rideDetail
           : rideDetail // ignore: cast_nullable_to_non_nullable
               as RideDetail?,
+      studentsAtCurrentStop: null == studentsAtCurrentStop
+          ? _self.studentsAtCurrentStop
+          : studentsAtCurrentStop // ignore: cast_nullable_to_non_nullable
+              as List<RideStudent>,
+      allStudents: null == allStudents
+          ? _self.allStudents
+          : allStudents // ignore: cast_nullable_to_non_nullable
+              as List<RideStudent>,
+      showStopDetails: null == showStopDetails
+          ? _self.showStopDetails
+          : showStopDetails // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isAtStop: null == isAtStop
+          ? _self.isAtStop
+          : isAtStop // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentStop: freezed == currentStop
+          ? _self.currentStop
+          : currentStop // ignore: cast_nullable_to_non_nullable
+              as Stop?,
+      completedStopsCount: null == completedStopsCount
+          ? _self.completedStopsCount
+          : completedStopsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      completedStops: null == completedStops
+          ? _self.completedStops
+          : completedStops // ignore: cast_nullable_to_non_nullable
+              as List<Stop>,
+      showNavigationPanel: null == showNavigationPanel
+          ? _self.showNavigationPanel
+          : showNavigationPanel // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentInstruction: freezed == currentInstruction
+          ? _self.currentInstruction
+          : currentInstruction // ignore: cast_nullable_to_non_nullable
+              as String?,
+      distanceToNextTurn: freezed == distanceToNextTurn
+          ? _self.distanceToNextTurn
+          : distanceToNextTurn // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nextRoadName: freezed == nextRoadName
+          ? _self.nextRoadName
+          : nextRoadName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
+  }
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StopCopyWith<$Res>? get nextStop {
+    if (_self.nextStop == null) {
+      return null;
+    }
+
+    return $StopCopyWith<$Res>(_self.nextStop!, (value) {
+      return _then(_self.copyWith(nextStop: value));
+    });
   }
 
   /// Create a copy of TrackingState
@@ -1065,6 +1545,20 @@ class _$TrackingStateCopyWithImpl<$Res>
       return _then(_self.copyWith(rideDetail: value));
     });
   }
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StopCopyWith<$Res>? get currentStop {
+    if (_self.currentStop == null) {
+      return null;
+    }
+
+    return $StopCopyWith<$Res>(_self.currentStop!, (value) {
+      return _then(_self.copyWith(currentStop: value));
+    });
+  }
 }
 
 /// @nodoc
@@ -1088,11 +1582,25 @@ class _TrackingState implements TrackingState {
       this.currentLocation,
       this.error,
       this.mapController,
-      this.rideDetail})
+      this.rideDetail,
+      final List<RideStudent> studentsAtCurrentStop = const [],
+      final List<RideStudent> allStudents = const [],
+      this.showStopDetails = false,
+      this.isAtStop = false,
+      this.currentStop,
+      this.completedStopsCount = 0,
+      final List<Stop> completedStops = const [],
+      this.showNavigationPanel = false,
+      this.currentInstruction,
+      this.distanceToNextTurn,
+      this.nextRoadName})
       : _markers = markers,
         _polylines = polylines,
         _locationHistory = locationHistory,
-        _allStops = allStops;
+        _allStops = allStops,
+        _studentsAtCurrentStop = studentsAtCurrentStop,
+        _allStudents = allStudents,
+        _completedStops = completedStops;
 
   @override
   final String? toastMessage;
@@ -1132,12 +1640,9 @@ class _TrackingState implements TrackingState {
   @override
   @JsonKey()
   final bool directionMode;
-// Default to true for direction mode
   @override
   final Stop? nextStop;
-// The next stop on the route
   final List<Stop>? _allStops;
-// The next stop on the route
   @override
   List<Stop>? get allStops {
     final value = _allStops;
@@ -1147,19 +1652,14 @@ class _TrackingState implements TrackingState {
     return EqualUnmodifiableListView(value);
   }
 
-// All stops in order
   @override
   final String? nextTurnInstruction;
-// Next turn instruction
   @override
   final String? estimatedTimeOfArrival;
-// ETA (e.g., "10 min")
   @override
   final String? estimatedArrivalTime;
-// Arrival time (e.g., "3:42 am")
   @override
   final String? distanceToDestination;
-// Distance (e.g., "421 km")
   @override
   @JsonKey()
   final WebSocketStatus socketStatus;
@@ -1171,6 +1671,56 @@ class _TrackingState implements TrackingState {
   final GoogleMapController? mapController;
   @override
   final RideDetail? rideDetail;
+// New fields for student management
+  final List<RideStudent> _studentsAtCurrentStop;
+// New fields for student management
+  @override
+  @JsonKey()
+  List<RideStudent> get studentsAtCurrentStop {
+    if (_studentsAtCurrentStop is EqualUnmodifiableListView)
+      return _studentsAtCurrentStop;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_studentsAtCurrentStop);
+  }
+
+  final List<RideStudent> _allStudents;
+  @override
+  @JsonKey()
+  List<RideStudent> get allStudents {
+    if (_allStudents is EqualUnmodifiableListView) return _allStudents;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_allStudents);
+  }
+
+  @override
+  @JsonKey()
+  final bool showStopDetails;
+  @override
+  @JsonKey()
+  final bool isAtStop;
+  @override
+  final Stop? currentStop;
+  @override
+  @JsonKey()
+  final int completedStopsCount;
+  final List<Stop> _completedStops;
+  @override
+  @JsonKey()
+  List<Stop> get completedStops {
+    if (_completedStops is EqualUnmodifiableListView) return _completedStops;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_completedStops);
+  }
+
+  @override
+  @JsonKey()
+  final bool showNavigationPanel;
+  @override
+  final String? currentInstruction;
+  @override
+  final double? distanceToNextTurn;
+  @override
+  final String? nextRoadName;
 
   /// Create a copy of TrackingState
   /// with the given fields replaced by the non-null parameter values.
@@ -1217,34 +1767,68 @@ class _TrackingState implements TrackingState {
             (identical(other.mapController, mapController) ||
                 other.mapController == mapController) &&
             (identical(other.rideDetail, rideDetail) ||
-                other.rideDetail == rideDetail));
+                other.rideDetail == rideDetail) &&
+            const DeepCollectionEquality()
+                .equals(other._studentsAtCurrentStop, _studentsAtCurrentStop) &&
+            const DeepCollectionEquality()
+                .equals(other._allStudents, _allStudents) &&
+            (identical(other.showStopDetails, showStopDetails) ||
+                other.showStopDetails == showStopDetails) &&
+            (identical(other.isAtStop, isAtStop) ||
+                other.isAtStop == isAtStop) &&
+            (identical(other.currentStop, currentStop) ||
+                other.currentStop == currentStop) &&
+            (identical(other.completedStopsCount, completedStopsCount) ||
+                other.completedStopsCount == completedStopsCount) &&
+            const DeepCollectionEquality()
+                .equals(other._completedStops, _completedStops) &&
+            (identical(other.showNavigationPanel, showNavigationPanel) ||
+                other.showNavigationPanel == showNavigationPanel) &&
+            (identical(other.currentInstruction, currentInstruction) ||
+                other.currentInstruction == currentInstruction) &&
+            (identical(other.distanceToNextTurn, distanceToNextTurn) ||
+                other.distanceToNextTurn == distanceToNextTurn) &&
+            (identical(other.nextRoadName, nextRoadName) ||
+                other.nextRoadName == nextRoadName));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      toastMessage,
-      const DeepCollectionEquality().hash(_markers),
-      const DeepCollectionEquality().hash(_polylines),
-      const DeepCollectionEquality().hash(_locationHistory),
-      progress,
-      isLoading,
-      directionMode,
-      nextStop,
-      const DeepCollectionEquality().hash(_allStops),
-      nextTurnInstruction,
-      estimatedTimeOfArrival,
-      estimatedArrivalTime,
-      distanceToDestination,
-      socketStatus,
-      currentLocation,
-      error,
-      mapController,
-      rideDetail);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        toastMessage,
+        const DeepCollectionEquality().hash(_markers),
+        const DeepCollectionEquality().hash(_polylines),
+        const DeepCollectionEquality().hash(_locationHistory),
+        progress,
+        isLoading,
+        directionMode,
+        nextStop,
+        const DeepCollectionEquality().hash(_allStops),
+        nextTurnInstruction,
+        estimatedTimeOfArrival,
+        estimatedArrivalTime,
+        distanceToDestination,
+        socketStatus,
+        currentLocation,
+        error,
+        mapController,
+        rideDetail,
+        const DeepCollectionEquality().hash(_studentsAtCurrentStop),
+        const DeepCollectionEquality().hash(_allStudents),
+        showStopDetails,
+        isAtStop,
+        currentStop,
+        completedStopsCount,
+        const DeepCollectionEquality().hash(_completedStops),
+        showNavigationPanel,
+        currentInstruction,
+        distanceToNextTurn,
+        nextRoadName
+      ]);
 
   @override
   String toString() {
-    return 'TrackingState(toastMessage: $toastMessage, markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController, rideDetail: $rideDetail)';
+    return 'TrackingState(toastMessage: $toastMessage, markers: $markers, polylines: $polylines, locationHistory: $locationHistory, progress: $progress, isLoading: $isLoading, directionMode: $directionMode, nextStop: $nextStop, allStops: $allStops, nextTurnInstruction: $nextTurnInstruction, estimatedTimeOfArrival: $estimatedTimeOfArrival, estimatedArrivalTime: $estimatedArrivalTime, distanceToDestination: $distanceToDestination, socketStatus: $socketStatus, currentLocation: $currentLocation, error: $error, mapController: $mapController, rideDetail: $rideDetail, studentsAtCurrentStop: $studentsAtCurrentStop, allStudents: $allStudents, showStopDetails: $showStopDetails, isAtStop: $isAtStop, currentStop: $currentStop, completedStopsCount: $completedStopsCount, completedStops: $completedStops, showNavigationPanel: $showNavigationPanel, currentInstruction: $currentInstruction, distanceToNextTurn: $distanceToNextTurn, nextRoadName: $nextRoadName)';
   }
 }
 
@@ -1274,12 +1858,27 @@ abstract mixin class _$TrackingStateCopyWith<$Res>
       Location? currentLocation,
       String? error,
       GoogleMapController? mapController,
-      RideDetail? rideDetail});
+      RideDetail? rideDetail,
+      List<RideStudent> studentsAtCurrentStop,
+      List<RideStudent> allStudents,
+      bool showStopDetails,
+      bool isAtStop,
+      Stop? currentStop,
+      int completedStopsCount,
+      List<Stop> completedStops,
+      bool showNavigationPanel,
+      String? currentInstruction,
+      double? distanceToNextTurn,
+      String? nextRoadName});
 
+  @override
+  $StopCopyWith<$Res>? get nextStop;
   @override
   $LocationCopyWith<$Res>? get currentLocation;
   @override
   $RideDetailCopyWith<$Res>? get rideDetail;
+  @override
+  $StopCopyWith<$Res>? get currentStop;
 }
 
 /// @nodoc
@@ -1313,6 +1912,17 @@ class __$TrackingStateCopyWithImpl<$Res>
     Object? error = freezed,
     Object? mapController = freezed,
     Object? rideDetail = freezed,
+    Object? studentsAtCurrentStop = null,
+    Object? allStudents = null,
+    Object? showStopDetails = null,
+    Object? isAtStop = null,
+    Object? currentStop = freezed,
+    Object? completedStopsCount = null,
+    Object? completedStops = null,
+    Object? showNavigationPanel = null,
+    Object? currentInstruction = freezed,
+    Object? distanceToNextTurn = freezed,
+    Object? nextRoadName = freezed,
   }) {
     return _then(_TrackingState(
       toastMessage: freezed == toastMessage
@@ -1387,7 +1997,65 @@ class __$TrackingStateCopyWithImpl<$Res>
           ? _self.rideDetail
           : rideDetail // ignore: cast_nullable_to_non_nullable
               as RideDetail?,
+      studentsAtCurrentStop: null == studentsAtCurrentStop
+          ? _self._studentsAtCurrentStop
+          : studentsAtCurrentStop // ignore: cast_nullable_to_non_nullable
+              as List<RideStudent>,
+      allStudents: null == allStudents
+          ? _self._allStudents
+          : allStudents // ignore: cast_nullable_to_non_nullable
+              as List<RideStudent>,
+      showStopDetails: null == showStopDetails
+          ? _self.showStopDetails
+          : showStopDetails // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isAtStop: null == isAtStop
+          ? _self.isAtStop
+          : isAtStop // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentStop: freezed == currentStop
+          ? _self.currentStop
+          : currentStop // ignore: cast_nullable_to_non_nullable
+              as Stop?,
+      completedStopsCount: null == completedStopsCount
+          ? _self.completedStopsCount
+          : completedStopsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      completedStops: null == completedStops
+          ? _self._completedStops
+          : completedStops // ignore: cast_nullable_to_non_nullable
+              as List<Stop>,
+      showNavigationPanel: null == showNavigationPanel
+          ? _self.showNavigationPanel
+          : showNavigationPanel // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentInstruction: freezed == currentInstruction
+          ? _self.currentInstruction
+          : currentInstruction // ignore: cast_nullable_to_non_nullable
+              as String?,
+      distanceToNextTurn: freezed == distanceToNextTurn
+          ? _self.distanceToNextTurn
+          : distanceToNextTurn // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nextRoadName: freezed == nextRoadName
+          ? _self.nextRoadName
+          : nextRoadName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
+  }
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StopCopyWith<$Res>? get nextStop {
+    if (_self.nextStop == null) {
+      return null;
+    }
+
+    return $StopCopyWith<$Res>(_self.nextStop!, (value) {
+      return _then(_self.copyWith(nextStop: value));
+    });
   }
 
   /// Create a copy of TrackingState
@@ -1415,6 +2083,20 @@ class __$TrackingStateCopyWithImpl<$Res>
 
     return $RideDetailCopyWith<$Res>(_self.rideDetail!, (value) {
       return _then(_self.copyWith(rideDetail: value));
+    });
+  }
+
+  /// Create a copy of TrackingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StopCopyWith<$Res>? get currentStop {
+    if (_self.currentStop == null) {
+      return null;
+    }
+
+    return $StopCopyWith<$Res>(_self.currentStop!, (value) {
+      return _then(_self.copyWith(currentStop: value));
     });
   }
 }

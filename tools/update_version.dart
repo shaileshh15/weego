@@ -111,9 +111,78 @@ void main(List<String> arguments) {
 
   try {
     pubspec.writeAsStringSync(newContent);
-    print('Updated $appName version to $newVersion');
+    print('Updated $appName pubspec.yaml version to $newVersion');
+    
+    // Also update Android local.properties file (optional)
+    _updateAndroidProperties(appName, newVersion);
+    
   } catch (e) {
     print('Error writing to pubspec.yaml: $e');
     exit(1);
+  }
+}
+
+void _updateAndroidProperties(String appName, String version) {
+  final localPropertiesPath = '$appName/android/local.properties';
+  final localPropertiesFile = File(localPropertiesPath);
+  
+  if (!localPropertiesFile.existsSync()) {
+    print('Warning: Android local.properties file not found at $localPropertiesPath');
+    return;
+  }
+  
+  try {
+    // Parse version string (e.g., "1.0.1+4" -> versionName="1.0.1", versionCode="4")
+    final versionParts = version.split('+');
+    if (versionParts.length != 2) {
+      print('Warning: Invalid version format for Android update: $version');
+      return;
+    }
+    
+    final versionName = versionParts[0];
+    final versionCode = versionParts[1];
+    
+    // Read current local.properties content
+    final content = localPropertiesFile.readAsStringSync();
+    
+    // Update flutter.versionName and flutter.versionCode
+    var updatedContent = content;
+    
+    // Update or add flutter.versionName
+    final versionNameRegex = RegExp(r'flutter\.versionName=.*');
+    if (versionNameRegex.hasMatch(updatedContent)) {
+      updatedContent = updatedContent.replaceFirst(
+        versionNameRegex,
+        'flutter.versionName=$versionName'
+      );
+    } else {
+      if (!updatedContent.endsWith('\n')) updatedContent += '\n';
+      updatedContent += 'flutter.versionName=$versionName';
+    }
+    
+    // Update or add flutter.versionCode
+    final versionCodeRegex = RegExp(r'flutter\.versionCode=.*');
+    if (versionCodeRegex.hasMatch(updatedContent)) {
+      updatedContent = updatedContent.replaceFirst(
+        versionCodeRegex,
+        'flutter.versionCode=$versionCode'
+      );
+    } else {
+      if (!updatedContent.endsWith('\n')) updatedContent += '\n';
+      updatedContent += 'flutter.versionCode=$versionCode';
+    }
+    
+    // Ensure file ends with a newline
+    if (!updatedContent.endsWith('\n')) {
+      updatedContent += '\n';
+    }
+    
+    // Write updated content
+    localPropertiesFile.writeAsStringSync(updatedContent);
+    print('Updated $appName Android local.properties: versionName=$versionName, versionCode=$versionCode');
+    
+  } catch (e) {
+    print('Error updating Android local.properties: $e');
+    // Don't exit - this is not critical, pubspec was already updated
   }
 }

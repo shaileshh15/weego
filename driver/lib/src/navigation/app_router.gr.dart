@@ -75,6 +75,69 @@ class DashboardRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [DriverNavigationPage]
+class DriverNavigationRoute extends PageRouteInfo<DriverNavigationRouteArgs> {
+  DriverNavigationRoute({
+    Key? key,
+    required int tripId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          DriverNavigationRoute.name,
+          args: DriverNavigationRouteArgs(key: key, tripId: tripId),
+          initialChildren: children,
+        );
+
+  static const String name = 'DriverNavigationRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<DriverNavigationRouteArgs>();
+      return DriverNavigationPage(key: args.key, tripId: args.tripId);
+    },
+  );
+}
+
+class DriverNavigationRouteArgs {
+  const DriverNavigationRouteArgs({this.key, required this.tripId});
+
+  final Key? key;
+
+  final int tripId;
+
+  @override
+  String toString() {
+    return 'DriverNavigationRouteArgs{key: $key, tripId: $tripId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DriverNavigationRouteArgs) return false;
+    return key == other.key && tripId == other.tripId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ tripId.hashCode;
+}
+
+/// generated route for
+/// [GoogleMapsTestPage]
+class GoogleMapsTestRoute extends PageRouteInfo<void> {
+  const GoogleMapsTestRoute({List<PageRouteInfo>? children})
+      : super(GoogleMapsTestRoute.name, initialChildren: children);
+
+  static const String name = 'GoogleMapsTestRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const GoogleMapsTestPage();
+    },
+  );
+}
+
+/// generated route for
 /// [HomePage]
 class HomeRoute extends PageRouteInfo<void> {
   const HomeRoute({List<PageRouteInfo>? children})
@@ -259,11 +322,16 @@ class SplashRoute extends PageRouteInfo<void> {
 class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
   TrackingMapRoute({
     Key? key,
-    required int rideId,
+    required int tripId,
+    required String tripStatus,
     List<PageRouteInfo>? children,
   }) : super(
           TrackingMapRoute.name,
-          args: TrackingMapRouteArgs(key: key, rideId: rideId),
+          args: TrackingMapRouteArgs(
+            key: key,
+            tripId: tripId,
+            tripStatus: tripStatus,
+          ),
           initialChildren: children,
         );
 
@@ -274,33 +342,45 @@ class TrackingMapRoute extends PageRouteInfo<TrackingMapRouteArgs> {
     builder: (data) {
       final args = data.argsAs<TrackingMapRouteArgs>();
       return WrappedRoute(
-        child: TrackingMapPage(key: args.key, rideId: args.rideId),
+        child: TrackingMapPage(
+          key: args.key,
+          tripId: args.tripId,
+          tripStatus: args.tripStatus,
+        ),
       );
     },
   );
 }
 
 class TrackingMapRouteArgs {
-  const TrackingMapRouteArgs({this.key, required this.rideId});
+  const TrackingMapRouteArgs({
+    this.key,
+    required this.tripId,
+    required this.tripStatus,
+  });
 
   final Key? key;
 
-  final int rideId;
+  final int tripId;
+
+  final String tripStatus;
 
   @override
   String toString() {
-    return 'TrackingMapRouteArgs{key: $key, rideId: $rideId}';
+    return 'TrackingMapRouteArgs{key: $key, tripId: $tripId, tripStatus: $tripStatus}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! TrackingMapRouteArgs) return false;
-    return key == other.key && rideId == other.rideId;
+    return key == other.key &&
+        tripId == other.tripId &&
+        tripStatus == other.tripStatus;
   }
 
   @override
-  int get hashCode => key.hashCode ^ rideId.hashCode;
+  int get hashCode => key.hashCode ^ tripId.hashCode ^ tripStatus.hashCode;
 }
 
 /// generated route for

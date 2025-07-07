@@ -14,4 +14,11 @@ sealed class TrackingEvent with _$TrackingEvent {
   const factory TrackingEvent.toggleDirectionMode() = _ToggleDirectionMode;
   const factory TrackingEvent.socketStatusChanged(WebSocketStatus status) = _SocketStatusChanged;
   const factory TrackingEvent.recalculateRoute(LatLng currentPosition) = _RecalculateRoute;
+  // New events for student management
+  const factory TrackingEvent.arrivedAtStop(Stop stop) = _ArrivedAtStop;
+  const factory TrackingEvent.toggleStudentPickup(RideStudent student) = _ToggleStudentPickup;
+  const factory TrackingEvent.toggleStopDetails() = _ToggleStopDetails;
+  const factory TrackingEvent.completeStop(Stop stop) = _CompleteStop;
+  const factory TrackingEvent.toggleNavigationPanel() = _ToggleNavigationPanel;
+  const factory TrackingEvent.updateNavigationInstruction(String instruction, double? distance, String? roadName) = _UpdateNavigationInstruction;
 }

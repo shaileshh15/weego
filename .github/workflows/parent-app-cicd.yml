@@ -1,0 +1,398 @@
+name: Parent App CI/CD
+
+on:
+  push:
+    branches: [develop, qa, staging, main]
+    paths:
+      - 'parent/**'
+      - 'shared/**'
+      - 'data/**'
+      - 'domain/**'
+      - 'initializer/**'
+      - 'resources/**'
+      - '.github/workflows/parent-app-cicd.yml'
+      - '.github/workflows/reusable-flutter-build.yml'
+  pull_request:
+    branches: [develop, qa, staging, main]
+    paths:
+      - 'parent/**'
+      - 'shared/**'
+      - 'data/**'
+      - 'domain/**'
+      - 'initializer/**'
+      - 'resources/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment Environment'
+        required: true
+        default: 'develop'
+        type: choice
+        options:
+          - develop
+          - qa
+          - staging
+          - production
+      build_type:
+        description: 'Build Type'
+        required: true
+        default: 'apk'
+        type: choice
+        options:
+          - apk
+          - appbundle
+          - both
+
+env:
+  FLUTTER_VERSION: '3.24.0'
+  JAVA_VERSION: '17'
+  WORKING_DIRECTORY: './parent'
+
+jobs:
+  # Job 1: Setup and Analysis
+  code_quality:
+    name: Code Quality & Analysis
+    runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.env.outputs.should_deploy }}
+      environment: ${{ steps.env.outputs.environment }}
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🔧 Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: 📋 Setup Melos
+        run: |
+          dart pub global activate melos
+          echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
+
+      - name: 🔄 Bootstrap Dependencies
+        run: melos bootstrap
+
+      - name: 🌍 Determine Environment
+        id: env
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+            echo "should_deploy=true" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
+            case "${{ github.ref }}" in
+              "refs/heads/develop")
+                echo "environment=develop" >> $GITHUB_OUTPUT
+                echo "should_deploy=true" >> $GITHUB_OUTPUT
+                ;;
+              "refs/heads/qa")
+                echo "environment=qa" >> $GITHUB_OUTPUT
+                echo "should_deploy=true" >> $GITHUB_OUTPUT
+                ;;
+              "refs/heads/staging")
+                echo "environment=staging" >> $GITHUB_OUTPUT
+                echo "should_deploy=true" >> $GITHUB_OUTPUT
+                ;;
+              "refs/heads/main")
+                echo "environment=production" >> $GITHUB_OUTPUT
+                echo "should_deploy=true" >> $GITHUB_OUTPUT
+                ;;
+              *)
+                echo "environment=develop" >> $GITHUB_OUTPUT
+                echo "should_deploy=false" >> $GITHUB_OUTPUT
+                ;;
+            esac
+          else
+            echo "environment=develop" >> $GITHUB_OUTPUT
+            echo "should_deploy=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 📊 Increment Version
+        id: version
+        run: |
+          cd parent
+          
+          # Get current version from pubspec.yaml
+          CURRENT_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //')
+          VERSION_NAME=$(echo $CURRENT_VERSION | cut -d'+' -f1)
+          VERSION_CODE=$(echo $CURRENT_VERSION | cut -d'+' -f2)
+          
+          # Increment version code for builds
+          if [[ "${{ steps.env.outputs.should_deploy }}" == "true" ]]; then
+            NEW_VERSION_CODE=$((VERSION_CODE + 1))
+            NEW_VERSION="${VERSION_NAME}+${NEW_VERSION_CODE}"
+            
+            # Update pubspec.yaml
+            sed -i "s/version: $CURRENT_VERSION/version: $NEW_VERSION/" pubspec.yaml
+            
+            echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+            echo "version_code=$NEW_VERSION_CODE" >> $GITHUB_OUTPUT
+            echo "Updated version to: $NEW_VERSION"
+          else
+            echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+            echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
+            echo "Version unchanged: $CURRENT_VERSION"
+          fi
+
+      - name: 🔍 Run Flutter Analysis
+        run: |
+          cd parent
+          flutter analyze --fatal-infos
+
+      - name: 🧪 Run Tests
+        run: |
+          cd parent
+          flutter test --coverage --reporter=expanded
+
+      - name: 📈 Upload Coverage Reports
+        uses: codecov/codecov-action@v3
+        with:
+          file: parent/coverage/lcov.info
+          flags: parent
+          name: parent-coverage
+
+      - name: 🔧 Run Build Runner (if needed)
+        run: |
+          cd parent
+          if grep -q "build_runner" pubspec.yaml; then
+            dart run build_runner build --delete-conflicting-outputs
+          fi
+
+      - name: 💾 Commit Version Update
+        if: steps.env.outputs.should_deploy == 'true' && github.event_name != 'pull_request'
+        run: |
+          cd parent
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add pubspec.yaml
+          git diff --staged --quiet || git commit -m "chore: bump version to ${{ steps.version.outputs.version_name }}+${{ steps.version.outputs.version_code }} [skip ci]"
+          git push
+
+  # Job 2: Android Build
+  android_build:
+    name: Android Build
+    runs-on: ubuntu-latest
+    needs: code_quality
+    if: needs.code_quality.outputs.should_deploy == 'true'
+    
+    strategy:
+      matrix:
+        flavor: [develop, qa, staging, production]
+        include:
+          - flavor: develop
+            build_mode: debug
+          - flavor: qa
+            build_mode: release
+          - flavor: staging
+            build_mode: release
+          - flavor: production
+            build_mode: release
+        exclude:
+          - flavor: ${{ needs.code_quality.outputs.environment != 'develop' && 'develop' || 'exclude_nothing' }}
+          - flavor: ${{ needs.code_quality.outputs.environment != 'qa' && 'qa' || 'exclude_nothing' }}
+          - flavor: ${{ needs.code_quality.outputs.environment != 'staging' && 'staging' || 'exclude_nothing' }}
+          - flavor: ${{ needs.code_quality.outputs.environment != 'production' && 'production' || 'exclude_nothing' }}
+
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: ☕ Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'gradle'
+
+      - name: 🔧 Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: 📋 Setup Melos
+        run: |
+          dart pub global activate melos
+          echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
+
+      - name: 🔄 Bootstrap Dependencies
+        run: melos bootstrap
+
+      - name: 🔑 Setup Android Signing
+        if: matrix.build_mode == 'release'
+        run: |
+          cd parent/android
+          
+          # Create keystore.properties for release builds
+          cat > keystore.properties << EOF
+          storeFile=../keystores/${{ matrix.flavor }}/parent_${{ matrix.flavor }}_key.jks
+          storePassword=${{ secrets[format('ANDROID_PARENT_STORE_PASSWORD_{0}', upper(matrix.flavor))] }}
+          keyAlias=${{ secrets[format('ANDROID_PARENT_KEY_ALIAS_{0}', upper(matrix.flavor))] }}
+          keyPassword=${{ secrets[format('ANDROID_PARENT_KEY_PASSWORD_{0}', upper(matrix.flavor))] }}
+          EOF
+
+      - name: 🔧 Apply Version Update
+        run: |
+          cd parent
+          # Apply the version update from the previous job
+          sed -i "s/version: .*/version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}/" pubspec.yaml
+
+      - name: 🏗️ Build APK
+        if: github.event.inputs.build_type != 'appbundle'
+        run: |
+          cd parent
+          flutter build apk \
+            --${{ matrix.build_mode }} \
+            --flavor ${{ matrix.flavor }} \
+            --dart-define=FLAVOR=${{ matrix.flavor }} \
+            --dart-define=BUILD_NUMBER=${{ needs.code_quality.outputs.version_code }} \
+            --build-name=${{ needs.code_quality.outputs.version_name }} \
+            --build-number=${{ needs.code_quality.outputs.version_code }}
+
+      - name: 🏗️ Build App Bundle
+        if: github.event.inputs.build_type != 'apk' && matrix.build_mode == 'release'
+        run: |
+          cd parent
+          flutter build appbundle \
+            --${{ matrix.build_mode }} \
+            --flavor ${{ matrix.flavor }} \
+            --dart-define=FLAVOR=${{ matrix.flavor }} \
+            --dart-define=BUILD_NUMBER=${{ needs.code_quality.outputs.version_code }} \
+            --build-name=${{ needs.code_quality.outputs.version_name }} \
+            --build-number=${{ needs.code_quality.outputs.version_code }}
+
+      - name: 📱 Upload APK Artifacts
+        if: github.event.inputs.build_type != 'appbundle'
+        uses: actions/upload-artifact@v4
+        with:
+          name: parent-${{ matrix.flavor }}-${{ matrix.build_mode }}-apk
+          path: |
+            parent/build/app/outputs/flutter-apk/*.apk
+          retention-days: 30
+
+      - name: 📱 Upload App Bundle Artifacts
+        if: github.event.inputs.build_type != 'apk' && matrix.build_mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: parent-${{ matrix.flavor }}-appbundle
+          path: |
+            parent/build/app/outputs/bundle/${{ matrix.flavor }}Release/*.aab
+          retention-days: 30
+
+  # Job 3: Firebase App Distribution (QA Environment)
+  firebase_distribution:
+    name: Firebase App Distribution
+    runs-on: ubuntu-latest
+    needs: [code_quality, android_build]
+    if: needs.code_quality.outputs.should_deploy == 'true' && needs.code_quality.outputs.environment == 'qa'
+    
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 📱 Download APK Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: parent-qa-release-apk
+          path: ./artifacts
+
+      - name: 🔥 Deploy to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_PARENT_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
+          groups: qa-testers,internal-team,parent-testers
+          file: ./artifacts/app-qa-release.apk
+          releaseNotes: |
+            Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            
+            Changes in this build:
+            ${{ github.event.head_commit.message }}
+            
+            Build triggered by: ${{ github.actor }}
+            Build time: ${{ github.event.head_commit.timestamp }}
+
+  # Job 4: Production Google Play Store (Production Environment)
+  play_store_deploy:
+    name: Google Play Store Deployment
+    runs-on: ubuntu-latest
+    needs: [code_quality, android_build]
+    if: needs.code_quality.outputs.should_deploy == 'true' && needs.code_quality.outputs.environment == 'production'
+    environment: production
+    
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 📱 Download App Bundle Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: parent-production-appbundle
+          path: ./artifacts
+
+      - name: 🏪 Deploy to Google Play Store
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_PARENT_SERVICE_ACCOUNT }}
+          packageName: com.weego.parent
+          releaseFiles: ./artifacts/app-production-release.aab
+          track: internal
+          status: completed
+          inAppUpdatePriority: 2
+          releaseNotes: |
+            Version ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
+            
+            Latest changes and improvements for Parent app.
+
+  # Job 5: Notifications
+  notify:
+    name: Deployment Notifications
+    runs-on: ubuntu-latest
+    needs: [code_quality, android_build, firebase_distribution, play_store_deploy]
+    if: always() && needs.code_quality.outputs.should_deploy == 'true'
+    
+    steps:
+      - name: 📢 Slack Notification
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_CHANNEL: mobile-deployments
+          SLACK_COLOR: ${{ needs.android_build.result == 'success' && 'good' || 'danger' }}
+          SLACK_TITLE: Parent App Deployment
+          SLACK_MESSAGE: |
+            👨‍👩‍👧‍👦 *Parent App Build Complete*
+            
+            *Environment:* ${{ needs.code_quality.outputs.environment }}
+            *Version:* ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
+            *Branch:* ${{ github.ref_name }}
+            *Status:* ${{ needs.android_build.result }}
+            *Triggered by:* ${{ github.actor }}
+            
+            *Results:*
+            • Build: ${{ needs.android_build.result }}
+            • Firebase Distribution: ${{ needs.firebase_distribution.result || 'skipped' }}
+            • Play Store: ${{ needs.play_store_deploy.result || 'skipped' }}
+            
+            *Commit:* ${{ github.sha }}
+            *Time:* ${{ github.event.head_commit.timestamp }}
+
+      - name: 📧 Teams Notification (Optional)
+        if: needs.code_quality.outputs.environment == 'production'
+        uses: skitionek/notify-microsoft-teams@master
+        with:
+          webhook_url: ${{ secrets.TEAMS_WEBHOOK }}
+          needs: ${{ toJSON(needs) }}
+          job: ${{ toJSON(job) }}

@@ -77,6 +77,17 @@ export 'src/usecase/tracking/stop_tracking_use_case.dart';
 export 'src/usecase/tracking/get_location_stream_use_case.dart';
 export 'src/usecase/students/get_parent_children_use_case.dart';
 export 'src/usecase/auth/get_user_info_use_case.dart';
+export 'src/usecase/trips/fetch_trip_use_case.dart';
+
+// Navigation exports
+export 'src/entity/navigation/navigation_direction.dart';
+export 'src/entity/navigation/trip_navigation_state.dart';
+export 'src/repository/navigation_repository.dart';
+export 'src/usecase/navigation/disconnect_websocket_use_case.dart';
+export 'src/usecase/navigation/get_navigation_route_use_case.dart';
+export 'src/usecase/navigation/navigation_stream_use_cases.dart';
+export 'src/usecase/navigation/start_navigation_use_case.dart';
+export 'src/usecase/navigation/broadcast_location_use_case.dart';
 
 export 'src/entity/base/paged_list.dart';
 export 'src/entity/user.dart';
@@ -110,6 +121,7 @@ export 'src/repository/map_repository.dart';
 export 'src/repository/file_upload_repository.dart';
 export 'src/repository/vehicle_tracking_repository.dart';
 
+
 export 'src/entity/enum/enum.dart';
 export 'src/core/value_errors.dart';
 export 'src/core/value_failure.dart';
@@ -126,3 +138,5 @@ export 'src/entity/bus/child.dart';
 export 'src/entity/routes/ride_routes.dart';
 export 'src/entity/rides/ride_detail.dart';
 export 'src/entity/absence/absence.dart';
+export 'src/entity/navigation/navigation_direction.dart';
+export 'src/entity/navigation/trip_navigation_state.dart';

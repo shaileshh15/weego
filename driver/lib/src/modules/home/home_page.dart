@@ -36,8 +36,8 @@ class HomePage extends StatelessWidget
         child: BlocBuilder<HomeBloc, HomeState>(
           builder: (context, state) {
             return switch (state) {
-              Initial _ => _buildSkeletonView(),
-              Loading _ => _buildSkeletonView(),
+              Initial _ => _buildSkeletonView(context),
+              Loading _ => _buildSkeletonView(context),
               Error(message: final message) => _buildErrorView(message),
               Loaded(
                 driverName: final driverName,
@@ -46,16 +46,17 @@ class HomePage extends StatelessWidget
                 rating: final rating,
                 todayRide: final todayRide,
                 upcomingRide: final upcomingRide,
-              ) => _buildLoadedView(
-                context,
-                driverName,
-                busId,
-                completedTrips,
-                rating,
-                todayRide,
-                upcomingRide,
-              ),
-              _ => _buildSkeletonView(),
+              ) =>
+                _buildLoadedView(
+                  context,
+                  driverName,
+                  busId,
+                  completedTrips,
+                  rating,
+                  todayRide,
+                  upcomingRide,
+                ),
+              _ => _buildSkeletonView(context),
             };
           },
         ),
@@ -63,11 +64,11 @@ class HomePage extends StatelessWidget
     );
   }
 
-  Widget _buildSkeletonView() {
+  Widget _buildSkeletonView(BuildContext context) {
     return Skeletonizer(
       enabled: true,
       child: _buildLoadedView(
-        null,
+        context,
         "Welcome, Tom!",
         "Bus #24",
         68,
@@ -107,7 +108,7 @@ class HomePage extends StatelessWidget
   }
 
   Widget _buildLoadedView(
-    BuildContext? context,
+    BuildContext context,
     String driverName,
     String busId,
     int completedTrips,
@@ -171,7 +172,8 @@ class HomePage extends StatelessWidget
                   onTap: context == null
                       ? null
                       : () {
-                          context.router.navigate(TripSummaryRoute(status: Status.scheduled));
+                          context.router.navigate(
+                              TripSummaryRoute(status: Status.scheduled));
                         },
                 ),
               ),
@@ -185,7 +187,8 @@ class HomePage extends StatelessWidget
                   onTap: context == null
                       ? null
                       : () {
-                          context.router.navigate(TripSummaryRoute(status: Status.scheduled));
+                          context.router.navigate(
+                              TripSummaryRoute(status: Status.scheduled));
                         },
                 ),
               ),
@@ -223,12 +226,30 @@ class HomePage extends StatelessWidget
             ],
           ),
           const SizedBox(height: 16),
+
+          // Debug button for Google Maps test
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ElevatedButton.icon(
+              onPressed: () {
+                context.router.pushNamed('/maps-test');
+              },
+              icon: const Icon(Icons.map, color: Colors.white),
+              label: const Text('Test Google Maps',
+                  style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
           DashboardSOSButton(
-            onTap: context == null
-                ? null
-                : () {
-                    // SOS functionality
-                  },
+            onTap: () {
+              // SOS functionality
+            },
           ),
         ],
       ),

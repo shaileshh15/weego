@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 2,
-      "versionName": "1.0.0-qa",
-      "outputFile": "driver-qa-release-v1.0.0-qa(2).apk"
+      "versionCode": 10,
+      "versionName": "1.0.5-qa",
+      "outputFile": "driver-qa-release-v1.0.5-qa(10).apk"
     }
   ],
   "elementType": "File",
@@ -22,16 +22,16 @@
       "minApi": 28,
       "maxApi": 30,
       "baselineProfiles": [
-        "baselineProfiles/1/driver-qa-release-v1.0.0-qa(2).dm"
+        "baselineProfiles/1/driver-qa-release-v1.0.5-qa(10).dm"
       ]
     },
     {
       "minApi": 31,
       "maxApi": 2147483647,
       "baselineProfiles": [
-        "baselineProfiles/0/driver-qa-release-v1.0.0-qa(2).dm"
+        "baselineProfiles/0/driver-qa-release-v1.0.5-qa(10).dm"
       ]
     }
   ],
-  "minSdkVersionForDexing": 21
+  "minSdkVersionForDexing": 23
 }

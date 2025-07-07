@@ -9,17 +9,29 @@ sealed class TrackingState with _$TrackingState {
     @Default([]) List<Location> locationHistory,
     @Default(0.0) double progress,
     @Default(false) bool isLoading,
-    @Default(false) bool directionMode, // Default to true for direction mode
-    Stop? nextStop,                    // The next stop on the route
-    List<Stop>? allStops,              // All stops in order
-    String? nextTurnInstruction,       // Next turn instruction
-    String? estimatedTimeOfArrival,    // ETA (e.g., "10 min")
-    String? estimatedArrivalTime,      // Arrival time (e.g., "3:42 am")
-    String? distanceToDestination,     // Distance (e.g., "421 km")
+    @Default(false) bool directionMode,
+    Stop? nextStop,
+    List<Stop>? allStops,
+    String? nextTurnInstruction,
+    String? estimatedTimeOfArrival,
+    String? estimatedArrivalTime,
+    String? distanceToDestination,
     @Default(WebSocketStatus.disconnected) WebSocketStatus socketStatus,
     Location? currentLocation,
     String? error,
     GoogleMapController? mapController,
     RideDetail? rideDetail,
+    // New fields for student management
+    @Default([]) List<RideStudent> studentsAtCurrentStop,
+    @Default([]) List<RideStudent> allStudents,
+    @Default(false) bool showStopDetails,
+    @Default(false) bool isAtStop,
+    Stop? currentStop,
+    @Default(0) int completedStopsCount,
+    @Default([]) List<Stop> completedStops,
+    @Default(false) bool showNavigationPanel,
+    String? currentInstruction,
+    double? distanceToNextTurn,
+    String? nextRoadName,
   }) = _TrackingState;
 }

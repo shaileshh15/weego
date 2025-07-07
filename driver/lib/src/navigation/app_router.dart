@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 
+import '../modules/navigation/navigation.dart';
 import 'middleware/first_route_guard.dart';
 import 'middleware/route_guard.dart';
 import 'package:driver/src/app_pages.dart';
@@ -103,6 +104,14 @@ class AppRootRouter extends RootStackRouter {
     AutoRoute(
       path: '/liveTracking',
       page: TrackingMapRoute.page,
+    ),
+    AutoRoute(
+      path: '/navigation',
+      page: DriverNavigationRoute.page,
+    ),
+    AutoRoute(
+      path: '/maps-test',
+      page: GoogleMapsTestRoute.page,
     ),
         // AutoRoute(
         //   path: '/onBoarding',

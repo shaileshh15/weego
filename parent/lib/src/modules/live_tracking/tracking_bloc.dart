@@ -167,8 +167,8 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   }
 
   void _onLocationUpdated(_LocationUpdated event, Emitter<TrackingState> emit) {
-    final latitude = double.parse(event.location.latitude);
-    final longitude = double.parse(event.location.longitude);
+    final latitude = event.location.latitude;
+    final longitude = event.location.longitude;
     if (latitude != 0.0 && longitude != 0.0) {
       // Move the camera to follow the vehicle
       state.mapController?.animateCamera(
@@ -209,8 +209,8 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
 // Calculate the bounds to fit all waypoints
     List<LatLng> waypoints = ride.rideDetail.stops.map((loc) {
       return LatLng(
-        double.parse(loc.latitude),
-        double.parse(loc.longitude),
+        loc.latitude,
+        loc.longitude,
       );
     }).toList();
     List<Location> locations = ride.rideDetail.stops
@@ -262,8 +262,8 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
         Marker(
           markerId: MarkerId(stop.id.toString()),
           position: LatLng(
-            double.parse(stop.latitude),
-            double.parse(stop.longitude),
+            stop.latitude,
+            stop.longitude,
           ),
           infoWindow: InfoWindow(
             title: 'Stop ${stop.id}',
@@ -307,10 +307,10 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
 
     for (int i = 0; i < plannedRoute.length; i++) {
       final double distance = _calculateDistance(
-        double.parse(currentLocation.latitude),
-        double.parse(currentLocation.longitude),
-        double.parse(plannedRoute[i].latitude),
-        double.parse(plannedRoute[i].longitude),
+        currentLocation.latitude,
+        currentLocation.longitude,
+        plannedRoute[i].latitude,
+        plannedRoute[i].longitude,
       );
 
       if (distance < minDistance) {

@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:domain/src/entity/rides/stop.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:injectable/injectable.dart';
 
 import 'location.dart';
 
@@ -76,8 +77,11 @@ sealed class RideStudent with _$RideStudent {
     @JsonKey(name: 'dropped_off_at') @Default('') String droppedOffAt,
     @JsonKey(name: 'latitude') @Default('') String latitude,
     @JsonKey(name: 'longitude') @Default('') String longitude,
-    @JsonKey(name: 'trip_stop_id') @Default(0) int? tripStopId,
     @JsonKey(name: 'student') @Default(null) StudentInfo? student,
+    @JsonKey(name: 'trip_stop') @Default(null) Stop? tripStop,
+    @JsonKey(name: 'pickup_stop') @Default(null) Stop? pickupStop,
+    @JsonKey(name: 'drop_off_stop') @Default(null) Stop? dropOffStop,
+    @ignoreParam @Default(false) bool? isPickedUp,
   }) = _RideStudent;
 
   factory RideStudent.fromJson(Map<String, Object?> json) => _$RideStudentFromJson(json);

@@ -56,8 +56,8 @@ class VehicleTrackingRepositoryImpl
           Map<String, dynamic> parsedJson = jsonDecode(data);
           if (parsedJson.containsKey('message')) {
             return Location(
-                latitude: parsedJson['message']['latitude'].toString(),
-                longitude: parsedJson['message']['longitude'].toString(),
+                latitude: parsedJson['message']['latitude'],
+                longitude: parsedJson['message']['longitude'],
                 speed: parsedJson['message']['speed'].toString());
           }
         } catch (e) {
@@ -105,11 +105,11 @@ class VehicleTrackingRepositoryImpl
 
     // Mock planned route
     return [
-      Location(id: 1, latitude: "37.7749", longitude: "-122.4194"),
-      Location(id: 2, latitude: "37.7831", longitude: "-122.4039"),
-      Location(id: 3, latitude: "37.7922", longitude: "-122.4071"),
-      Location(id: 4, latitude: "37.8013", longitude: "-122.4167"),
-      Location(id: 5, latitude: "37.8083", longitude: "-122.4156"),
+      Location(id: 1, latitude: 37.7749, longitude: -122.4194),
+      Location(id: 2, latitude: 37.7831, longitude: -122.4039),
+      Location(id: 3, latitude: 37.7922, longitude: -122.4071),
+      Location(id: 4, latitude: 37.8013, longitude: -122.4167),
+      Location(id: 5, latitude: 37.8083, longitude: -122.4156),
     ];
   }
 }

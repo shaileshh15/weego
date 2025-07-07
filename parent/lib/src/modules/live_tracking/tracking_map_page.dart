@@ -420,8 +420,8 @@ class TrackingMapPage extends StatelessWidget
     // Existing code
     if (state.plannedRoute.isNotEmpty) {
       return CameraPosition(
-        target: LatLng(double.parse(state.plannedRoute.first.latitude),
-            double.parse(state.plannedRoute.first.longitude)),
+        target: LatLng(state.plannedRoute.first.latitude,
+            state.plannedRoute.first.longitude),
         zoom: 16,
       );
     } else {

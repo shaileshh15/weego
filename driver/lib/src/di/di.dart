@@ -9,7 +9,6 @@ final GetIt getIt = GetIt.instance;
   preferRelativeImports: true, // default
   asExtension: true, // default
   includeMicroPackages: true,
-
 )
 void configureInjection() async {
   getIt.init();

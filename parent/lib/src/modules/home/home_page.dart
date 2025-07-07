@@ -718,13 +718,13 @@ class HomePage extends StatelessWidget
                 child: MapScreen(stops: [
                   Stop(
                       name: "stop 1",
-                      latitude: "28.6139",
-                      longitude: "77.2090"),
+                      latitude: 28.6139,
+                      longitude: 77.2090),
                   // Stop(name: "stop 2", latitude:"28.6120", longitude:"77.2050"),
                   Stop(
                       name: "stop 3",
-                      latitude: "28.6100",
-                      longitude: "77.2000"),
+                      latitude: 28.6100,
+                      longitude: 77.2000),
                 ]),
               ),
             ),

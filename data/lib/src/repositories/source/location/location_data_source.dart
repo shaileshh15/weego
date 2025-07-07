@@ -8,18 +8,13 @@ import 'package:shared/shared.dart';
 
 abstract class LocationDataSource {
   Stream<Location> getLocationStream();
-
   Future<Location> getCurrentLocation();
 }
 
 @Injectable(as: LocationDataSource)
 class LocationDataSourceImpl with LogMixin implements LocationDataSource {
-  // final LocationSettings _locationSettings = const LocationSettings(
-  //   accuracy: LocationAccuracy.high,
-  //   distanceFilter: 10,
-  // );
-  final distanceFilter = 0;
-  final timeLimit = const Duration(seconds: 60);
+  final distanceFilter = 0;  // 0 means no distance filter - update on any movement
+  final timeLimit = const Duration(seconds: 15);  // Reduced from 60 to 15 seconds
 
 
   LocationSettings getLocationSettings() {
@@ -71,8 +66,8 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
     return Geolocator.getPositionStream(
       locationSettings: getLocationSettings(),
     ).map((position) => Location(
-          latitude: position.latitude.toString(),
-          longitude: position.longitude.toString(),
+          latitude: position.latitude,
+          longitude: position.longitude,
           heading: position.heading.toString(),
           speed: position.speed.toString(),
           timestamp: DateTime.now().toIso8601String(),
@@ -82,15 +77,89 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
   @override
   Future<Location> getCurrentLocation() async {
     logD("getCurrentLocation fetching");
-    Position position = await Geolocator.getCurrentPosition(
-        locationSettings: getLocationSettings());
-    logD("psosition $position");
-    return Location(
-      latitude: position.latitude.toString(),
-      longitude: position.longitude.toString(),
-      heading: position.heading.toString(),
-      speed: position.speed.toString(),
-      timestamp: DateTime.now().toIso8601String(),
-    );
+    
+    try {
+      // Check if location services are enabled
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        logE('Location services are disabled');
+        throw Exception('Location services are disabled. Please enable location services and try again.');
+      }
+
+      // Check for location permissions
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          logE('Location permissions are denied');
+          throw Exception('Location permissions are denied. Please grant location permission and try again.');
+        }
+      }
+      
+      if (permission == LocationPermission.deniedForever) {
+        logE('Location permissions are permanently denied');
+        throw Exception('Location permissions are permanently denied. Please enable location permission in settings.');
+      }
+
+      // Try to get high accuracy location first with shorter timeout
+      try {
+        logD("Attempting high accuracy location...");
+        Position position = await Geolocator.getCurrentPosition(
+          locationSettings: getLocationSettings(),
+        ).timeout(const Duration(seconds: 10));
+        
+        logD("High accuracy position: $position");
+        return Location(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          heading: position.heading.toString(),
+          speed: position.speed.toString(),
+          timestamp: DateTime.now().toIso8601String(),
+        );
+      } on TimeoutException {
+        logD("High accuracy location timed out, trying medium accuracy...");
+        
+        // Fallback to medium accuracy with shorter timeout
+        Position position = await Geolocator.getCurrentPosition(
+          locationSettings: LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            distanceFilter: 0,
+            timeLimit: const Duration(seconds: 5),
+          ),
+        ).timeout(const Duration(seconds: 8));
+        
+        logD("Medium accuracy position: $position");
+        return Location(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          heading: position.heading.toString(),
+          speed: position.speed.toString(),
+          timestamp: DateTime.now().toIso8601String(),
+        );
+      }
+    } catch (e) {
+      logE("Error getting current location: $e");
+      
+      // Last resort: try to get last known position
+      try {
+        logD("Attempting to get last known position...");
+        Position? lastKnown = await Geolocator.getLastKnownPosition();
+        if (lastKnown != null) {
+          logD("Using last known position: $lastKnown");
+          return Location(
+            latitude: lastKnown.latitude,
+            longitude: lastKnown.longitude,
+            heading: lastKnown.heading.toString(),
+            speed: lastKnown.speed.toString(),
+            timestamp: DateTime.now().toIso8601String(),
+          );
+        }
+      } catch (lastKnownError) {
+        logE("Failed to get last known position: $lastKnownError");
+      }
+      
+      // If all fails, rethrow the original error
+      rethrow;
+    }
   }
 }

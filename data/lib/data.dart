@@ -54,3 +54,5 @@ export 'src/repositories/source/api/refresh_token_api_service.dart';
 export 'src/repositories/source/preference/app_preferences.dart';
 
 export 'src/repositories/repositories/repository_impl.dart';
+export 'src/datasource/navigation_data_source.dart';
+export 'src/datasource/google_maps_data_source_impl.dart';
