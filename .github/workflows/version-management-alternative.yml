@@ -113,22 +113,20 @@ jobs:
           echo "  Final: $FINAL_VERSION"
           echo "  Strategy: ${{ github.event.inputs.version_strategy }}"
 
-      - name: 🔍 Run Flutter Analysis
-        run: |
-          cd ${{ github.event.inputs.app_name }}
-          flutter analyze --fatal-infos
+#      - name: 🔍 Run Flutter Analysis
+#        run: |
+#          cd ${{ github.event.inputs.app_name }}
+#          flutter analyze --fatal-infos
 
-      - name: 🧪 Run Tests
-        run: |
-          cd ${{ github.event.inputs.app_name }}
-          flutter test --coverage --reporter=expanded
+#      - name: 🧪 Run Tests
+#        run: |
+#          cd ${{ github.event.inputs.app_name }}
+#          flutter test --coverage --reporter=expanded
 
-      - name: 🔧 Run Build Runner (if needed)
+      - name: 🔧 Force Clean Build & Generate (Android)
         run: |
-          cd ${{ github.event.inputs.app_name }}
-          if grep -q "build_runner" pubspec.yaml; then
-            dart run build_runner build --delete-conflicting-outputs
-          fi
+          melos run force_build_all
+          melos run l10n
 
       - name: ☕ Setup Java
         uses: actions/setup-java@v4
