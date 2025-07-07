@@ -1,0 +1,47 @@
+import 'package:data/data.dart';
+import 'package:domain/domain.dart';
+import 'package:injectable/injectable.dart';
+import 'package:shared/shared.dart';
+
+@Injectable(as: VehiclesRepository)
+class VehiclesRepositoryImpl with LogMixin implements VehiclesRepository {
+  VehiclesRepositoryImpl(
+    this._appApiService,
+  );
+
+  final AppApiService _appApiService;
+
+  @override
+  Future<PagedList<Vehicle>> fetchVehicles(
+      int? schoolId, String? searchText,  bool withoutRoute, bool withDriverAttendee, int page, int perPage) async {
+    final output = await _appApiService.fetchAllVehicles(
+        schoolId, searchText,withoutRoute, withDriverAttendee, page, perPage);
+    return PagedList(
+        data: output.data ?? [],
+        nextPage: output.meta?.nextPage,
+        previousPage: output.meta?.prevPage,
+        currentPage: output.meta?.currentPage,
+        totalPages: output.meta?.totalPages,
+        totalCount: output.meta?.totalCount);
+  }
+
+  @override
+  Future<void> addVehicle(int? schoolId, Vehicle vehicle) async {
+    await _appApiService.addVehicle(schoolId, vehicle);
+  }
+
+  @override
+  Future<void> getVehicle(int vehicleId) async {
+    await _appApiService.fetchVehicle(vehicleId);
+  }
+
+  @override
+  Future<void> updateVehicle(Vehicle vehicle) async {
+    await _appApiService.updateVehicle(vehicle);
+  }
+
+  @override
+  Future<void> deleteVehicle(int vehicleId) async {
+    await _appApiService.deleteVehicle(vehicleId);
+  }
+}

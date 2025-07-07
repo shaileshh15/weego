@@ -1,0 +1,363 @@
+import 'dart:math';
+
+import 'package:admin/src/modules/common/file_upload/file_upload_component.dart';
+import 'package:admin/src/modules/common/file_upload/widget_ext.dart';
+import 'package:admin/src/modules/students/student_list/students_bloc.dart';
+import 'package:admin/src/modules/students/student_details/students_details_widget.dart';
+import 'package:admin/src/navigation/app_router.dart';
+import 'package:domain/domain.dart';
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:paged_datatable/paged_datatable.dart';
+import 'package:shared/shared.dart';
+
+@RoutePage()
+class StudentsPage extends StatelessWidget
+    with LogMixin
+    implements AutoRouteWrapper {
+  StudentsPage({super.key});
+
+  final tableController = PagedDataTableController<String, StudentInfo>();
+
+  //
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: BlocConsumer<StudentsBloc, StudentsState>(
+          listener: (context, state) {
+            if (state.status == BlocStatus.error) {
+              errorToast(context,
+                  errorTitle: state.errorMessage, errorDescription: null);
+            }
+          },
+          builder: (context, state) {
+            if (state.status == BlocStatus.empty) {
+              return buildFileUploadComponent(context, state.schoolId);
+            } else {
+              return _buildDataTable(context,
+                  state.students ?? PaginatedList(items: []), state.schoolId);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget buildFileUploadComponent(BuildContext context, int? schoolId) {
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            topBarWidget(context, schoolId, isEmpty: true),
+          ],
+        ),
+        FileUploadComponent(
+          uploadUrl: "students",
+          method: 'students',
+          schoolId: schoolId,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDataTable(
+      BuildContext context, PaginatedList<StudentInfo> data, int? schoolId) {
+    return PagedDataTableTheme(
+      data: PagedDataTableThemeData(
+        rowHeight: 80,
+        selectedRow: context.theme.colorScheme.primary.withValues(alpha: 0.2),
+      ),
+      child: PagedDataTable<String, StudentInfo>(
+        controller: tableController,
+        initialPageSize: PagingConstants.itemsPerPage,
+        configuration: PagedDataTableConfiguration(),
+        pageSizes: PagingConstants.perPages,
+        fetcher: (pageSize, sortModel, filterModel, pageToken) async {
+          context.read<StudentsBloc>().add(
+            StudentsEvent.getStudents(
+              pageSize,
+              pageToken ?? "1",
+              filterModel["Student_Name"],
+              sortModel?.fieldName,
+              true,
+            ),
+          );
+          final newState =
+          await context.read<StudentsBloc>().stream.firstWhere(
+                (state) =>
+            state.status == BlocStatus.loaded ||
+                state.status == BlocStatus.error,
+          );
+
+          return switch (newState.status) {
+            BlocStatus.loaded when newState.students != null => (
+            newState.students!.items,
+            newState.students!.nextPageToken
+            ),
+            _ => (List<StudentInfo>.empty(), null),
+          };
+        },
+        filterBarChild: topBarWidget(context, schoolId),
+        filters: [
+          TextTableFilter(
+            id: "Student_Name",
+            chipFormatter: (value) => 'Student Name has "$value"',
+            name: "Student Name",
+          ),
+          DropdownTableFilter<Gender>(
+            items: Gender.values
+                .map((e) => DropdownMenuItem(value: e, child: Text(e.name)))
+                .toList(growable: false),
+            chipFormatter: (value) => 'Author is ${value.name.toLowerCase()}',
+            id: "authorGender",
+            name: "Author's Gender",
+          ),
+          DateRangePickerTableFilter(
+            id: "2",
+            name: "DateRange picker",
+            chipFormatter: (date) => "Date is $date",
+            initialValue: null,
+            firstDate: DateTime.now().subtract(const Duration(days: 30)),
+            lastDate: DateTime.now(),
+            formatter: (range) =>
+            "${range.start.format("MMM dd yyyy")} - ${range.end.format("MMM dd yyyy")}",
+          ),
+        ],
+        // fixedColumnCount: 2,
+        columns: [
+          RowSelectorColumn(),
+          TableColumn(
+            title: const Text("Student Name"),
+            cellBuilder: (context, item, index) => GestureDetector(
+              onTap: () {
+                logD("Tap on Student Name ${item.fullName}");
+                openCustomSettings(context, item);
+              },
+              child: Text(item.fullName),
+            ),
+            sortable: true,
+            id: "Student_Name",
+            size: const RemainingColumnSize(),
+
+            //size: const FractionalColumnSize(.3),
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.center),
+            title: const Text("Grade/Class"),
+            cellBuilder: (context, item, index) => Text(item.grade),
+            id: "Grade_Class",
+            //  size: const RemainingColumnSize(),
+            // size: const RemainingColumnSize()
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.center),
+            title: const Text("Roll Number"),
+            cellBuilder: (context, item, index) => Text(item.id.toString()),
+            // size: const FractionalColumnSize(.08),
+            id: "Student_roll_number",
+            //size: const RemainingColumnSize(),
+            // size: const FixedColumnSize(120),
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            title: const Text("Primary Parent/Guardian"),
+            cellBuilder: (context, item, index) => SizedBox(
+              height: 50,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.firstParent?.fullName ?? ""),
+                  Text(item.firstParent?.phoneNumber ?? ""),
+                  Text(item.firstParent?.email ?? ""),
+                ],
+              ),
+            ),
+            // size: const FractionalColumnSize(.08),
+            id: "primary_parent_guardian",
+            size: const RemainingColumnSize(),
+            // size: const FixedColumnSize(120),
+          ),
+          TableColumn(
+            sortable: true,
+            format: AlignColumnFormat(alignment: Alignment.centerLeft),
+            title: const Text("Routes"),
+            cellBuilder: (context, item, index) =>
+                Text(item.studentRoute?.name ?? ""),
+            // size: const FractionalColumnSize(.08),
+            id: "Student_routes",
+            size: const RemainingColumnSize(),
+            // size: const FixedColumnSize(120),
+          ),
+          TableColumn(
+            cellBuilder: (context, item, rowIndex) => PopupMenuButton(
+              color: context.theme.colorScheme.surface,
+              offset: Offset(-15, 40),
+              icon: const Icon(Icons.more_vert_outlined),
+              itemBuilder: (context) => <PopupMenuEntry>[
+                PopupMenuItem(
+                  child: const Text("Edit"),
+                  onTap: () async{
+                    final bool? refresh = await context.pushRoute(AddStudentFormRoute(student: item));
+                    if (refresh == true) {
+                      tableController.refresh(fromStart: true);
+                    }
+                  },
+                ),
+                PopupMenuItem(
+                  child: Text("Delete",
+                      style: TextStyle().errorLabelStyle(context)),
+                  onTap: () {
+                    // final index =
+                    //     Random().nextInt(tableController.totalItems);
+                    tableController.removeRow(item);
+                    context
+                        .read<StudentsBloc>()
+                        .add(StudentsEvent.deleteStudent(item.id));
+                  },
+                ),
+              ],
+            ),
+            title: Text("Actions"),
+            size: const FractionalColumnSize(.1),
+          ),
+        ],
+      ),
+    );
+    // return LayoutBuilder(builder: (context, constraints) {
+    //   final isMobile = constraints.maxWidth < 600;
+    //   return ;
+    // });
+  }
+
+  Flexible topBarWidget(BuildContext context, int? schoolId,
+      {bool isEmpty = false}) {
+    return Flexible(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        spacing: 8,
+        children: [
+          // For larger screens, show buttons
+          OutlinedButton(
+            onPressed: () {
+              context.read<StudentsBloc>().add(StudentsEvent.assignAutoRoute());
+            },
+            child: Text("Auto Assign Student"),
+          ),
+          OutlinedButton(
+            onPressed: () async {
+              final bool? refresh = await context.pushRoute<bool>(AddStudentFormRoute());
+              if (refresh == true) {
+                tableController.refresh(fromStart: true);
+              }
+            },
+            child: Text("+ Add student"),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              openFileUploadDialog(
+                context,
+                "students",
+                'students',
+                schoolId ?? 0,
+              );
+            },
+            child: Text("Upload Students Data",
+                style: TextStyle().buttonLabelStyle(context),
+                textAlign: TextAlign.center),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          if (!isEmpty)
+            PopupMenuButton(
+              icon: const Icon(Icons.more_vert_outlined),
+              itemBuilder: (context) => <PopupMenuEntry>[
+                PopupMenuItem(
+                  child: const Text("Print selected rows"),
+                  onTap: () {
+                    debugPrint(tableController.selectedRows.toString());
+                    debugPrint(tableController.selectedItems.toString());
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.selectRow(index);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Select all rows"),
+                  onTap: () {
+                    tableController.selectAllRows();
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Unselect all rows"),
+                  onTap: () {
+                    tableController.unselectAllRows();
+                  },
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  child: const Text("Remove first row"),
+                  onTap: () {
+                    tableController.removeRowAt(0);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove last row"),
+                  onTap: () {
+                    tableController.removeRowAt(tableController.totalItems - 1);
+                  },
+                ),
+                PopupMenuItem(
+                  child: const Text("Remove random row"),
+                  onTap: () {
+                    final index = Random().nextInt(tableController.totalItems);
+                    tableController.removeRowAt(index);
+                  },
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  void openCustomSettings(BuildContext context, StudentInfo student) {
+    showModalBottomSheet(
+      constraints: BoxConstraints.tightFor(
+        width: MediaQuery.of(context).size.width * 0.8,
+        // height: MediaQuery.of(context).size.height * 0.7,
+      ),
+      // backgroundColor: context.theme.colorScheme.surface,
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return StudentsDetailsWidget(student: student);
+      },
+    );
+  }
+
+  @override
+  Widget wrappedRoute(BuildContext context) {
+    return BlocProvider(
+      create: (context) => GetIt.instance.get<StudentsBloc>(param1: null)
+        ..add(StudentsEvent.started()),
+      child: this, // this as the child Important!
+    );
+  }
+}

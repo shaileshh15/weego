@@ -1,0 +1,173 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:domain/domain.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:parent/src/app_pages.dart';
+import 'package:parent/src/modules/live_tracking/tracking_bloc.dart';
+import 'package:parent/src/modules/trip/stops/stop_info_widget.dart';
+import 'package:parent/src/modules/trip/trip_bloc.dart';
+import 'package:parent/src/modules/trip/trip_timeline_widget.dart';
+import 'package:shared/shared.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'driverinfo/driver_info_widget.dart';
+
+@RoutePage()
+class TripDetailsPage extends StatelessWidget
+    with LogMixin
+    implements AutoRouteWrapper {
+  final int studentId;
+
+  const TripDetailsPage({
+    super.key,
+    required this.studentId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          DateTime.now()
+              .toStringWithFormat(DateTimeFormatConstants.uiLongDateTime),
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: Colors.green),
+            onPressed: () {},
+          ),
+        ],
+      ),
+      body: BlocBuilder<TripBloc, TripState>(
+        builder: (context, tripState) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: _buildContent(context, tripState),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, TripState tripState) {
+    return switch (tripState) {
+      Initial _ => _buildLoadingState(),
+      Loading _ => _buildLoadingState(),
+      Loaded(
+        :final Child child,
+        :final RideDetail ride,
+        :final Location location
+      ) =>
+        _buildLoadedState(context, ride, location),
+      Error(:final String message) => Center(
+          child: Text(
+            'Error: $message',
+            style: const TextStyle(color: Colors.red),
+          ),
+        ),
+      Empty(:final String message) => Center(
+          child: Text(
+            message,
+            style: const TextStyle(color: Colors.red),
+          ),
+        ),
+    };
+  }
+
+  Widget _buildLoadingState() {
+    // Use skeletonizer for loading state
+    return Skeletonizer(
+      enabled: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 240,
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              const CircleAvatar(radius: 24),
+              const SizedBox(width: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 100,
+                    height: 16,
+                    color: Colors.grey[300],
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 60,
+                    height: 12,
+                    color: Colors.grey[300],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            height: 300,
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadedState(
+      BuildContext context, RideDetail trip, Location? currentLocation) {
+    logD("_buildLoadedState ${trip.driver}");
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16,
+      children: [
+        //TrackingMapPage(tripId: 0),
+        // TripMapWidget(
+        //   trip: trip,
+        //   currentLocation: currentLocation,
+        // ),
+        if (trip.driver != null) ...[
+          DriverInfoWidget(driver: trip.driver!),
+        ],
+        // StopInfoWidget(trip: trip),
+        TripTimelineWidget(
+          ride: trip,
+          studentId: studentId,
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget wrappedRoute(BuildContext context) {
+    return BlocProvider<TripBloc>(
+      create: (context) =>
+          getIt<TripBloc>()..add(TripEvent.fetchTripDetails(studentId)),
+      child: this,
+    );
+  }
+}
