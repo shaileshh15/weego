@@ -310,10 +310,10 @@ jobs:
       - name: 🔄 Bootstrap Dependencies
         run: melos bootstrap
 
-      - name: 🔧 Force Clean Build & Generate (Android)
-        run: | 
-          melos run force_build_all
-          melos run l10n
+      - name: 🔧 Prepare Build Environment (Makefile)
+        run: |
+          # Clean preparation is handled by driver_cicd_build command
+          echo "🔧 Build environment will be prepared by Makefile commands"
 
       - name: 🔑 Setup Android Signing
         if: needs.code_quality.outputs.environment != 'develop'
@@ -364,29 +364,24 @@ jobs:
           fi
           echo "Building in ${{ needs.code_quality.outputs.environment }} environment with $(cat $GITHUB_OUTPUT | grep mode | cut -d'=' -f2) mode"
 
-      - name: 🏗️ Build APK
-        if: github.event.inputs.build_type != 'appbundle'
+      - name: 🏗️ Build Driver App (Makefile)
         run: |
-          cd driver
-          flutter build apk \
-            --${{ steps.build_mode.outputs.mode }} \
-            --flavor ${{ needs.code_quality.outputs.environment }} \
-            --dart-define=FLAVOR=${{ needs.code_quality.outputs.environment }} \
-            --dart-define=BUILD_NUMBER=${{ needs.code_quality.outputs.version_code }} \
-            --build-name=${{ needs.code_quality.outputs.version_name }} \
-            --build-number=${{ needs.code_quality.outputs.version_code }}
-
-      - name: 🏗️ Build App Bundle
-        if: github.event.inputs.build_type != 'apk' && steps.build_mode.outputs.mode == 'release'
-        run: |
-          cd driver
-          flutter build appbundle \
-            --${{ steps.build_mode.outputs.mode }} \
-            --flavor ${{ needs.code_quality.outputs.environment }} \
-            --dart-define=FLAVOR=${{ needs.code_quality.outputs.environment }} \
-            --dart-define=BUILD_NUMBER=${{ needs.code_quality.outputs.version_code }} \
-            --build-name=${{ needs.code_quality.outputs.version_name }} \
-            --build-number=${{ needs.code_quality.outputs.version_code }}
+          # Determine build type based on inputs
+          BUILD_TYPE="${{ github.event.inputs.build_type || 'apk' }}"
+          
+          # Use Makefile command for consistent, optimized builds
+          make driver_cicd_build \
+            ENV="${{ needs.code_quality.outputs.environment }}" \
+            BUILD_MODE="${{ steps.build_mode.outputs.mode }}" \
+            BUILD_TYPE="$BUILD_TYPE" \
+            VERSION_NAME="${{ needs.code_quality.outputs.version_name }}" \
+            VERSION_CODE="${{ needs.code_quality.outputs.version_code }}"
+          
+          echo "📊 Build Summary:"
+          echo "  Environment: ${{ needs.code_quality.outputs.environment }}"
+          echo "  Build Mode: ${{ steps.build_mode.outputs.mode }}"
+          echo "  Build Type: $BUILD_TYPE"
+          echo "  Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}"
 
       - name: 📱 Upload APK Artifacts
         if: github.event.inputs.build_type != 'appbundle'

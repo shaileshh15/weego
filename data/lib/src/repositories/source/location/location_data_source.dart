@@ -106,7 +106,7 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
         logD("Attempting high accuracy location...");
         Position position = await Geolocator.getCurrentPosition(
           locationSettings: getLocationSettings(),
-        ).timeout(const Duration(seconds: 10));
+        ).timeout(const Duration(seconds: 120));
         
         logD("High accuracy position: $position");
         return Location(
@@ -124,9 +124,9 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
           locationSettings: LocationSettings(
             accuracy: LocationAccuracy.medium,
             distanceFilter: 0,
-            timeLimit: const Duration(seconds: 5),
+            timeLimit: const Duration(seconds: 60),
           ),
-        ).timeout(const Duration(seconds: 8));
+        ).timeout(const Duration(seconds: 60));
         
         logD("Medium accuracy position: $position");
         return Location(

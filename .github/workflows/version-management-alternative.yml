@@ -123,10 +123,20 @@ jobs:
 #          cd ${{ github.event.inputs.app_name }}
 #          flutter test --coverage --reporter=expanded
 
-      - name: 🔧 Force Clean Build & Generate (Android)
+      - name: 🔧 Prepare Build Environment (Makefile)
         run: |
-          melos run force_build_all
-          melos run l10n
+          # Use Makefile commands based on app selection
+          if [[ "${{ github.event.inputs.app_name }}" == "driver" ]]; then
+            make driver_qa_build_modules
+            make driver_qa_l10n
+          elif [[ "${{ github.event.inputs.app_name }}" == "parent" ]]; then
+            make parent_qa_build_modules  
+            make parent_qa_l10n
+          else
+            # Fallback to melos commands
+            melos run force_build_all
+            melos run l10n
+          fi
 
       - name: ☕ Setup Java
         uses: actions/setup-java@v4
@@ -135,18 +145,37 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: 🏗️ Build APK
+      - name: 🏗️ Build App (Makefile)
         run: |
-          cd ${{ github.event.inputs.app_name }}
+          # Determine parameters
+          APP_NAME="${{ github.event.inputs.app_name }}"
           BUILD_MODE=${{ github.event.inputs.environment == 'develop' && 'debug' || 'release' }}
           
-          flutter build apk \
-            --$BUILD_MODE \
-            --flavor ${{ github.event.inputs.environment }} \
-            --dart-define=FLAVOR=${{ github.event.inputs.environment }} \
-            --dart-define=BUILD_NUMBER=${{ steps.version.outputs.version_code }} \
-            --build-name=${{ steps.version.outputs.version_name }} \
-            --build-number=${{ steps.version.outputs.version_code }}
+          # Use appropriate Makefile command based on app
+          if [[ "$APP_NAME" == "driver" ]]; then
+            make driver_cicd_build \
+              ENV="${{ github.event.inputs.environment }}" \
+              BUILD_MODE="$BUILD_MODE" \
+              BUILD_TYPE="apk" \
+              VERSION_NAME="${{ steps.version.outputs.version_name }}" \
+              VERSION_CODE="${{ steps.version.outputs.version_code }}"
+          elif [[ "$APP_NAME" == "parent" ]]; then
+            make parent_cicd_build \
+              ENV="${{ github.event.inputs.environment }}" \
+              BUILD_MODE="$BUILD_MODE" \
+              BUILD_TYPE="apk" \
+              VERSION_NAME="${{ steps.version.outputs.version_name }}" \
+              VERSION_CODE="${{ steps.version.outputs.version_code }}"
+          else
+            echo "❌ Unsupported app: $APP_NAME"
+            exit 1
+          fi
+          
+          echo "📊 Build Summary:"
+          echo "  App: $APP_NAME"
+          echo "  Environment: ${{ github.event.inputs.environment }}"
+          echo "  Build Mode: $BUILD_MODE"
+          echo "  Version: ${{ steps.version.outputs.version_name }}+${{ steps.version.outputs.version_code }}"
 
       - name: 📱 Upload APK with Version Info
         uses: actions/upload-artifact@v4

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:injectable/injectable.dart';
 import 'package:domain/domain.dart';
-import '../datasource/navigation_data_source.dart';
-import '../repositories/source/web_socket/websocket_data_source.dart';
+import '../../datasource/navigation_data_source.dart';
+import '../source/web_socket/websocket_data_source.dart';
 
 @Injectable(as: NavigationRepository)
 class NavigationRepositoryImpl implements NavigationRepository {
