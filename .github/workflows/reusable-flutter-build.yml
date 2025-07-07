@@ -151,23 +151,51 @@ jobs:
         run: |
           cd ${{ inputs.app_name }}/android
           
-          # Determine secret names based on app name
+          # Get secret values based on app name and environment
           if [[ "${{ inputs.app_name }}" == "parent" ]]; then
-            STORE_PASSWORD_SECRET="ANDROID_PARENT_STORE_PASSWORD_${{ upper(inputs.environment) }}"
-            KEY_ALIAS_SECRET="ANDROID_PARENT_KEY_ALIAS_${{ upper(inputs.environment) }}"
-            KEY_PASSWORD_SECRET="ANDROID_PARENT_KEY_PASSWORD_${{ upper(inputs.environment) }}"
+            case "${{ inputs.environment }}" in
+              "qa")
+                STORE_PASSWORD="${{ secrets.ANDROID_PARENT_STORE_PASSWORD_QA }}"
+                KEY_ALIAS="${{ secrets.ANDROID_PARENT_KEY_ALIAS_QA }}"
+                KEY_PASSWORD="${{ secrets.ANDROID_PARENT_KEY_PASSWORD_QA }}"
+                ;;
+              "staging")
+                STORE_PASSWORD="${{ secrets.ANDROID_PARENT_STORE_PASSWORD_STAGING }}"
+                KEY_ALIAS="${{ secrets.ANDROID_PARENT_KEY_ALIAS_STAGING }}"
+                KEY_PASSWORD="${{ secrets.ANDROID_PARENT_KEY_PASSWORD_STAGING }}"
+                ;;
+              "production")
+                STORE_PASSWORD="${{ secrets.ANDROID_PARENT_STORE_PASSWORD_PRODUCTION }}"
+                KEY_ALIAS="${{ secrets.ANDROID_PARENT_KEY_ALIAS_PRODUCTION }}"
+                KEY_PASSWORD="${{ secrets.ANDROID_PARENT_KEY_PASSWORD_PRODUCTION }}"
+                ;;
+            esac
           else
-            STORE_PASSWORD_SECRET="ANDROID_STORE_PASSWORD_${{ upper(inputs.environment) }}"
-            KEY_ALIAS_SECRET="ANDROID_KEY_ALIAS_${{ upper(inputs.environment) }}"
-            KEY_PASSWORD_SECRET="ANDROID_KEY_PASSWORD_${{ upper(inputs.environment) }}"
+            case "${{ inputs.environment }}" in
+              "qa")
+                STORE_PASSWORD="${{ secrets.ANDROID_STORE_PASSWORD_QA }}"
+                KEY_ALIAS="${{ secrets.ANDROID_KEY_ALIAS_QA }}"
+                KEY_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD_QA }}"
+                ;;
+              "staging")
+                STORE_PASSWORD="${{ secrets.ANDROID_STORE_PASSWORD_STAGING }}"
+                KEY_ALIAS="${{ secrets.ANDROID_KEY_ALIAS_STAGING }}"
+                KEY_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD_STAGING }}"
+                ;;
+              "production")
+                STORE_PASSWORD="${{ secrets.ANDROID_STORE_PASSWORD_PRODUCTION }}"
+                KEY_ALIAS="${{ secrets.ANDROID_KEY_ALIAS_PRODUCTION }}"
+                KEY_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD_PRODUCTION }}"
+                ;;
+            esac
           fi
           
           # Create keystore.properties for release builds
           cat > keystore.properties << EOF
           storeFile=../keystores/${{ inputs.environment }}/${{ inputs.app_name }}_${{ inputs.environment }}_key.jks
-          storePassword=${{ secrets[env.STORE_PASSWORD_SECRET] }}
-          keyAlias=${{ secrets[env.KEY_ALIAS_SECRET] }}
-          keyPassword=${{ secrets[env.KEY_PASSWORD_SECRET] }}
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
           EOF
 
       - name: 🏗️ Build APK

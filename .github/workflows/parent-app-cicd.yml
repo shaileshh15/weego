@@ -234,12 +234,36 @@ jobs:
         run: |
           cd parent/android
           
+          # Get secret values based on flavor
+          case "${{ matrix.flavor }}" in
+            "develop")
+              STORE_PASSWORD="${{ secrets.ANDROID_PARENT_STORE_PASSWORD_DEVELOP }}"
+              KEY_ALIAS="${{ secrets.ANDROID_PARENT_KEY_ALIAS_DEVELOP }}"
+              KEY_PASSWORD="${{ secrets.ANDROID_PARENT_KEY_PASSWORD_DEVELOP }}"
+              ;;
+            "qa")
+              STORE_PASSWORD="${{ secrets.ANDROID_PARENT_STORE_PASSWORD_QA }}"
+              KEY_ALIAS="${{ secrets.ANDROID_PARENT_KEY_ALIAS_QA }}"
+              KEY_PASSWORD="${{ secrets.ANDROID_PARENT_KEY_PASSWORD_QA }}"
+              ;;
+            "staging")
+              STORE_PASSWORD="${{ secrets.ANDROID_PARENT_STORE_PASSWORD_STAGING }}"
+              KEY_ALIAS="${{ secrets.ANDROID_PARENT_KEY_ALIAS_STAGING }}"
+              KEY_PASSWORD="${{ secrets.ANDROID_PARENT_KEY_PASSWORD_STAGING }}"
+              ;;
+            "production")
+              STORE_PASSWORD="${{ secrets.ANDROID_PARENT_STORE_PASSWORD_PRODUCTION }}"
+              KEY_ALIAS="${{ secrets.ANDROID_PARENT_KEY_ALIAS_PRODUCTION }}"
+              KEY_PASSWORD="${{ secrets.ANDROID_PARENT_KEY_PASSWORD_PRODUCTION }}"
+              ;;
+          esac
+          
           # Create keystore.properties for release builds
           cat > keystore.properties << EOF
           storeFile=../keystores/${{ matrix.flavor }}/parent_${{ matrix.flavor }}_key.jks
-          storePassword=${{ secrets[format('ANDROID_PARENT_STORE_PASSWORD_{0}', upper(matrix.flavor))] }}
-          keyAlias=${{ secrets[format('ANDROID_PARENT_KEY_ALIAS_{0}', upper(matrix.flavor))] }}
-          keyPassword=${{ secrets[format('ANDROID_PARENT_KEY_PASSWORD_{0}', upper(matrix.flavor))] }}
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
           EOF
 
       - name: 🔧 Apply Version Update
