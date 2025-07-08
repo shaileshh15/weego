@@ -526,6 +526,7 @@ parent_build_apk:
 	@echo "Environment: $(ENV)"
 	@echo "Build Mode: $(BUILD_MODE)"
 	@echo "Version: $(VERSION_NAME)+$(VERSION_CODE)"
+#	@chmod +x parent/android/gradlew
 	@cd parent && flutter build apk \
 		--$(BUILD_MODE) \
 		--flavor $(ENV) \
@@ -544,6 +545,7 @@ parent_build_appbundle:
 	@echo "Environment: $(ENV)"
 	@echo "Build Mode: $(BUILD_MODE)"
 	@echo "Version: $(VERSION_NAME)+$(VERSION_CODE)"
+#	@chmod +x parent/android/gradlew
 	@cd parent && flutter build appbundle \
 		--$(BUILD_MODE) \
 		--flavor $(ENV) \

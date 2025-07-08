@@ -11,18 +11,15 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:data/data.dart' as _i437;
 import 'package:domain/domain.dart' as _i494;
-import 'package:domain/domain.dart';
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
-import '../app/base_bloc/common/common_bloc.dart';
-import '../app/bloc/app_bloc.dart';
 import '../helper/local_push_notification_helper.dart' as _i409;
 import '../modules/auth/registration/registration_bloc.dart' as _i653;
 import '../modules/chat/chat_bloc.dart' as _i54;
-import '../modules/dashboard/dashboard_bloc.dart';
+import '../modules/dashboard/dashboard_bloc.dart' as _i2;
 import '../modules/home/home_bloc.dart' as _i879;
-import '../modules/live_tracking/tracking_bloc.dart';
+import '../modules/live_tracking/tracking_bloc.dart' as _i610;
 import '../modules/navigation/bloc/driver_navigation_bloc.dart' as _i577;
 import '../modules/profile/profile_bloc.dart' as _i1044;
 import '../modules/rides/rides_bloc.dart' as _i118;
@@ -49,7 +46,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i118.RidesBloc>(() => _i118.RidesBloc());
     gh.factory<_i54.ChatBloc>(() => _i54.ChatBloc());
     gh.factory<_i653.RegistrationBloc>(() => _i653.RegistrationBloc());
-    gh.factory<DashboardBloc>(() => DashboardBloc());
+    gh.factory<_i2.DashboardBloc>(() => _i2.DashboardBloc());
     gh.factory<_i526.NavigationInstructionService>(
         () => _i526.NavigationInstructionService());
     gh.lazySingleton<_i409.LocalPushNotificationHelper>(
@@ -58,6 +55,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i879.HomeBloc>(() => _i879.HomeBloc(
           gh<_i494.GetCurrentDriverTripUseCase>(),
           gh<_i494.GetUserInfoUseCase>(),
+        ));
+    gh.factory<_i610.TrackingBloc>(() => _i610.TrackingBloc(
+          gh<_i494.StartTrackingUseCase>(),
+          gh<_i494.StopTrackingUseCase>(),
+          gh<_i494.StartTripUseCase>(),
+          gh<_i494.EndTripUseCase>(),
+          gh<_i494.GetStopsUseCase>(),
+          gh<_i494.GetDeviceLocationStreamUseCase>(),
+          gh<_i494.GetCurrentLocationUseCase>(),
+          gh<_i526.NavigationInstructionService>(),
         ));
     gh.factory<_i577.DriverNavigationBloc>(() => _i577.DriverNavigationBloc(
           gh<_i494.GetRideUseCase>(),
@@ -83,16 +90,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<GetInitialAppDataUseCase>(),
           gh<SaveIsDarkModeUseCase>(),
           gh<SaveLanguageCodeUseCase>(),
-        ));
-    gh.factory<TrackingBloc>(() => TrackingBloc(
-          gh<StartTrackingUseCase>(),
-          gh<StopTrackingUseCase>(),
-          gh<StartTripUseCase>(),
-          gh<EndTripUseCase>(),
-          gh<GetStopsUseCase>(),
-          gh<GetDeviceLocationStreamUseCase>(),
-          gh<GetCurrentLocationUseCase>(),
-          gh<_i526.NavigationInstructionService>(),
         ));
     gh.factory<_i441.TripSummaryBloc>(() => _i441.TripSummaryBloc(
           gh<_i494.GetCurrentDriverTripUseCase>(),

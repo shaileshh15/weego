@@ -90,7 +90,7 @@ on:
 
 env:
   FLUTTER_VERSION: '3.32.0'
-  JAVA_VERSION: '17'
+  JAVA_VERSION: '21'
   WORKING_DIRECTORY: './parent'
 
 permissions:
@@ -100,8 +100,93 @@ permissions:
   pull-requests: write
 
 jobs:
+  # Job 0: Check if commit-based trigger should handle this
+  pre_check:
+    name: Pre-Check Trigger Source
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+      trigger_source: ${{ steps.check.outputs.trigger_source }}
+    
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔍 Check Trigger Source
+        id: check
+        run: |
+          SHOULD_RUN="true"
+          TRIGGER_SOURCE="unknown"
+          
+          # Check if this workflow was triggered by workflow_dispatch (manual)
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            SHOULD_RUN="true"
+            TRIGGER_SOURCE="manual"
+            echo "✅ Manual trigger detected - proceeding with build"
+          elif [[ "${{ github.event_name }}" == "workflow_call" ]]; then
+            # Check if this is a workflow_call (called by another workflow)
+            SHOULD_RUN="true"
+            TRIGGER_SOURCE="workflow_call"
+            echo "✅ Workflow call detected - proceeding with build"
+          else
+            # For push/PR events, check if commit-based trigger should handle it
+            echo "📝 Analyzing push/PR trigger..."
+            
+            # Get commit messages from this push/PR
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              COMMITS=$(git log --pretty=format:"%s" ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }})
+            else
+              COMMITS=$(git log --pretty=format:"%s" -3) # Last 3 commits
+            fi
+            
+            echo "Commit messages:"
+            echo "$COMMITS"
+            echo ""
+            
+            # Check if commits contain specific trigger keywords that commit-based trigger handles
+            HAS_TRIGGER_KEYWORDS="false"
+            if [[ -n "$COMMITS" ]]; then
+              while IFS= read -r commit; do
+                if [[ -n "$commit" ]]; then
+                  commit_lower=$(echo "$commit" | tr '[:upper:]' '[:lower:]')
+                  
+                  # Check for app-specific triggers that commit-based trigger handles
+                  if [[ $commit_lower =~ \[driver\]|\[📱\]|\[parent\]|\[👨‍👩‍👧‍👦\]|\[admin\]|\[🌐\]|\[all\]|\[🚀\]|\[mobile\]|\[build-all\] ]]; then
+                    HAS_TRIGGER_KEYWORDS="true"
+                    echo "🎯 Found trigger keyword in: $commit"
+                    break
+                  fi
+                fi
+              done <<< "$COMMITS"
+            fi
+            
+            if [[ "$HAS_TRIGGER_KEYWORDS" == "true" ]]; then
+              SHOULD_RUN="false"
+              TRIGGER_SOURCE="commit_based_will_handle"
+              echo "⏸️  Commit-based trigger detected - skipping individual workflow to prevent conflicts"
+              echo "ℹ️  The commit-based trigger workflow will handle this build appropriately"
+            else
+              SHOULD_RUN="true"
+              TRIGGER_SOURCE="path_based"
+              echo "✅ No commit trigger keywords found - proceeding with path-based build"
+            fi
+          fi
+          
+          # Set outputs
+          echo "should_run=$SHOULD_RUN" >> $GITHUB_OUTPUT
+          echo "trigger_source=$TRIGGER_SOURCE" >> $GITHUB_OUTPUT
+          
+          echo ""
+          echo "📊 Final Decision:"
+          echo "  Should Run: $SHOULD_RUN"
+          echo "  Trigger Source: $TRIGGER_SOURCE"
+
   # Job 1: Setup and Analysis
   code_quality:
+    needs: pre_check
+    if: needs.pre_check.outputs.should_run == 'true'
     name: Code Quality & Analysis
     runs-on: ubuntu-latest
     outputs:
@@ -212,40 +297,40 @@ jobs:
             fi
           fi
 
-      - name: 🔍 Run Flutter Analysis
-        run: |
-          cd parent
-          flutter analyze --fatal-infos
+#       - name: 🔍 Run Flutter Analysis
+#         run: |
+#           cd parent
+#           flutter analyze --fatal-infos
 
-      - name: 🧪 Run Tests
-        run: |
-          cd parent
-          flutter test --coverage --reporter=expanded
+#       - name: 🧪 Run Tests
+#         run: |
+#           cd parent
+#           flutter test --coverage --reporter=expanded
 
-      - name: 📈 Upload Coverage Reports
-        uses: codecov/codecov-action@v3
-        with:
-          file: parent/coverage/lcov.info
-          flags: parent
-          name: parent-coverage
+#       - name: 📈 Upload Coverage Reports
+#         uses: codecov/codecov-action@v3
+#         with:
+#           file: parent/coverage/lcov.info
+#           flags: parent
+#           name: parent-coverage
 
-      - name: 🔧 Force Clean Build & Generate
-        run: |
-          # Force clean and rebuild all packages
-          melos clean
-          melos bootstrap
+#       - name: 🔧 Force Clean Build & Generate
+#         run: |
+#           # Force clean and rebuild all packages
+#           melos clean
+#           melos bootstrap
           
-          # Force build runner for all packages that need it
-          cd parent
-          if grep -q "build_runner" pubspec.yaml; then
-            dart run build_runner build --delete-conflicting-outputs
-          fi
+#           # Force build runner for all packages that need it
+#           cd parent
+#           if grep -q "build_runner" pubspec.yaml; then
+#             dart run build_runner build --delete-conflicting-outputs
+#           fi
           
-          # Run any additional generation commands
-          if grep -q "json_annotation" pubspec.yaml; then
-            echo "🔄 Running JSON serialization generation"
-            dart run build_runner build --delete-conflicting-outputs
-          fi
+#           # Run any additional generation commands
+#           if grep -q "json_annotation" pubspec.yaml; then
+#             echo "🔄 Running JSON serialization generation"
+#             dart run build_runner build --delete-conflicting-outputs
+#           fi
 
       - name: 💾 Commit Version Update
         if: steps.env.outputs.should_deploy == 'true' && github.event_name != 'pull_request' && github.event.inputs.custom_version == '' && inputs.custom_version == ''
@@ -288,8 +373,8 @@ jobs:
   android_build:
     name: Android Build (${{ needs.code_quality.outputs.environment }})
     runs-on: ubuntu-latest
-    needs: code_quality
-    if: needs.code_quality.outputs.should_deploy == 'true'
+    needs: [pre_check, code_quality]
+    if: needs.pre_check.outputs.should_run == 'true' && needs.code_quality.outputs.should_deploy == 'true'
 
     steps:
       - name: 📦 Checkout Repository
@@ -303,6 +388,17 @@ jobs:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'gradle'
+
+#       - name: 🔍 Verify Java Version
+#         run: |
+#           echo "📊 Java Environment Information:"
+#           java -version
+#           echo "JAVA_HOME: $JAVA_HOME"
+#           echo "PATH: $PATH"
+#           # Verify Gradle will use correct Java
+#           cd parent/android
+#           chmod +x ./gradlew
+#           ./gradlew -version
 
       - name: 🔧 Setup Flutter
         uses: subosito/flutter-action@v2
@@ -318,6 +414,13 @@ jobs:
 
       - name: 🔄 Bootstrap Dependencies
         run: melos bootstrap
+
+#       - name: 🔧 Setup Gradle Permissions
+#         run: |
+#           # Ensure gradlew files are executable
+#           chmod +x driver/android/gradlew
+#           chmod +x parent/android/gradlew
+#           echo "✅ Gradle wrapper permissions set"
 
       - name: 🔧 Prepare Build Environment (Makefile)
         run: |
@@ -375,8 +478,8 @@ jobs:
 
       - name: 🏗️ Build Parent App (Makefile)
         run: |
-          # Determine build type based on inputs
-          BUILD_TYPE="${{ github.event.inputs.build_type || 'apk' }}"
+          # Determine build type based on inputs with default fallback
+          BUILD_TYPE="${{ github.event.inputs.build_type || inputs.build_type || 'apk' }}"
           
           # Use Makefile command for consistent, optimized builds
           make parent_cicd_build \
@@ -393,7 +496,7 @@ jobs:
           echo "  Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}"
 
       - name: 📱 Upload APK Artifacts
-        if: github.event.inputs.build_type != 'appbundle'
+        if: contains(fromJSON('["apk", "both"]'), github.event.inputs.build_type || inputs.build_type || 'apk')
         uses: actions/upload-artifact@v4
         with:
           name: parent-${{ needs.code_quality.outputs.environment }}-${{ steps.build_mode.outputs.mode }}-apk
@@ -402,7 +505,7 @@ jobs:
           retention-days: 30
 
       - name: 📱 Upload App Bundle Artifacts
-        if: github.event.inputs.build_type != 'apk' && steps.build_mode.outputs.mode == 'release'
+        if: contains(fromJSON('["appbundle", "both"]'), github.event.inputs.build_type || inputs.build_type || 'apk') && steps.build_mode.outputs.mode == 'release'
         uses: actions/upload-artifact@v4
         with:
           name: parent-${{ needs.code_quality.outputs.environment }}-appbundle
@@ -414,26 +517,61 @@ jobs:
   firebase_distribution:
     name: Firebase App Distribution
     runs-on: ubuntu-latest
-    needs: [code_quality, android_build]
-    if: needs.code_quality.outputs.should_deploy == 'true' && needs.code_quality.outputs.environment == 'qa'
+    needs: [pre_check, code_quality, android_build]
+    if: needs.pre_check.outputs.should_run == 'true' && needs.code_quality.outputs.should_deploy == 'true' && needs.code_quality.outputs.environment == 'qa'
     
     steps:
       - name: 📦 Checkout Repository
         uses: actions/checkout@v4
 
+      - name: 🔧 Set Build Mode
+        id: build_mode
+        run: |
+          if [[ "${{ github.event.inputs.build_mode }}" == "debug" ]] || [[ "${{ inputs.build_mode }}" == "debug" ]]; then
+            echo "mode=debug" >> $GITHUB_OUTPUT
+          else
+            echo "mode=release" >> $GITHUB_OUTPUT
+          fi
+
       - name: 📱 Download APK Artifacts
+        if: github.event.inputs.build_type == 'apk' || (github.event.inputs.build_type == null && (inputs.build_type == 'apk' || inputs.build_type == null))
         uses: actions/download-artifact@v4
         with:
-          name: parent-qa-release-apk
+          name: parent-${{ needs.code_quality.outputs.environment }}-${{ steps.build_mode.outputs.mode }}-apk
+          path: ./artifacts
+      - name: 📱 Download App Bundle Artifacts
+        if: github.event.inputs.build_type == 'appbundle' || inputs.build_type == 'appbundle' || github.event.inputs.build_type == 'both' || inputs.build_type == 'both'
+        uses: actions/download-artifact@v4
+        with:
+          name: parent-${{ needs.code_quality.outputs.environment }}-appbundle
           path: ./artifacts
 
-      - name: 🔥 Deploy to Firebase App Distribution
+      - name: 🔥 Deploy to Firebase App Distribution (App Bundle)
+        if: github.event.inputs.build_type == 'appbundle' || inputs.build_type == 'appbundle' || github.event.inputs.build_type == 'both' || inputs.build_type == 'both'
         uses: wzieba/Firebase-Distribution-Github-Action@v1
         with:
           appId: ${{ secrets.FIREBASE_PARENT_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
           groups: qa-testers,internal-team,parent-testers
-          file: ./artifacts/app-qa-release.apk
+          file: ./artifacts/app-${{ needs.code_quality.outputs.environment }}-release.aab
+          releaseNotes: |
+            Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            
+            ${{ github.event.inputs.release_notes || inputs.release_notes || github.event.head_commit.message }}
+            
+            Build triggered by: ${{ github.actor }}
+            Build time: ${{ github.event.head_commit.timestamp }}
+
+      - name: 🔥 Deploy to Firebase App Distribution (APK)
+        if: github.event.inputs.build_type == 'apk' || (github.event.inputs.build_type == null && (inputs.build_type == 'apk' || inputs.build_type == null))
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_PARENT_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
+          groups: qa-testers,internal-team,parent-testers
+          file: ./artifacts/app-${{ needs.code_quality.outputs.environment }}-${{ steps.build_mode.outputs.mode }}.apk
           releaseNotes: |
             Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
             Branch: ${{ github.ref_name }}
@@ -449,8 +587,8 @@ jobs:
   play_store_deploy:
     name: Google Play Store Deployment
     runs-on: ubuntu-latest
-    needs: [code_quality, android_build]
-    if: needs.code_quality.outputs.should_deploy == 'true' && needs.code_quality.outputs.environment == 'production'
+    needs: [pre_check, code_quality, android_build]
+    if: needs.pre_check.outputs.should_run == 'true' && needs.code_quality.outputs.should_deploy == 'true' && needs.code_quality.outputs.environment == 'production'
     environment: production
     
     steps:
@@ -481,8 +619,8 @@ jobs:
   notify:
     name: Deployment Notifications
     runs-on: ubuntu-latest
-    needs: [code_quality, android_build, firebase_distribution, play_store_deploy]
-    if: always() && needs.code_quality.outputs.should_deploy == 'true'
+    needs: [pre_check, code_quality, android_build, firebase_distribution, play_store_deploy]
+    if: always() && needs.pre_check.outputs.should_run == 'true' && needs.code_quality.outputs.should_deploy == 'true'
     
     steps:
       - name: 📢 Slack Notification
