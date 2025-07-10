@@ -243,11 +243,12 @@ class AddStudentFormPage extends StatelessWidget
                                   onTap: () async {
                                     final date = await _selectDate(context);
                                     if (context.mounted) {
+                                      state.validationManager.clearFieldError('dateOfBirth');
                                       context.read<AddStudentFormBloc>().add(
                                           AddStudentFormEvent.dateOfBirthChanged(
                                               date ?? DateTime.now()));
                                     }
-                                  }, //=> _selectDate(context),
+                                  },
                                   child: AbsorbPointer(
                                     child: TextFieldWithLabel(
                                       controller: _controller,
@@ -258,8 +259,7 @@ class AddStudentFormPage extends StatelessWidget
                                       autoValidateMode:
                                       AutovalidateMode.onUserInteraction,
                                       validator: (value) =>
-                                          validateIsEmptyandWithRegex(value,
-                                              S.current.dobLabel, birthDateRegex),
+                                          state.validationManager.validateField('dateOfBirth', value),
                                     ),
                                   ),
                                 ),
@@ -270,7 +270,7 @@ class AddStudentFormPage extends StatelessWidget
                                     autovalidateMode:
                                     AutovalidateMode.onUserInteraction,
                                     validator: (value) =>
-                                        validateGender(value, S.current.gender),
+                                        state.validationManager.validateField('gender', value?.name),
                                     value: state.studentInfo.gender,
                                     hint: const Text(
                                       'Select Your Gender',
@@ -305,6 +305,7 @@ class AddStudentFormPage extends StatelessWidget
                                       EdgeInsets.symmetric(horizontal: 16),
                                     ),
                                     onChanged: (value) {
+                                      state.validationManager.clearFieldError('gender');
                                       context.read<AddStudentFormBloc>().add(
                                         AddStudentFormEvent.genderChanged(
                                             value ?? Gender.empty),
@@ -330,8 +331,7 @@ class AddStudentFormPage extends StatelessWidget
                                     autovalidateMode:
                                     AutovalidateMode.onUserInteraction,
                                     validator: (value) =>
-                                        validateGrade(
-                                            value, S.current.gradeError),
+                                        state.validationManager.validateField('grade', value?.label),
                                     items: state.listOfGrades
                                         .map((item) =>
                                         DropdownMenuItem<Grade>(
@@ -348,6 +348,7 @@ class AddStudentFormPage extends StatelessWidget
                                     ),
                                     onChanged: (value) {
                                       if (value != null) {
+                                        state.validationManager.clearFieldError('grade');
                                         context.read<AddStudentFormBloc>().add(
                                             AddStudentFormEvent.gradeChanged(
                                                 value));
@@ -404,25 +405,14 @@ class AddStudentFormPage extends StatelessWidget
                                 AddressFieldsWidget<AddStudentFormBloc,
                                     AddStudentFormState>(
                                   state: state,
-                                  addressLine1Value:
-                                  state.studentInfo.address?.addressLine1 ??
-                                      '',
-                                  addressLine2Value:
-                                  state.studentInfo.address?.addressLine2 ??
-                                      '',
-                                  areaValue:
-                                  state.studentInfo.address?.area ?? '',
-                                  cityValue:
-                                  state.studentInfo.address?.city ?? '',
-                                  stateValue:
-                                  state.studentInfo.address?.state ?? '',
-                                  countryValue:
-                                  state.studentInfo.address?.country ?? '',
-                                  pinCodeValue:
-                                  state.studentInfo.address?.pinCode ?? '',
+                                  addressLine1Controller: state.controllers['addressLine1'],
+                                  addressLine2Controller: state.controllers['addressLine2'],
+                                  areaController: state.controllers['area'],
+                                  cityController: state.controllers['city'],
+                                  stateController: state.controllers['state'],
+                                  countryController: state.controllers['country'],
+                                  pinCodeController: state.controllers['pinCode'],
                                   onAddressChanged: (tuple) {
-                                    // final updatedAddress =
-                                    //     state.driverInfo.copyWith(address: tuple?.item0);
                                     if (tuple != null) {
                                       context.read<AddStudentFormBloc>().add(
                                           AddStudentFormEvent.addressChanged(
@@ -434,6 +424,48 @@ class AddStudentFormPage extends StatelessWidget
                                           AddStudentFormEvent.longitudeChanged(
                                               tuple.item1.longitude));
                                     }
+                                  },
+                                  onAddressLine1Changed: (value) {
+                                    state.validationManager.clearFieldError('addressLine1');
+                                    context.read<AddStudentFormBloc>().add(
+                                        AddStudentFormEvent.addressLine1Changed(
+                                            value ?? ''));
+                                  },
+                                  onAddressLine2Changed: (value) {
+                                    state.validationManager.clearFieldError('addressLine2');
+                                    context.read<AddStudentFormBloc>().add(
+                                        AddStudentFormEvent.addressLine2Changed(
+                                            value ?? ''));
+                                  },
+                                  onAreaChanged: (value) {
+                                    state.validationManager.clearFieldError('area');
+                                    context.read<AddStudentFormBloc>().add(
+                                        AddStudentFormEvent.areaChanged(
+                                            value ?? ''));
+                                  },
+                                  onCityChanged: (value) {
+                                    state.validationManager.clearFieldError('city');
+                                    context.read<AddStudentFormBloc>().add(
+                                        AddStudentFormEvent.cityChanged(
+                                            value ?? ''));
+                                  },
+                                  onStateChanged: (value) {
+                                    state.validationManager.clearFieldError('state');
+                                    context.read<AddStudentFormBloc>().add(
+                                        AddStudentFormEvent.stateChanged(
+                                            value ?? ''));
+                                  },
+                                  onCountryChanged: (value) {
+                                    state.validationManager.clearFieldError('country');
+                                    context.read<AddStudentFormBloc>().add(
+                                        AddStudentFormEvent.countryChanged(
+                                            value ?? ''));
+                                  },
+                                  onPinCodeChanged: (value) {
+                                    state.validationManager.clearFieldError('pinCode');
+                                    context.read<AddStudentFormBloc>().add(
+                                        AddStudentFormEvent.pincodeChanged(
+                                            value ?? ''));
                                   },
                                 ),
                               ],

@@ -13,6 +13,13 @@ sealed class AddDriverFormEvent with _$AddDriverFormEvent {
   const factory AddDriverFormEvent.aadharNumberChanged(String value) = _AadharNumberChanged;
   const factory AddDriverFormEvent.panNumberChanged(String value) = _PanNumberChanged;
   const factory AddDriverFormEvent.licenseValidityUptoChanged(DateTime value) = _LicenseValidityUptoChanged;
+  const factory AddDriverFormEvent.addressLine1Changed(String value) = _AddressLine1Changed;
+  const factory AddDriverFormEvent.addressLine2Changed(String value) = _AddressLine2Changed;
+  const factory AddDriverFormEvent.areaChanged(String value) = _AreaChanged;
+  const factory AddDriverFormEvent.cityChanged(String value) = _CityChanged;
+  const factory AddDriverFormEvent.stateChanged(String value) = _StateChanged;
+  const factory AddDriverFormEvent.countryChanged(String value) = _CountryChanged;
+  const factory AddDriverFormEvent.pinCodeChanged(String value) = _PinCodeChanged;
   const factory AddDriverFormEvent.addressChanged(Address address) = _AddressChanged;
   const factory AddDriverFormEvent.submitted(Driver driver) = _Submitted;
   const factory AddDriverFormEvent.updateDriver(Driver driver) = _UpdateDriver;

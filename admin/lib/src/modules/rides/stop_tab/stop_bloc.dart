@@ -33,7 +33,7 @@ class StopBloc extends Bloc<StopEvent, StopState> with LogMixin {
     // Group students by their tripStopId for quick lookup
     final studentsByStopId = <int, List<RideStudent>>{};
     for (var student in e.students) {
-      studentsByStopId.putIfAbsent(student.tripStopId ?? 0, () => []).add(student);
+      studentsByStopId.putIfAbsent(student.tripStop?.id ?? 0, () => []).add(student);
     }
 
     // Update stops with their respective students

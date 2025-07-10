@@ -19,6 +19,8 @@ sealed class AddStudentFormEvent with _$AddStudentFormEvent {
   // const factory AddStudentFormEvent.motherNameChanged(String value) = _MotherNameChanged;
   // const factory AddStudentFormEvent.motherPhoneChanged(PhoneNumber? value) = _MotherPhoneChanged;
   // const factory AddStudentFormEvent.motherEmailChanged(String value) = _MotherEmailChanged;
+  const factory AddStudentFormEvent.addressLine1Changed(String value) = _AddressLine1Changed;
+  const factory AddStudentFormEvent.addressLine2Changed(String value) = _AddressLine2Changed;
   const factory AddStudentFormEvent.pincodeChanged(String value) = _PincodeChanged;
   const factory AddStudentFormEvent.areaChanged(String value) = _AreaChanged;
   const factory AddStudentFormEvent.cityChanged(String value) = _CityChanged;

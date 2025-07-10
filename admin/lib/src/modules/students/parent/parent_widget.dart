@@ -44,6 +44,7 @@ class ParentWidget extends StatelessWidget
                 placeholder: "Enter $parentLabel's First Name",
                 onChanged: (value) {
                   logD("Value: $value");
+                  state.validationManager.clearFieldError('firstName');
                   context.read<ParentBloc>().add(
                         ParentEvent.firstNameChanged(value ?? ""),
                       );
@@ -52,11 +53,12 @@ class ParentWidget extends StatelessWidget
                 // value: state.parentInfo.firstName,
                 validator: (value) => isOptional
                     ? null
-                    : state.validationManager.validateField('firstName', value)  ), //validateIsEmpty(value, "$parentLabel First Name")
+                    : state.validationManager.validateField('firstName', value)),
             TextFieldWithLabel(
                 label: "$parentLabel Last Name",
                 placeholder: "Enter $parentLabel's Last Name",
                 onChanged: (value) {
+                  state.validationManager.clearFieldError('lastName');
                   context.read<ParentBloc>().add(
                         ParentEvent.lastNameChanged(value ?? ""),
                       );
@@ -65,7 +67,7 @@ class ParentWidget extends StatelessWidget
                 controller: state.controllers['lastName'],
                 validator: (value) => isOptional
                     ? null
-                    : validateIsEmpty(value, "$parentLabel Last Name")),
+                    : state.validationManager.validateField('lastName', value)),
             PhoneNumberTextField(
               label: "$parentLabel Phone",
               placeholder: "Enter $parentLabel's Phone",
@@ -74,8 +76,9 @@ class ParentWidget extends StatelessWidget
               controller: state.phoneController,
               validator: (value) => isOptional
                   ? null
-                  : validateIsEmpty(value?.nsn, "$parentLabel Name"),
+                  : state.validationManager.validateField('phoneNumber', value?.nsn),
               onChanged: (value) {
+                state.validationManager.clearFieldError('phoneNumber');
                 state.phoneController.value = value ??
                     PhoneNumber(isoCode: IsoCode.IN, nsn: "");
                 context.read<ParentBloc>().add(
@@ -88,6 +91,7 @@ class ParentWidget extends StatelessWidget
                 label: S.current.emailLabel,
                 placeholder: S.current.emailPlaceholder,
                 onChanged: (value) {
+                  state.validationManager.clearFieldError('email');
                   context.read<ParentBloc>().add(
                         ParentEvent.emailChanged(value ?? ""),
                       );
@@ -95,14 +99,16 @@ class ParentWidget extends StatelessWidget
                 textInputFormatter: [ LowerCaseTextFormatter(),],
                 // value: state.parentInfo.email,
                 controller: state.controllers['email'],
-                validator: isOptional ? null : validateEmail),
+                validator: (value) => isOptional
+                    ? null
+                    : state.validationManager.validateField('email', value)),
             IntrinsicWidth(
               stepWidth: intrinsicWidth,
               child: DropdownButtonFormField2<Relationship>(
                 value: state.parentInfo.relationship,
                 validator: (value) => isOptional
                     ? null
-                    : validateRelationship(value, S.current.relationship),
+                    : state.validationManager.validateField('relationship', value?.name),
                 items: [
                   DropdownMenuItem(
                       value: Relationship.empty,
@@ -127,6 +133,7 @@ class ParentWidget extends StatelessWidget
                   padding: EdgeInsets.symmetric(horizontal: 16),
                 ),
                 onChanged: (value) {
+                  state.validationManager.clearFieldError('relationship');
                   context.read<ParentBloc>().add(
                         ParentEvent.relationshipChanged(
                             value ?? Relationship.empty),

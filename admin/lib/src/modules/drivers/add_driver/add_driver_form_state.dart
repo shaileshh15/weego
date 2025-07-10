@@ -38,6 +38,14 @@ sealed class AddDriverFormState with _$AddDriverFormState {
         'panNumber': TextEditingController(),
         'licenseValidityUpto': TextEditingController(),
         'emergencyContactName': TextEditingController(),
+        // Address controllers
+        'addressLine1': TextEditingController(),
+        'addressLine2': TextEditingController(),
+        'area': TextEditingController(),
+        'city': TextEditingController(),
+        'state': TextEditingController(),
+        'country': TextEditingController(),
+        'pinCode': TextEditingController(),
       },
       validationErrors: {},
       validationManager: FormValidationManager(
@@ -90,6 +98,34 @@ sealed class AddDriverFormState with _$AddDriverFormState {
             fieldName: 'Emergency Contact Phone Number',
             isRequired: true,
             validationPattern: ValidationPattern.phone,
+          ),
+          // Address Fields
+          'addressLine1': FormFieldConfig(
+            fieldName: "Address Line 1",
+            isRequired: true,
+          ),
+          'addressLine2': FormFieldConfig(
+            fieldName: "Address Line 2",
+            isRequired: false,
+          ),
+          'area': FormFieldConfig(
+            fieldName: "Area",
+            isRequired: true,
+          ),
+          'city': FormFieldConfig(
+            fieldName: "City",
+            isRequired: true,
+            validationPattern: ValidationPattern.name,
+          ),
+          'state': FormFieldConfig(
+            fieldName: "State",
+            isRequired: true,
+            validationPattern: ValidationPattern.name,
+          ),
+          'pinCode': FormFieldConfig(
+            fieldName: "PIN Code",
+            isRequired: true,
+            validationPattern: ValidationPattern.pincode,
           ),
         },
       ),

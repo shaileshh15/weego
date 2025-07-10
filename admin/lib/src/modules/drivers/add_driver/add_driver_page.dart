@@ -392,23 +392,61 @@ class AddDriverPage extends StatelessWidget
                             AddressFieldsWidget<AddDriverFormBloc,
                                 AddDriverFormState>(
                               state: state,
-                              addressLine1Value:
-                              state.driverInfo.address?.addressLine1 ?? '',
-                              addressLine2Value:
-                              state.driverInfo.address?.addressLine2 ?? '',
-                              areaValue: state.driverInfo.address?.area ?? '',
-                              cityValue: state.driverInfo.address?.city ?? '',
-                              stateValue: state.driverInfo.address?.state ?? '',
-                              countryValue:
-                              state.driverInfo.address?.country ?? '',
-                              pinCodeValue:
-                              state.driverInfo.address?.pinCode ?? '',
+                              addressLine1Controller: state.controllers['addressLine1'],
+                              addressLine2Controller: state.controllers['addressLine2'],
+                              areaController: state.controllers['area'],
+                              cityController: state.controllers['city'],
+                              stateController: state.controllers['state'],
+                              countryController: state.controllers['country'],
+                              pinCodeController: state.controllers['pinCode'],
                               onAddressChanged: (tuple) {
                                 if (tuple != null) {
                                   context.read<AddDriverFormBloc>().add(
                                       AddDriverFormEvent.addressChanged(
                                           tuple.item0));
                                 }
+                              },
+                              onAddressLine1Changed: (value) {
+                                state.validationManager.clearFieldError('addressLine1');
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.addressLine1Changed(
+                                        value ?? ''));
+                              },
+                              onAddressLine2Changed: (value) {
+                                state.validationManager.clearFieldError('addressLine2');
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.addressLine2Changed(
+                                        value ?? ''));
+                              },
+                              onAreaChanged: (value) {
+                                state.validationManager.clearFieldError('area');
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.areaChanged(
+                                        value ?? ''));
+                              },
+                              onCityChanged: (value) {
+                                state.validationManager.clearFieldError('city');
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.cityChanged(
+                                        value ?? ''));
+                              },
+                              onStateChanged: (value) {
+                                state.validationManager.clearFieldError('state');
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.stateChanged(
+                                        value ?? ''));
+                              },
+                              onCountryChanged: (value) {
+                                state.validationManager.clearFieldError('country');
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.countryChanged(
+                                        value ?? ''));
+                              },
+                              onPinCodeChanged: (value) {
+                                state.validationManager.clearFieldError('pinCode');
+                                context.read<AddDriverFormBloc>().add(
+                                    AddDriverFormEvent.pinCodeChanged(
+                                        value ?? ''));
                               },
                             ),
                           ],

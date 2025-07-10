@@ -15,6 +15,8 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget
     with LogMixin {
   final S state;
   final Function(Tuple2<Address, LatLng>?)? onAddressChanged;
+  final Function(String?)? onAddressLine1Changed;
+  final Function(String?)? onAddressLine2Changed;
   final Function(String?)? onAreaChanged;
   final Function(String?)? onCityChanged;
   final Function(String?)? onStateChanged;
@@ -28,6 +30,13 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget
   final String countryValue;
   final String pinCodeValue;
   final String keyPrefix;
+  final TextEditingController? addressLine1Controller;
+  final TextEditingController? addressLine2Controller;
+  final TextEditingController? areaController;
+  final TextEditingController? cityController;
+  final TextEditingController? stateController;
+  final TextEditingController? countryController;
+  final TextEditingController? pinCodeController;
 
   AddressFieldsWidget({
     super.key,
@@ -45,7 +54,16 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget
     this.stateValue = '',
     this.countryValue = '',
     this.pinCodeValue = '',
-    this.keyPrefix = '',
+    this.keyPrefix = '', 
+    this.onAddressLine1Changed, 
+    this.onAddressLine2Changed,
+    this.addressLine1Controller,
+    this.addressLine2Controller,
+    this.areaController,
+    this.cityController,
+    this.stateController,
+    this.countryController,
+    this.pinCodeController,
   });
 
   // Define your validation configuration
@@ -98,63 +116,69 @@ class AddressFieldsWidget<B extends BlocBase<S>, S> extends StatelessWidget
           onPostfixIconTap: () async => selectAddress(context),
           label: 'Address',
           placeholder: 'Enter Address',
-          value: addressLine1Value,
+          controller: addressLine1Controller,
           autoValidateMode: AutovalidateMode.onUserInteraction,
+          onChanged: onAddressLine1Changed,
           validator: (value) =>
               _validationManager.validateField('addressLine1', value),
-          // Add the keyPrefix to make each key unique across widget instances
-          key: ValueKey('${keyPrefix}addressLine1${addressLine1Value.isEmpty ? '' : '_$addressLine1Value'}'),
+          key: ValueKey('${keyPrefix}addressLine1'),
         ),
         TextFieldWithLabel(
           label: 'Address Line 2',
           placeholder: 'Enter Address Line 2',
-          value: addressLine2Value,
+          controller: addressLine2Controller,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) =>
               _validationManager.validateField('addressLine2', value),
-          key: ValueKey('${keyPrefix}addressLine2${addressLine2Value.isEmpty ? '' : '_$addressLine2Value'}'),
+          onChanged: onAddressLine2Changed,
+          key: ValueKey('${keyPrefix}addressLine2'),
         ),
         // Update all other TextFieldWithLabel widgets similarly
         TextFieldWithLabel(
           label: 'Area',
           placeholder: 'Enter Area',
-          value: areaValue,
+          controller: areaController,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) => _validationManager.validateField('area', value),
-          key: ValueKey('${keyPrefix}area${areaValue.isEmpty ? '' : '_$areaValue'}'),
+          onChanged: onAreaChanged,
+          key: ValueKey('${keyPrefix}area'),
         ),
         TextFieldWithLabel(
           label: 'City',
           placeholder: 'Enter City',
-          value: cityValue,
+          controller: cityController,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) => _validationManager.validateField('city', value),
-          key: ValueKey('${keyPrefix}city${cityValue.isEmpty ? '' : '_$cityValue'}'),
+          onChanged: onCityChanged,
+          key: ValueKey('${keyPrefix}city'),
         ),
         TextFieldWithLabel(
           label: 'State',
           placeholder: 'Enter State',
-          value: stateValue,
+          controller: stateController,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) => _validationManager.validateField('state', value),
-          key: ValueKey('${keyPrefix}state${stateValue.isEmpty ? '' : '_$stateValue'}'),
+          onChanged: onStateChanged,
+          key: ValueKey('${keyPrefix}state'),
         ),
         TextFieldWithLabel(
           label: 'Country',
           placeholder: 'Enter Country',
-          value: countryValue,
+          controller: countryController,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) => _validationManager.validateField('country', value),
-          key: ValueKey('${keyPrefix}country${countryValue.isEmpty ? '' : '_$countryValue'}'),
+          onChanged: onCountryChanged,
+          key: ValueKey('${keyPrefix}country'),
         ),
         TextFieldWithLabel(
           label: 'Pin Code',
           placeholder: 'Enter Pin Code',
-          value: pinCodeValue,
+          controller: pinCodeController,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) => _validationManager.validateField('pinCode', value),
-          key: ValueKey('${keyPrefix}pinCode${pinCodeValue.isEmpty ? '' : '_$pinCodeValue'}'),
+          key: ValueKey('${keyPrefix}pinCode'),
           keyboardType: TextInputType.number,
+          onChanged: onPinCodeChanged,
         ),
       ],
     );

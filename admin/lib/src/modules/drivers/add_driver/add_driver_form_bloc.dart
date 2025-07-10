@@ -86,6 +86,20 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
           emit(state.copyWith(
               driverInfo:
                   state.driverInfo.copyWith(licenseValidityUpto: value)));
+        case _AddressLine1Changed(value: final value):
+          _onAddressLine1Changed(value, emit);
+        case _AddressLine2Changed(value: final value):
+          _onAddressLine2Changed(value, emit);
+        case _AreaChanged(value: final value):
+          _onAreaChanged(value, emit);
+        case _CityChanged(value: final value):
+          _onCityChanged(value, emit);
+        case _StateChanged(value: final value):
+          _onStateChanged(value, emit);
+        case _CountryChanged(value: final value):
+          _onCountryChanged(value, emit);
+        case _PinCodeChanged(value: final value):
+          _onPinCodeChanged(value, emit);
         case _EmergencyContactNameChanged(value: final value):
           emit(state.copyWith(
               driverInfo:
@@ -106,9 +120,8 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
     Address address,
     Emitter<AddDriverFormState> emit,
   ) {
-    if (state.driverInfo.address == null) {
-      final newAddress = state.driverInfo.copyWith(
-          address: Address(
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(
         addressLine1: address.addressLine1,
         addressLine2: address.addressLine2,
         area: address.area,
@@ -116,24 +129,146 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
         state: address.state,
         city: address.city,
         country: address.country,
-      ));
-      emit(state.copyWith(
-        driverInfo: newAddress,
-      ));
-    } else {
-      emit(state.copyWith(
-          driverInfo: state.driverInfo.copyWith(
-        address: state.driverInfo.address?.copyWith(
-          addressLine1: address.addressLine1,
-          addressLine2: address.addressLine2,
-          area: address.area,
-          pinCode: address.pinCode,
-          state: address.state,
-          city: address.city,
-          country: address.country,
-        ),
-      )));
+      ) ?? Address(
+        addressLine1: address.addressLine1,
+        addressLine2: address.addressLine2,
+        area: address.area,
+        pinCode: address.pinCode,
+        state: address.state,
+        city: address.city,
+        country: address.country,
+      ),
+    );
+
+    // Update all address controllers
+    state.controllers['addressLine1']?.text = address.addressLine1 ?? '';
+    state.controllers['addressLine2']?.text = address.addressLine2 ?? '';
+    state.controllers['area']?.text = address.area ?? '';
+    state.controllers['city']?.text = address.city ?? '';
+    state.controllers['state']?.text = address.state ?? '';
+    state.controllers['country']?.text = address.country ?? '';
+    state.controllers['pinCode']?.text = address.pinCode ?? '';
+
+    emit(state.copyWith(driverInfo: updatedDriver));
+  }
+
+  _onAddressLine1Changed(String value, Emitter<AddDriverFormState> emit) {
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(addressLine1: value) ??
+          Address(addressLine1: value),
+    );
+    
+    // Update controller without triggering onChange
+    if (state.controllers['addressLine1']?.text != value) {
+      state.controllers['addressLine1']?.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
     }
+    
+    emit(state.copyWith(driverInfo: updatedDriver));
+  }
+
+  _onAddressLine2Changed(String value, Emitter<AddDriverFormState> emit) {
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(addressLine2: value) ??
+          Address(addressLine2: value),
+    );
+    
+    // Update controller without triggering onChange
+    if (state.controllers['addressLine2']?.text != value) {
+      state.controllers['addressLine2']?.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    
+    emit(state.copyWith(driverInfo: updatedDriver));
+  }
+
+  _onAreaChanged(String value, Emitter<AddDriverFormState> emit) {
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(area: value) ??
+          Address(area: value),
+    );
+    
+    // Update controller without triggering onChange
+    if (state.controllers['area']?.text != value) {
+      state.controllers['area']?.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    
+    emit(state.copyWith(driverInfo: updatedDriver));
+  }
+
+  _onCityChanged(String value, Emitter<AddDriverFormState> emit) {
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(city: value) ??
+          Address(city: value),
+    );
+    
+    // Update controller without triggering onChange
+    if (state.controllers['city']?.text != value) {
+      state.controllers['city']?.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    
+    emit(state.copyWith(driverInfo: updatedDriver));
+  }
+
+  _onStateChanged(String value, Emitter<AddDriverFormState> emit) {
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(state: value) ??
+          Address(state: value),
+    );
+    
+    // Update controller without triggering onChange
+    if (state.controllers['state']?.text != value) {
+      state.controllers['state']?.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    
+    emit(state.copyWith(driverInfo: updatedDriver));
+  }
+
+  _onCountryChanged(String value, Emitter<AddDriverFormState> emit) {
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(country: value) ??
+          Address(country: value),
+    );
+    
+    // Update controller without triggering onChange
+    if (state.controllers['country']?.text != value) {
+      state.controllers['country']?.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    
+    emit(state.copyWith(driverInfo: updatedDriver));
+  }
+
+  _onPinCodeChanged(String value, Emitter<AddDriverFormState> emit) {
+    final updatedDriver = state.driverInfo.copyWith(
+      address: state.driverInfo.address?.copyWith(pinCode: value) ??
+          Address(pinCode: value),
+    );
+    
+    // Update controller without triggering onChange
+    if (state.controllers['pinCode']?.text != value) {
+      state.controllers['pinCode']?.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    
+    emit(state.copyWith(driverInfo: updatedDriver));
   }
 
   _onSubmitted(_Submitted event, Emitter<AddDriverFormState> emit) async {
@@ -233,8 +368,15 @@ class AddDriverFormBloc extends Bloc<AddDriverFormEvent, AddDriverFormState>
               'licenseValidityUpto': TextEditingController(
                   text: driver.licenseValidityUpto
                       ?.format(DateTimeFormatConstants.appServerRequest)),
-              // 'address': TextEditingController(
-              //     text: driver.address?.fullAddress ?? ''),
+              'emergencyContactName': TextEditingController(text: driver.emergencyContactName),
+              // Address controllers
+              'addressLine1': TextEditingController(text: driver.address?.addressLine1 ?? ''),
+              'addressLine2': TextEditingController(text: driver.address?.addressLine2 ?? ''),
+              'area': TextEditingController(text: driver.address?.area ?? ''),
+              'city': TextEditingController(text: driver.address?.city ?? ''),
+              'state': TextEditingController(text: driver.address?.state ?? ''),
+              'country': TextEditingController(text: driver.address?.country ?? ''),
+              'pinCode': TextEditingController(text: driver.address?.pinCode ?? ''),
             }));
       },
       doOnError: (e) async {

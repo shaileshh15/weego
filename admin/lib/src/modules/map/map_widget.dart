@@ -24,8 +24,7 @@ class MapWithRoutesWidget extends StatelessWidget {
           return Scaffold(
             body: GoogleMap(
               initialCameraPosition: CameraPosition(
-                target: LatLng(double.parse(stops.first.latitude),
-                    double.parse(stops.first.longitude)),
+                target: LatLng(stops.first.latitude, stops.first.longitude),
                 zoom: 12,
               ),
               myLocationEnabled: true,

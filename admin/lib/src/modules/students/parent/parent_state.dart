@@ -29,15 +29,18 @@ sealed class ParentState with _$ParentState {
             validationPattern: ValidationPattern.name,
           ),
           'phoneNumber': FormFieldConfig(
-            fieldName: 'Driver Phone',
+            fieldName: 'Phone Number',
             isRequired: true,
             validationPattern: ValidationPattern.phone,
           ),
-          'admissionNo': FormFieldConfig(
-            fieldName: "admissionNo",
+          'email': FormFieldConfig(
+            fieldName: S.current.email,
             isRequired: true,
-            validationPattern:
-                ValidationPattern.alphaNumericWithSpecialCharacters,
+            validationPattern: ValidationPattern.email,
+          ),
+          'relationship': FormFieldConfig(
+            fieldName: 'Relationship',
+            isRequired: true,
           ),
         },
       ));

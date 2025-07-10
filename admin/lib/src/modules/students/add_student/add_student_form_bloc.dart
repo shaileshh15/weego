@@ -38,6 +38,10 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
           await _onGenderChanged(event, emit);
         case _GradeChanged _:
           await _onGradeChanged(event, emit);
+        case _AddressLine1Changed _:
+          await _onAddressLine1Changed(event, emit);
+        case _AddressLine2Changed _:
+          await _onAddressLine2Changed(event, emit);
         case _PincodeChanged _:
           await _onPincodeChanged(event, emit);
         case _AreaChanged _:
@@ -175,13 +179,70 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     ));
   }
 
+  _onAddressLine1Changed(
+    _AddressLine1Changed event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    logD("On Address line 1 Changed: ${event.value}");
+    final updateStudent = state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(addressLine1: event.value) ??
+            Address(addressLine1: event.value));
+    final errors = _validateStudent(updateStudent);
+    
+    // Update controller without triggering onChange
+    if (state.controllers['addressLine1']?.text != event.value) {
+      state.controllers['addressLine1']?.value = TextEditingValue(
+        text: event.value,
+        selection: TextSelection.collapsed(offset: event.value.length),
+      );
+    }
+    
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
+  _onAddressLine2Changed(
+    _AddressLine2Changed event,
+    Emitter<AddStudentFormState> emit,
+  ) {
+    final updateStudent = state.studentInfo.copyWith(
+        address: state.studentInfo.address?.copyWith(addressLine2: event.value) ??
+            Address(addressLine2: event.value));
+    final errors = _validateStudent(updateStudent);
+    
+    // Update controller without triggering onChange
+    if (state.controllers['addressLine2']?.text != event.value) {
+      state.controllers['addressLine2']?.value = TextEditingValue(
+        text: event.value,
+        selection: TextSelection.collapsed(offset: event.value.length),
+      );
+    }
+    
+    emit(state.copyWith(
+      studentInfo: updateStudent,
+      fieldErrors: errors,
+    ));
+  }
+
   _onPincodeChanged(
     _PincodeChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
     final updateStudent = state.studentInfo.copyWith(
-        address: state.studentInfo.address?.copyWith(pinCode: event.value));
-    final errors = _validateStudent(state.studentInfo);
+        address: state.studentInfo.address?.copyWith(pinCode: event.value) ??
+            Address(pinCode: event.value));
+    final errors = _validateStudent(updateStudent);
+    
+    // Update controller without triggering onChange
+    if (state.controllers['pinCode']?.text != event.value) {
+      state.controllers['pinCode']?.value = TextEditingValue(
+        text: event.value,
+        selection: TextSelection.collapsed(offset: event.value.length),
+      );
+    }
+    
     emit(state.copyWith(
       studentInfo: updateStudent,
       fieldErrors: errors,
@@ -193,8 +254,18 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     Emitter<AddStudentFormState> emit,
   ) {
     final updateStudent = state.studentInfo.copyWith(
-        address: state.studentInfo.address?.copyWith(area: event.value));
-    final errors = _validateStudent(state.studentInfo);
+        address: state.studentInfo.address?.copyWith(area: event.value) ??
+            Address(area: event.value));
+    final errors = _validateStudent(updateStudent);
+    
+    // Update controller without triggering onChange
+    if (state.controllers['area']?.text != event.value) {
+      state.controllers['area']?.value = TextEditingValue(
+        text: event.value,
+        selection: TextSelection.collapsed(offset: event.value.length),
+      );
+    }
+    
     emit(state.copyWith(
       studentInfo: updateStudent,
       fieldErrors: errors,
@@ -206,8 +277,18 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     Emitter<AddStudentFormState> emit,
   ) {
     final updateStudent = state.studentInfo.copyWith(
-        address: state.studentInfo.address?.copyWith(city: event.value));
-    final errors = _validateStudent(state.studentInfo);
+        address: state.studentInfo.address?.copyWith(city: event.value) ??
+            Address(city: event.value));
+    final errors = _validateStudent(updateStudent);
+    
+    // Update controller without triggering onChange
+    if (state.controllers['city']?.text != event.value) {
+      state.controllers['city']?.value = TextEditingValue(
+        text: event.value,
+        selection: TextSelection.collapsed(offset: event.value.length),
+      );
+    }
+    
     emit(state.copyWith(
       studentInfo: updateStudent,
       fieldErrors: errors,
@@ -219,8 +300,18 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     Emitter<AddStudentFormState> emit,
   ) {
     final updateStudent = state.studentInfo.copyWith(
-        address: state.studentInfo.address?.copyWith(state: event.value));
-    final errors = _validateStudent(state.studentInfo);
+        address: state.studentInfo.address?.copyWith(state: event.value) ??
+            Address(state: event.value));
+    final errors = _validateStudent(updateStudent);
+    
+    // Update controller without triggering onChange
+    if (state.controllers['state']?.text != event.value) {
+      state.controllers['state']?.value = TextEditingValue(
+        text: event.value,
+        selection: TextSelection.collapsed(offset: event.value.length),
+      );
+    }
+    
     emit(state.copyWith(
       studentInfo: updateStudent,
       fieldErrors: errors,
@@ -232,8 +323,18 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     Emitter<AddStudentFormState> emit,
   ) {
     final updateStudent = state.studentInfo.copyWith(
-        address: state.studentInfo.address?.copyWith(country: event.value));
-    final errors = _validateStudent(state.studentInfo);
+        address: state.studentInfo.address?.copyWith(country: event.value) ??
+            Address(country: event.value));
+    final errors = _validateStudent(updateStudent);
+    
+    // Update controller without triggering onChange
+    if (state.controllers['country']?.text != event.value) {
+      state.controllers['country']?.value = TextEditingValue(
+        text: event.value,
+        selection: TextSelection.collapsed(offset: event.value.length),
+      );
+    }
+    
     emit(state.copyWith(
       studentInfo: updateStudent,
       fieldErrors: errors,
@@ -244,9 +345,8 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
     _AddressChanged event,
     Emitter<AddStudentFormState> emit,
   ) {
-    if (state.studentInfo.address == null) {
-      final address = state.studentInfo.copyWith(
-          address: Address(
+    final updatedStudent = state.studentInfo.copyWith(
+      address: state.studentInfo.address?.copyWith(
         addressLine1: event.value.addressLine1,
         addressLine2: event.value.addressLine2,
         area: event.value.area,
@@ -254,24 +354,29 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
         state: event.value.state,
         city: event.value.city,
         country: event.value.country,
-      ));
-      emit(state.copyWith(
-        studentInfo: address,
-      ));
-    } else {
-      emit(state.copyWith(
-          studentInfo: state.studentInfo.copyWith(
-        address: state.studentInfo.address?.copyWith(
-          addressLine1: event.value.addressLine1,
-          addressLine2: event.value.addressLine2,
-          area: event.value.area,
-          pinCode: event.value.pinCode,
-          state: event.value.state,
-          city: event.value.city,
-          country: event.value.country,
-        ),
-      )));
-    }
+      ) ?? Address(
+        addressLine1: event.value.addressLine1,
+        addressLine2: event.value.addressLine2,
+        area: event.value.area,
+        pinCode: event.value.pinCode,
+        state: event.value.state,
+        city: event.value.city,
+        country: event.value.country,
+      ),
+    );
+
+    // Update all address controllers
+    state.controllers['addressLine1']?.text = event.value.addressLine1 ?? '';
+    state.controllers['addressLine2']?.text = event.value.addressLine2 ?? '';
+    state.controllers['area']?.text = event.value.area ?? '';
+    state.controllers['city']?.text = event.value.city ?? '';
+    state.controllers['state']?.text = event.value.state ?? '';
+    state.controllers['country']?.text = event.value.country ?? '';
+    state.controllers['pinCode']?.text = event.value.pinCode ?? '';
+
+    emit(state.copyWith(
+      studentInfo: updatedStudent,
+    ));
   }
 
   _onStudentImageChanged(
@@ -297,11 +402,22 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
         ));
       },
       doOnError: (e) async {
-        emit(state.copyWith(
+        logE("Error in AddStudentFormBloc: ${e.toString()}");
+        final serverError = exceptionMessageMapper.getErrorMap(e);
+        logE("Error Map: $serverError");
+        if (serverError != null && serverError.errorArray != null) {
+          // Process server validation errors
+          state.validationManager
+              .updateServerErrors(serverError.errorArray ?? {});
+          emit(state.copyWith(
             isSubmitting: false,
-            errorMessage: some(exceptionMessageMapper.map(e)
-                // errorMessage: some(e.toString()),
-                )));
+            errorMessage: some("Please correct the errors in the form"),
+          ));
+        } else {
+          emit(state.copyWith(
+              isSubmitting: false,
+              errorMessage: some(exceptionMessageMapper.map(e))));
+        }
       },
     );
   }
@@ -319,11 +435,20 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
         ));
       },
       doOnError: (e) async {
-        emit(state.copyWith(
+        final serverError = exceptionMessageMapper.getErrorMap(e);
+        if (serverError != null && serverError.errorArray != null) {
+          // Process server validation errors
+          state.validationManager
+              .updateServerErrors(serverError.errorArray ?? {});
+          emit(state.copyWith(
             isSubmitting: false,
-            errorMessage: some(exceptionMessageMapper.map(e)
-                // errorMessage: some(e.toString()),
-                )));
+            errorMessage: some("Please correct the errors in the form"),
+          ));
+        } else {
+          emit(state.copyWith(
+              isSubmitting: false,
+              errorMessage: some(exceptionMessageMapper.map(e))));
+        }
       },
     );
   }
@@ -450,6 +575,13 @@ class AddStudentFormBloc extends Bloc<AddStudentFormEvent, AddStudentFormState>
             'firstName': TextEditingController(text: student.firstName),
             'lastName': TextEditingController(text: student.lastName),
             'rollNumber': TextEditingController(text: student.admissionNumber),
+            'addressLine1': TextEditingController(text: student.address?.addressLine1 ?? ''),
+            'addressLine2': TextEditingController(text: student.address?.addressLine2 ?? ''),
+            'area': TextEditingController(text: student.address?.area ?? ''),
+            'city': TextEditingController(text: student.address?.city ?? ''),
+            'state': TextEditingController(text: student.address?.state ?? ''),
+            'country': TextEditingController(text: student.address?.country ?? ''),
+            'pinCode': TextEditingController(text: student.address?.pinCode ?? ''),
           }));
     } catch (e) {
       // Handle errors

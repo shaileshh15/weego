@@ -543,7 +543,7 @@ jobs:
         with:
           appId: ${{ secrets.FIREBASE_DRIVER_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
-          groups: qa-testers,internal-team
+          groups: qa-testers
           file: ./artifacts/app-${{ needs.code_quality.outputs.environment }}-release.aab
           releaseNotes: |
             Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
@@ -561,7 +561,7 @@ jobs:
         with:
           appId: ${{ secrets.FIREBASE_DRIVER_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
-          groups: qa-testers,internal-team
+          groups: qa-testers
           file: ./artifacts/app-${{ needs.code_quality.outputs.environment }}-${{ steps.build_mode.outputs.mode }}.apk
           releaseNotes: |
             Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}

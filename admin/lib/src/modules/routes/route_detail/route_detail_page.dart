@@ -142,8 +142,8 @@ class _RouteDetailLoading extends StatelessWidget {
         (index) => Stop(
           name: "Stop ${index + 1}",
           id: index + 1,
-          latitude: "0.0",
-          longitude: "0.0",
+          latitude: 0.0,
+          longitude: 0.0,
           studentIds: List.generate(3, (i) => i),
           studentsCount: 3,
           students: List.generate(

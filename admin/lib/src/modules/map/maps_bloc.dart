@@ -38,7 +38,7 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> with LogMixin {
   void _onInitialize(_Initialize event, Emitter<MapsState> emit) async {
     add(const MapsEvent.getCurrentLocation());
     waypoints = event.stops.map((stop) {
-      return LatLng(double.parse(stop.latitude), double.parse(stop.longitude));
+      return LatLng(stop.latitude, stop.longitude);
     }).toList();
     final Set<Marker> markers = {};
 
