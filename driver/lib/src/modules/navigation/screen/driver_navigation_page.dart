@@ -60,6 +60,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   DateTime _lastMarkerUpdate = DateTime.now();
   static const Duration _markerUpdateThreshold = Duration(milliseconds: 500);
 
+  // Zoom-based marker sizing
+  double _currentZoomLevel = 15.0;
+  double _lastZoomLevel = 15.0;
+
   @override
   void initState() {
     super.initState();
@@ -67,7 +71,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   void _initializeVehicleMarker() async {
-    // Cache the default navigation marker
+    // Cache the default navigation marker with zoom-based sizing
     final defaultKey = _createMarkerCacheKey(0.0, false, 0.0);
     _markerIconCache[defaultKey] = await _createVehicleMarkerBitmap(
       heading: 0.0,
@@ -555,7 +559,15 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       buildingsEnabled: true,
       mapType: gmaps.MapType.normal,
       onCameraMove: (gmaps.CameraPosition position) {
-        // Allow manual camera movement but don't interfere with navigation
+        // Track zoom level changes for marker sizing
+        _currentZoomLevel = position.zoom;
+      },
+      onCameraIdle: () {
+        // Update markers if zoom level changed significantly
+        if ((_currentZoomLevel - _lastZoomLevel).abs() > 0.5) {
+          _lastZoomLevel = _currentZoomLevel;
+          _updateMarkersForZoomChange();
+        }
       },
     );
   }
@@ -889,7 +901,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     gmaps.BitmapDescriptor? markerIcon = _markerIconCache[markerKey];
 
     if (markerIcon == null) {
-      // Create and cache new marker icon
+      // Create and cache new marker icon with zoom-based sizing
       markerIcon = await _createVehicleMarkerBitmap(
         heading: heading,
         isMoving: isMoving,
@@ -939,7 +951,44 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         : speed < 10
             ? 'slow'
             : 'fast';
-    return 'nav_${roundedHeading}_$speedCategory';
+    // Include zoom level in cache key
+    final zoomCategory = _getZoomCategory(_currentZoomLevel);
+    return 'nav_${roundedHeading}_${speedCategory}_$zoomCategory';
+  }
+
+  /// Calculate marker size based on zoom level
+  double _calculateMarkerSize(double zoomLevel) {
+    // Base size: 160px at zoom level 15
+    const double baseSize = 160.0;
+    const double baseZoom = 15.0;
+    
+    // Scale factor based on zoom level
+    // Zoom 10 = 80px, Zoom 15 = 160px, Zoom 20 = 240px
+    final scaleFactor = (zoomLevel - baseZoom) * 0.2 + 1.0;
+    final size = baseSize * scaleFactor;
+    
+    // Clamp size between 60 and 300 pixels
+    return size.clamp(60.0, 300.0);
+  }
+
+  /// Get zoom category for caching (reduces cache variations)
+  String _getZoomCategory(double zoomLevel) {
+    if (zoomLevel < 12) return 'far';
+    if (zoomLevel < 16) return 'medium';
+    if (zoomLevel < 19) return 'close';
+    return 'very_close';
+  }
+
+  /// Update markers when zoom level changes significantly
+  void _updateMarkersForZoomChange() {
+    // Clear marker cache to force recreation with new size
+    _markerIconCache.clear();
+    _markersNeedUpdate = true;
+    
+    // Re-add vehicle marker with current location if available
+    if (_lastLocation != null) {
+      _addVehicleMarkerOptimized(_lastLocation!);
+    }
   }
 
   void _addVehicleMarker(Location currentLocation) async {
@@ -1782,13 +1831,17 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     double heading = 0.0,
     bool isMoving = false,
     double speed = 0.0,
+    double? customSize,
   }) async {
+    // Calculate size based on zoom level if not provided
+    final markerSize = customSize ?? _calculateMarkerSize(_currentZoomLevel);
+    
     logD(
-        '🎨 Creating 2D circular navigation marker with heading: $heading degrees, isMoving: $isMoving, speed: ${speed.toStringAsFixed(1)}');
+        '🎨 Creating 2D circular navigation marker with heading: $heading degrees, isMoving: $isMoving, speed: ${speed.toStringAsFixed(1)}, size: ${markerSize.toStringAsFixed(1)}px');
 
     final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(pictureRecorder);
-    final Size size = const Size(160, 160);
+    final Size size = Size(markerSize, markerSize);
 
     // Draw blue circle background
     final Paint circlePaint = Paint()..color = Colors.blue;
