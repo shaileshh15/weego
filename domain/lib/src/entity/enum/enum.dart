@@ -64,6 +64,10 @@ enum NavigationManeuver {
   exit,
   continue_,
   arrive,
+  roundabout,
+  fork,
+  keepLeft,
+  keepRight,
 }
 
 enum NavigationStatus {

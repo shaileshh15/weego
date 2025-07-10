@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import '../bloc/driver_navigation_bloc.dart';
 

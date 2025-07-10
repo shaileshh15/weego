@@ -9,7 +9,7 @@ import 'package:domain/domain.dart';
 import 'package:shared/shared.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:geolocator/geolocator.dart';
-import '../bloc/driver_navigation_bloc.dart' hide NavigationManeuver;
+import '../bloc/driver_navigation_bloc.dart';
 import '../widgets/student_list_bottom_sheet.dart';
 
 @RoutePage()
@@ -821,28 +821,15 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   void _addVehicleMarkerOptimized(Location currentLocation) {
-    // Parse heading from location data
-    double heading = 0.0;
-    try {
-      heading = double.tryParse(currentLocation.heading) ?? 0.0;
-      logD('🧭 Vehicle heading: $heading degrees');
-    } catch (e) {
-      logE('Error parsing heading: $e');
+    // Get current navigation instruction from BLoC state
+    NavigationInstruction? currentInstruction;
+    final currentState = context.read<DriverNavigationBloc>().state;
+    if (currentState is Loaded) {
+      currentInstruction = currentState.currentInstruction;
     }
 
-    // If GPS heading is invalid or unavailable, calculate bearing from movement
-    if (heading < 0 || heading >= 360 || heading.isNaN || heading.isInfinite) {
-      final calculatedBearing = _calculateBearingFromMovement(currentLocation);
-      if (calculatedBearing != null) {
-        heading = calculatedBearing;
-        logD('🧭 Using calculated bearing: $heading degrees');
-      } else {
-        logD('🧭 Using default heading: 0 degrees (North)');
-        heading = 0.0;
-      }
-    } else {
-      logD('🧭 Using GPS heading: $heading degrees');
-    }
+    // Get instruction-based heading (includes GPS heading fallback)
+    double heading = _getInstructionBasedHeading(currentLocation, currentInstruction);
 
     // Fix for opposite direction issue: GPS heading needs 180° adjustment
     // This corrects the arrow to point in the actual movement direction
@@ -857,7 +844,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     _lastLocation = currentLocation;
 
     logD(
-        '✅ Vehicle marker requested with heading $heading. Total markers: ${_markers.length}');
+        '✅ Vehicle marker updated with instruction-based heading: $heading°. Total markers: ${_markers.length}');
   }
 
   double? _calculateBearingFromMovement(Location currentLocation) {
@@ -893,8 +880,15 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     final speed = double.tryParse(currentLocation.speed ?? '0') ?? 0.0;
     final isMoving = speed > 1.0; // 1 m/s = ~3.6 km/h threshold
 
+    // Get current navigation instruction for info display
+    NavigationInstruction? currentInstruction;
+    final currentState = context.read<DriverNavigationBloc>().state;
+    if (currentState is Loaded) {
+      currentInstruction = currentState.currentInstruction;
+    }
+
     logD(
-        '🚗 Creating 2D navigation marker - Speed: ${speed.toStringAsFixed(1)} m/s, Moving: $isMoving');
+        '🚗 Creating 2D navigation marker - Speed: ${speed.toStringAsFixed(1)} m/s, Moving: $isMoving, Instruction: ${currentInstruction?.instruction ?? 'None'}');
 
     // Performance optimization: Create cache key and check if marker already exists
     final markerKey = _createMarkerCacheKey(heading, isMoving, speed);
@@ -930,8 +924,9 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         icon: markerIcon,
         infoWindow: gmaps.InfoWindow(
           title: 'Your Location',
-          snippet:
-              'Heading: ${heading.toStringAsFixed(0)}° • Speed: ${speed.toStringAsFixed(1)} m/s • ${isMoving ? 'Moving' : 'Stationary'}',
+          snippet: currentInstruction != null 
+              ? 'Next: ${currentInstruction.instruction}\nHeading: ${heading.toStringAsFixed(0)}° • Speed: ${speed.toStringAsFixed(1)} m/s'
+              : 'Heading: ${heading.toStringAsFixed(0)}° • Speed: ${speed.toStringAsFixed(1)} m/s • ${isMoving ? 'Moving' : 'Stationary'}',
         ),
         anchor: const Offset(0.5, 0.5), // Center the marker
       ),
@@ -958,17 +953,17 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
   /// Calculate marker size based on zoom level
   double _calculateMarkerSize(double zoomLevel) {
-    // Base size: 160px at zoom level 15
-    const double baseSize = 160.0;
+    // Base size: 120px at zoom level 15 (reduced from 160px for smaller navigation marker)
+    const double baseSize = 120.0;
     const double baseZoom = 15.0;
     
-    // Scale factor based on zoom level
-    // Zoom 10 = 80px, Zoom 15 = 160px, Zoom 20 = 240px
+    // Scale factor based on zoom level  
+    // Zoom 10 = 60px, Zoom 15 = 120px, Zoom 20 = 180px
     final scaleFactor = (zoomLevel - baseZoom) * 0.2 + 1.0;
     final size = baseSize * scaleFactor;
     
-    // Clamp size between 60 and 300 pixels
-    return size.clamp(60.0, 300.0);
+    // Clamp size between 45 and 200 pixels (reduced from 60-300)
+    return size.clamp(45.0, 200.0);
   }
 
   /// Get zoom category for caching (reduces cache variations)
@@ -991,6 +986,107 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
+  /// Calculate bearing based on navigation instruction maneuver
+  double? _calculateBearingFromInstruction(NavigationInstruction? instruction, double? gpsHeading) {
+    if (instruction == null) return null;
+
+    // Map navigation maneuvers to bearing adjustments
+    final maneuver = instruction.maneuver;
+    final direction = instruction.direction.toLowerCase();
+    final instructionText = instruction.instruction.toLowerCase();
+    
+    logD('🧭 Processing navigation instruction: ${instruction.instruction}, maneuver: $maneuver, direction: $direction');
+
+    // Use GPS heading as base, then adjust for instruction
+    double baseHeading = gpsHeading ?? 0.0;
+    
+    // Calculate instruction bearing based on maneuver type
+    switch (maneuver) {
+      case NavigationManeuver.turnLeft:
+        // Turn left: subtract 90 degrees from current heading
+        return (baseHeading - 90 + 360) % 360;
+        
+      case NavigationManeuver.turnRight:
+        // Turn right: add 90 degrees to current heading
+        return (baseHeading + 90) % 360;
+        
+      case NavigationManeuver.uTurn:
+        // U-turn: reverse direction (add 180 degrees)
+        return (baseHeading + 180) % 360;
+        
+      case NavigationManeuver.keepLeft:
+        // Slight left: subtract 30 degrees
+        return (baseHeading - 30 + 360) % 360;
+        
+      case NavigationManeuver.keepRight:
+        // Slight right: add 30 degrees
+        return (baseHeading + 30) % 360;
+        
+      case NavigationManeuver.roundabout:
+        // Roundabout: parse instruction text for specific direction
+        if (instructionText.contains('first') || instructionText.contains('1st')) {
+          return (baseHeading + 90) % 360; // Right turn
+        } else if (instructionText.contains('second') || instructionText.contains('2nd')) {
+          return baseHeading; // Straight
+        } else if (instructionText.contains('third') || instructionText.contains('3rd')) {
+          return (baseHeading - 90 + 360) % 360; // Left turn
+        }
+        return baseHeading; // Default: maintain course
+        
+      case NavigationManeuver.merge:
+      case NavigationManeuver.fork:
+        // Parse direction from instruction text for merge/fork
+        if (direction.contains('left') || instructionText.contains('left')) {
+          return (baseHeading - 45 + 360) % 360;
+        } else if (direction.contains('right') || instructionText.contains('right')) {
+          return (baseHeading + 45) % 360;
+        }
+        return baseHeading;
+        
+      case NavigationManeuver.goStraight:
+      case NavigationManeuver.continue_:
+      case NavigationManeuver.arrive:
+      default:
+        // Continue straight: use GPS heading
+        return baseHeading;
+    }
+  }
+
+  /// Get bearing from navigation instruction with intelligent fallback
+  double _getInstructionBasedHeading(Location currentLocation, NavigationInstruction? currentInstruction) {
+    // Parse GPS heading
+    double gpsHeading = 0.0;
+    try {
+      gpsHeading = double.tryParse(currentLocation.heading) ?? 0.0;
+    } catch (e) {
+      logE('Error parsing GPS heading: $e');
+    }
+
+    // Validate GPS heading
+    if (gpsHeading < 0 || gpsHeading >= 360 || gpsHeading.isNaN || gpsHeading.isInfinite) {
+      // Calculate bearing from movement if GPS heading is invalid
+      final calculatedBearing = _calculateBearingFromMovement(currentLocation);
+      if (calculatedBearing != null) {
+        gpsHeading = calculatedBearing;
+        logD('🧭 Using calculated movement bearing: $gpsHeading degrees');
+      } else {
+        gpsHeading = 0.0;
+        logD('🧭 Using default heading: 0 degrees (North)');
+      }
+    }
+
+    // Get instruction-based bearing if available
+    final instructionBearing = _calculateBearingFromInstruction(currentInstruction, gpsHeading);
+    
+    if (instructionBearing != null) {
+      logD('🧭 Using instruction-based bearing: $instructionBearing degrees (GPS: $gpsHeading degrees)');
+      return instructionBearing;
+    } else {
+      logD('🧭 Using GPS heading: $gpsHeading degrees (no instruction adjustment)');
+      return gpsHeading;
+    }
+  }
+
   void _addVehicleMarker(Location currentLocation) async {
     // Use optimized version instead
     _addVehicleMarkerOptimized(currentLocation);
@@ -1010,7 +1106,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
           polylineId: const gmaps.PolylineId('route'),
           points: polylinePoints,
           color: Theme.of(context).primaryColor,
-          width: 5,
+          width: 8,
           patterns: [],
         ),
       );
@@ -1026,7 +1122,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       gmaps.CameraUpdate.newCameraPosition(
         gmaps.CameraPosition(
           target: gmaps.LatLng(location.latitude, location.longitude),
-          zoom: isMoving ? 19 : 17,
+          zoom: isMoving ? 20 : 21,
           // Higher zoom when moving
           //bearing: isMoving ? (speed * 10).clamp(0, 360) : 0,
           bearing: double.tryParse(location.heading) ??

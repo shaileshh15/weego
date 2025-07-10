@@ -49,21 +49,6 @@ sealed class NavigationInstruction with _$NavigationInstruction {
   }) = _NavigationInstruction;
 }
 
-enum NavigationManeuver {
-  turnLeft,
-  turnRight,
-  goStraight,
-  uTurn,
-  merge,
-  exit,
-  continue_,
-  arrive,
-  roundabout,
-  fork,
-  keepLeft,
-  keepRight,
-}
-
 enum NavigationMode {
   standard,
   navigation,
