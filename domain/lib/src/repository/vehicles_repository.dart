@@ -10,7 +10,7 @@ abstract class VehiclesRepository {
 
   Future<void> addVehicle(int? schoolId, Vehicle vehicle);
 
-  Future<void> getVehicle(int vehicleId);
+  Future<Vehicle> getVehicle(int vehicleId);
 
   Future<void> updateVehicle(Vehicle vehicle);
 

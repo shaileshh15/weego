@@ -65,6 +65,8 @@ export 'src/usecase/attendee/update_attendee_use_case.dart';
 // export 'src/usecase/drivers/get_current_driver_trips_use_case.dart';
 // export 'src/usecase/drivers/get_all_trip_for_driver_use_case.dart';
 export 'src/usecase/vehicles/add_vehicle_use_case.dart';
+export 'src/usecase/vehicles/get_vehicle_use_case.dart';
+export 'src/usecase/vehicles/delete_vehicle_use_case.dart';
 export 'src/usecase/attendee/get_attendees_use_case.dart';
 export 'src/usecase/attendee/add_attendee_use_case.dart';
 export 'src/usecase/files/file_upload_with_isolate_use_case.dart';

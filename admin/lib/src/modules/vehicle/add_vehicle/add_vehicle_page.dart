@@ -17,140 +17,190 @@ import 'add_vehicle_bloc.dart';
 class AddVehiclePage extends StatelessWidget
     with LogMixin
     implements AutoRouteWrapper {
-  const AddVehiclePage({super.key});
+  AddVehiclePage({super.key, this.vehicle});
+
+  Vehicle? vehicle;
 
   @override
   Widget build(BuildContext context) {
-    return const VehicleFormView();
+    return VehicleFormView(vehicle: vehicle);
   }
 
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider(
       create: (context) => GetIt.instance.get<AddVehicleBloc>(param1: null)
-        ..add(AddVehicleEvent.started()),
+        ..add(vehicle != null
+            ? AddVehicleEvent.loadVehicle(vehicle!)
+            : AddVehicleEvent.started()),
       child: this, // this as the child Important!
     );
   }
 }
 
 class VehicleFormView extends StatelessWidget {
-  const VehicleFormView({super.key});
+  VehicleFormView({super.key, this.vehicle});
+
+  Vehicle? vehicle;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<AddVehicleBloc, AddVehicleState>(
+      body: BlocConsumer<AddVehicleBloc, AddVehicleState>(
+        listener: (context, state) {
+          if (state.errorMessage.isNotEmpty == true) {
+            errorToast(context,
+                errorTitle: "Error", errorDescription: state.errorMessage);
+          }
+          if (state.isSuccess) {
+            successToast(context,
+                title: "",
+                description: vehicle != null
+                    ? "Vehicle information updated successfully"
+                    : "Vehicle information saved successfully");
+            context.router.back();
+          }
+        },
+        buildWhen: (previous, current) =>
+            previous.isSubmitting != current.isSubmitting ||
+            previous.isLoading != current.isLoading ||
+            previous.isSuccess != current.isSuccess ||
+            previous.vehicle != current.vehicle ||
+            previous.vehicle.id != current.vehicle.id,
         builder: (context, state) {
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Image and title section
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(75),
-                      child: Assets.images.bus.image(
-                        width: 150,
-                        height: 150,
-                        fit: BoxFit.cover,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Image and title section
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(75),
+                        child: Assets.images.bus.image(
+                          width: 150,
+                          height: 150,
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Vehicle Information',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          // Start of form fields in responsive layout
-                          FormFieldsSection(),
-                          const SizedBox(height: 24),
-                          // Bus Documents section
-                          const Text(
-                            'Bus Documents',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          FileUploadModule(
-                            uploadEndpoint: "",
-                            title: 'Upload Bus Documents',
-                            onFileUploaded: (url) {
-                              context
-                                  .read<AddVehicleBloc>()
-                                  .add(AddVehicleEvent.imageUploaded(url));
-                            },
-                            currentImageUrl: state.vehicle.imageUrl,
-                            //isUploading: false,
-                          ),
-
-                          const SizedBox(height: 24),
-
-                          // Buttons
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              OutlinedButton(
-                                onPressed: () {
-                                  // Handle cancel
-                                  Navigator.of(context).pop();
-                                },
-                                child: const Text('Cancel'),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Vehicle Information',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
                               ),
-                              const SizedBox(width: 16),
-                              ElevatedButton(
-                                onPressed: state.isSubmitting
-                                    ? null
-                                    : () {
-                                        context.read<AddVehicleBloc>().add(
-                                            const AddVehicleEvent.submitted());
-                                      },
-                                child: state.isSubmitting
-                                    ? const SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                  Colors.white),
+                            ),
+                            const SizedBox(height: 8),
+                            // Start of form fields in responsive layout
+                            FormFieldsSection(),
+                            const SizedBox(height: 24),
+                            // Bus Documents section
+                            const Text(
+                              'Bus Documents',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            FileUploadModule(
+                              uploadEndpoint: "/api/upload",
+                              method: "POST",
+                              schoolId: 1,
+                              // You might want to get this from state
+                              title: 'Upload Bus Documents',
+                              allowedExtensions: const [
+                                'jpg',
+                                'jpeg',
+                                'png',
+                                'pdf',
+                                'doc',
+                                'docx'
+                              ],
+                              maxFileSizeInMB: 10,
+                              allowMultiple: true,
+                              maxFiles: 5,
+                              onFilesUploaded: (urls) {
+                                // Handle multiple uploaded files
+                                if (urls.isNotEmpty) {
+                                  context.read<AddVehicleBloc>().add(
+                                      AddVehicleEvent.imageUploaded(
+                                          urls.first));
+                                }
+                              },
+                              currentFileUrls: state.vehicle.imageUrl != null &&
+                                      state.vehicle.imageUrl!.isNotEmpty
+                                  ? [state.vehicle.imageUrl!]
+                                  : null,
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Buttons
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                OutlinedButton(
+                                  onPressed: () {
+                                    // Handle cancel
+                                    context.router.maybePop();
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
+                                const SizedBox(width: 16),
+                                ElevatedButton(
+                                  onPressed: state.isSubmitting
+                                      ? null
+                                      : () {
+                                          if (_formKey.currentState
+                                                  ?.validate() ??
+                                              false) {
+                                            context.read<AddVehicleBloc>().add(
+                                                const AddVehicleEvent
+                                                    .submitted());
+                                          } else {
+                                            errorToast(context,
+                                                errorTitle: "Error",
+                                                errorDescription:
+                                                    "Please fill all required fields.");
+                                          }
+                                        },
+                                  child: state.isSubmitting
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    Colors.white),
+                                          ),
+                                        )
+                                      : const Text(
+                                          'Save',
+                                          style: TextStyle(color: Colors.white),
                                         ),
-                                      )
-                                    : const Text(
-                                        'Save',
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                              ),
-                            ],
-                          ),
-                        ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-
-                if (state.errorMessage.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Text(
-                      state.errorMessage,
-                      style: const TextStyle(color: Colors.red),
-                    ),
+                    ],
                   ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -190,8 +240,10 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
             TextFieldWithLabel(
               label: 'License Plate',
               placeholder: 'e.g. MH 12 AB 1234',
-              errorText: state.validationErrors['numberPlate'],
+              controller: state.controllers['numberPlate'],
+              autoValidateMode: AutovalidateMode.onUserInteraction,
               textInputFormatter: [
+                UpperCaseTextFormatter(),
                 FilteringTextInputFormatter.allow(RegExp(r'[A-Z0-9 -]')),
                 LicensePlateFormatter(),
               ],
@@ -200,15 +252,21 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
                     .read<AddVehicleBloc>()
                     .add(AddVehicleEvent.numberPlateChanged(value ?? ""));
               },
-              value: state.vehicle.numberPlate,
-              //validator: (value) => validateIsEmpty(value, "Vehicle Number"),
+              validator: (value) => state.validationManager.validateField(
+                  'numberPlate', value,
+                  clearErrorOnValidation: true),
             ),
             // Bus Model & Type
             CustomDropdownButton2<VehicleType>(
               dropdownItems: VehicleType.values,
               hint: 'Select an Bus Model Or Type',
               label: 'Vehicle Type',
-              errorMessage: state.validationErrors['vehicleType'],
+              errorMessage: state.validationManager.validateField(
+                  'vehicleType',
+                  state.vehicle.vehicleType == VehicleType.none
+                      ? null
+                      : state.vehicle.vehicleType.toString(),
+                  clearErrorOnValidation: true),
               itemLabelGenerator: (item) => item.name.toTitleCase,
               // prefixIcon: const Icon(Icons.category),
               // isSearchable: true,
@@ -220,18 +278,12 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
                 }
               },
               value: state.vehicle.vehicleType,
-              // validator: (value) {
-              //   logE("value $value");
-              //   if (value == null) {
-              //     return state.validationErrors['vehicleType'];
-              //   }
-              //   return null;
-              // },
             ),
 
             TextFieldWithLabel(
               label: 'Model',
-              errorText: state.validationErrors['model'],
+              controller: state.controllers['model'],
+              autoValidateMode: AutovalidateMode.onUserInteraction,
               keyboardType: TextInputType.text,
               onChanged: (value) {
                 if (value != null) {
@@ -240,12 +292,14 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
                       .add(AddVehicleEvent.modelChanged(value));
                 }
               },
-              value: state.vehicle.model,
+              validator: (value) =>
+                  state.validationManager.validateField('model', value),
             ),
             // Seating Capacity
             TextFieldWithLabel(
               label: 'Seating Capacity',
-              errorText: state.validationErrors['capacity'],
+              controller: state.controllers['capacity'],
+              autoValidateMode: AutovalidateMode.onUserInteraction,
               keyboardType: TextInputType.number,
               textInputFormatter: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
@@ -257,53 +311,94 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
                       .add(AddVehicleEvent.capacityChanged(value));
                 }
               },
+              validator: (value) =>
+                  state.validationManager.validateField('capacity', value),
             ),
             // Assigned Driver - Search Field
 
             SizedBox(
               width: fieldWidth(context.isDesktop),
-              child: ApiSearchDropdown<Driver>(
-                label: 'Driver',
-                hint: 'Search a Driver',
-                suggestions: state.driverSuggestions,
-                isLoading: state.isSearchingDrivers,
-                //searchController: searchController,
-                displayStringForOption: (Driver driver) =>
-                    '${driver.fullName} (${driver.email})',
-                selectedItem: state.vehicle.driver,
-                onSelected: (Driver driver) {
-                  context
-                      .read<AddVehicleBloc>()
-                      .add(AddVehicleEvent.driverSelected(driver));
-                },
-                onSearchChanged: (String query) {
-                  context
-                      .read<AddVehicleBloc>()
-                      .add(AddVehicleEvent.driverSearched(query));
-                },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ApiSearchDropdown<Driver>(
+                    label: 'Driver',
+                    hint: 'Search a Driver',
+                    suggestions: state.driverSuggestions,
+                    isLoading: state.isSearchingDrivers,
+                    //searchController: searchController,
+                    displayStringForOption: (Driver driver) =>
+                        '${driver.fullName} (${driver.email})',
+                    selectedItem: state.vehicle.driver,
+                    onSelected: (Driver driver) {
+                      context
+                          .read<AddVehicleBloc>()
+                          .add(AddVehicleEvent.driverSelected(driver));
+                    },
+                    onSearchChanged: (String query) {
+                      context
+                          .read<AddVehicleBloc>()
+                          .add(AddVehicleEvent.driverSearched(query));
+                    },
+                  ),
+                  // Show validation error for driver
+                  if (state.validationManager.validateField('driverId',
+                      state.vehicle.driver?.id.toString()) != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, left: 12),
+                      child: Text(
+                        state.validationManager.validateField('driverId',
+                            state.vehicle.driver?.id.toString())!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             SizedBox(
               width: fieldWidth(context.isDesktop),
-              child: ApiSearchDropdown<Attendee>(
-                label: 'Attendee',
-                hint: 'Search a Attendee',
-                suggestions: state.attendeeSuggestions,
-                isLoading: state.isSearchingAttendees,
-                //searchController: searchController,
-                displayStringForOption: (Attendee attendee) =>
-                    '${attendee.fullName} (${attendee.email})',
-                selectedItem: state.vehicle.attendee,
-                onSelected: (Attendee attendee) {
-                  context
-                      .read<AddVehicleBloc>()
-                      .add(AddVehicleEvent.attendeeSelected(attendee));
-                },
-                onSearchChanged: (String query) {
-                  context
-                      .read<AddVehicleBloc>()
-                      .add(AddVehicleEvent.attendeeSearched(query));
-                },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ApiSearchDropdown<Attendee>(
+                    label: 'Attendee',
+                    hint: 'Search a Attendee',
+                    suggestions: state.attendeeSuggestions,
+                    isLoading: state.isSearchingAttendees,
+                    //searchController: searchController,
+                    displayStringForOption: (Attendee attendee) =>
+                        '${attendee.fullName} (${attendee.email})',
+                    selectedItem: state.vehicle.attendee,
+                    onSelected: (Attendee attendee) {
+                      context
+                          .read<AddVehicleBloc>()
+                          .add(AddVehicleEvent.attendeeSelected(attendee));
+                    },
+                    onSearchChanged: (String query) {
+                      context
+                          .read<AddVehicleBloc>()
+                          .add(AddVehicleEvent.attendeeSearched(query));
+                    },
+                  ),
+                  // Show validation error for attendee
+                  if (state.validationManager.validateField('attendeeId',
+                          state.vehicle.attendee?.id?.toString()) !=
+                      null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, left: 12),
+                      child: Text(
+                        state.validationManager.validateField('attendeeId',
+                            state.vehicle.attendee?.id?.toString())!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             // SizedBox(
@@ -374,6 +469,8 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
             TextFieldWithLabel(
               isExpanded: true,
               label: 'Parking Location (Address - GPS Mapped)',
+              controller: state.controllers['parkingLocation'],
+              autoValidateMode: AutovalidateMode.onUserInteraction,
               onChanged: (value) {
                 if (value != null) {
                   context
@@ -381,6 +478,8 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
                       .add(AddVehicleEvent.parkingLocationChanged(value));
                 }
               },
+              validator: (value) => state.validationManager
+                  .validateField('parkingLocation', value),
             ),
             // Fuel Type
             CustomDropdownButton2<FuelType>(
@@ -423,6 +522,8 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
               isExpanded: true,
               label: "Note",
               maxLines: 3,
+              controller: state.controllers['note'],
+              autoValidateMode: AutovalidateMode.onUserInteraction,
               onChanged: (value) {
                 if (value != null) {
                   context
@@ -430,6 +531,8 @@ class FormFieldsSection extends StatelessWidget with Validator, LogMixin {
                       .add(AddVehicleEvent.noteChanged(value));
                 }
               },
+              validator: (value) =>
+                  state.validationManager.validateField('note', value),
             ),
           ],
         );

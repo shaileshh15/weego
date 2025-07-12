@@ -12,4 +12,6 @@ sealed class VehicleEvent with _$VehicleEvent {
       String withDriverAttendee,
       String? sortBy,
       bool sortDescending) = _GetVehicles;
+
+  const factory VehicleEvent.deleteVehicle(int vehicleId) = _DeleteVehicle;
 }

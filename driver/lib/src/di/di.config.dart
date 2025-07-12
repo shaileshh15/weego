@@ -11,20 +11,16 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:data/data.dart' as _i437;
 import 'package:domain/domain.dart' as _i494;
-import 'package:domain/domain.dart';
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
 import '../app/base_bloc/common/common_bloc.dart' as _i649;
-import '../app/bloc/app_bloc.dart';
+import '../app/bloc/app_bloc.dart' as _i488;
 import '../helper/local_push_notification_helper.dart' as _i409;
 import '../modules/auth/registration/registration_bloc.dart' as _i653;
 import '../modules/chat/chat_bloc.dart' as _i54;
-import '../modules/dashboard/dashboard_bloc.dart';
 import '../modules/home/home_bloc.dart' as _i879;
-import '../modules/live_tracking/tracking_bloc.dart';
 import '../modules/navigation/bloc/driver_navigation_bloc.dart' as _i577;
-import '../modules/profile/profile_bloc.dart';
 import '../modules/rides/rides_bloc.dart' as _i118;
 import '../modules/splash/splash_page_bloc.dart' as _i665;
 import '../modules/trips/trip_summary_bloc.dart' as _i441;
@@ -78,13 +74,13 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i649.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));
     gh.factory<_i398.FirstTimeRouteGuard>(
         () => _i398.FirstTimeRouteGuard(gh<_i494.IsFirstTimeLaunchUseCase>()));
+    gh.lazySingleton<_i488.AppBloc>(() => _i488.AppBloc(
+          gh<_i494.GetInitialAppDataUseCase>(),
+          gh<_i494.SaveIsDarkModeUseCase>(),
+          gh<_i494.SaveLanguageCodeUseCase>(),
+        ));
     gh.factory<_i779.RouteGuard>(
         () => _i779.RouteGuard(gh<_i494.IsLoggedInUseCase>()));
-    gh.lazySingleton<AppBloc>(() => AppBloc(
-          gh<GetInitialAppDataUseCase>(),
-          gh<SaveIsDarkModeUseCase>(),
-          gh<SaveLanguageCodeUseCase>(),
-        ));
     gh.factory<TrackingBloc>(() => TrackingBloc(
           gh<StartTrackingUseCase>(),
           gh<StopTrackingUseCase>(),
@@ -93,7 +89,7 @@ extension GetItInjectableX on _i174.GetIt {
           gh<GetStopsUseCase>(),
           gh<GetDeviceLocationStreamUseCase>(),
           gh<GetCurrentLocationUseCase>(),
-          gh<_i526.NavigationInstructionService>(),
+          gh<NavigationInstructionService>(),
         ));
     gh.factory<_i441.TripSummaryBloc>(() => _i441.TripSummaryBloc(
           gh<_i494.GetCurrentDriverTripUseCase>(),

@@ -368,7 +368,7 @@ class AppApiService with LogMixin {
     );
   }
 
-  Future<DataResponse<Vehicle>> deleteVehicle(int vehicleId) async {
+  Future<void> deleteVehicle(int vehicleId) async {
     return _authAppServerApiClient.request(
       method: RestMethod.delete,
       path: '/vehicles/$vehicleId',

@@ -10,6 +10,12 @@ enum ValidationPattern {
   pincode(r'^\d{6}$', 'PIN code must be 6 digits'),
   licenseNumber(r'^[A-Z0-9\s\-\.\/]{8,16}$', 'Please enter a valid license number'),
   alphaNumeric(r'^[a-zA-Z0-9]+$', 'Only alphanumeric characters are allowed'),
+  // indian vehicle number plate format with spaces.
+  // Example : KA 01 AB 1234
+  numberPlate(r'^[A-Z]{2}\s?\d{2}\s?[A-Z]{1,2}\s?\d{4}$', 'Please enter a valid number plate'),
+ // numberPlate(r'^[A-Z]{2}\d{2}[A-Z]{1,2}\d{4}$', 'Please enter a valid number plate'),
+  number(r'^\d+$', 'Only numeric values are allowed'),
+  general(r'^[a-zA-Z0-9\s\-\.]+$', 'Only alphanumeric characters, spaces, dashes, and dots are allowed'),
   //Can you allow the /  \ as well
 
   alphaNumericWithSpecialCharacters(r'^[a-zA-Z0-9\s\-\.\/]+$', 'Only alphanumeric characters, spaces, dashes, and dots are allowed');

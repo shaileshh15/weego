@@ -16,7 +16,7 @@ part 'vehicle_bloc.freezed.dart';
 
 @Injectable()
 class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
-  VehicleBloc(this._getVehiclesUseCase, this._roleUseCase)
+  VehicleBloc(this._getVehiclesUseCase, this._deleteVehicleUseCase, this._roleUseCase)
       : super(const VehicleState.initial()) {
     on<VehicleEvent>((event, emit) async {
       switch (event) {
@@ -24,11 +24,14 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
           await _initial(event, emit);
         case _GetVehicles _:
           await _fetchAllVehicles(event, emit);
+        case _DeleteVehicle _:
+          await _deleteVehicle(event, emit);
       }
     });
   }
 
   final GetVehiclesUseCase _getVehiclesUseCase;
+  final DeleteVehicleUseCase _deleteVehicleUseCase;
   final UserRoleUseCase _roleUseCase;
   Iterable<Vehicle> query = [];
 
@@ -80,5 +83,30 @@ class VehicleBloc extends Bloc<VehicleEvent, VehicleState> {
     } else {
       emit(VehicleState.empty(getSchoolId(_roleUseCase)));
     }
+  }
+
+  _deleteVehicle(_DeleteVehicle event, Emitter<VehicleState> emit) async {
+    await runBlocCatching(
+      action: () async {
+        await _deleteVehicleUseCase.execute(DeleteVehicleInput(vehicleId: event.vehicleId));
+        
+        // Remove the deleted vehicle from the current query
+        query = query.where((vehicle) => vehicle.id != event.vehicleId);
+        
+        // Update the state with the filtered list
+        var resultSet = query.toList();
+        if (resultSet.isNotEmpty) {
+          emit(Loaded(
+              PaginatedList(
+                  items: resultSet, nextPageToken: null),
+              getSchoolId(_roleUseCase)));
+        } else {
+          emit(VehicleState.empty(getSchoolId(_roleUseCase)));
+        }
+      },
+      doOnError: (error) async {
+        emit(VehicleState.error(error.toString()));
+      },
+    );
   }
 }

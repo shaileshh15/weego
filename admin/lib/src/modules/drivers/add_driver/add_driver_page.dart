@@ -454,12 +454,15 @@ class AddDriverPage extends StatelessWidget
                         FileUploadModule(
                           uploadEndpoint: "",
                           title: 'Driver Documents',
-                          onFileUploaded: (url) {
-                            // context
-                            //     .read<AddVehicleBloc>()
-                            //     .add(AddVehicleEvent.imageUploaded(url));
+                          // onFileUploaded: (url) {
+                          //   // context
+                          //   //     .read<AddVehicleBloc>()
+                          //   //     .add(AddVehicleEvent.imageUploaded(url));
+                          // },
+                          // currentImageUrl: state.driverInfo.profileImage,
+                          onFilesUploaded: (List<String> urls) {
+
                           },
-                          currentImageUrl: state.driverInfo.profileImage,
                         ),
                         _buildSubmitButton(context, state),
                       ],

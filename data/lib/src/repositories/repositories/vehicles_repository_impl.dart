@@ -31,8 +31,9 @@ class VehiclesRepositoryImpl with LogMixin implements VehiclesRepository {
   }
 
   @override
-  Future<void> getVehicle(int vehicleId) async {
-    await _appApiService.fetchVehicle(vehicleId);
+  Future<Vehicle> getVehicle(int vehicleId) async {
+    final response = await _appApiService.fetchVehicle(vehicleId);
+    return response.data ?? Vehicle();
   }
 
   @override

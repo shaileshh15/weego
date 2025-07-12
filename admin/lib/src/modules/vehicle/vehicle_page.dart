@@ -179,14 +179,19 @@ class VehiclePage extends StatelessWidget
               itemBuilder: (context) => <PopupMenuEntry>[
                 PopupMenuItem(
                   child: const Text("Edit"),
-                  onTap: () {},
+                  onTap: () {
+                    context.navigateTo(AddVehicleRoute(
+                      vehicle: item,
+                    ));
+                  },
                 ),
                 PopupMenuItem(
                   child: Text("Delete",
                       style: TextStyle().errorLabelStyle(context)),
                   onTap: () {
-                    // final index =
-                    //     Random().nextInt(tableController.totalItems);
+                    context
+                        .read<VehicleBloc>()
+                        .add(VehicleEvent.deleteVehicle(item.id));
                     tableController.removeRow(item);
                   },
                 ),
@@ -202,42 +207,42 @@ class VehiclePage extends StatelessWidget
 
   Flexible topBarWidget(BuildContext context, int? schoolId) {
     return Flexible(
-        child: Row(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Spacer(),
-            Flexible(
-              child: OutlinedButton(
-                onPressed: () {
-                  context.navigateTo(AddVehicleRoute());
-                },
-                child: Text("+ Add Vehicle"),
-              ),
+      child: Row(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Spacer(),
+          Flexible(
+            child: OutlinedButton(
+              onPressed: () {
+                context.navigateTo(AddVehicleRoute());
+              },
+              child: Text("+ Add Vehicle"),
             ),
-            SizedBox(
-              width: 8,
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          Flexible(
+            child: ElevatedButton(
+              onPressed: () {
+                openFileUploadDialog(
+                  context,
+                  "vehicles",
+                  'vehicles',
+                  schoolId ?? 0,
+                );
+              },
+              child: Text("Upload Vehicle Data",
+                  style: TextStyle().buttonLabelStyle(context),
+                  textAlign: TextAlign.center),
             ),
-            Flexible(
-              child: ElevatedButton(
-                onPressed: () {
-                  openFileUploadDialog(
-                    context,
-                    "vehicles",
-                    'vehicles',
-                    schoolId ?? 0,
-                  );
-                },
-                child: Text("Upload Vehicle Data",
-                    style: TextStyle().buttonLabelStyle(context),
-                    textAlign: TextAlign.center),
-              ),
-            ),
-            SizedBox(
-              width: 8,
-            ),
-          ],
-        ),
-      );
+          ),
+          SizedBox(
+            width: 8,
+          ),
+        ],
+      ),
+    );
   }
 }
