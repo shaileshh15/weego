@@ -51,8 +51,13 @@ class _ApiSearchDropdownState<T> extends State<ApiSearchDropdown<T>> {
     // Update controller text if selected item changes externally
     if (widget.selectedItem != oldWidget.selectedItem &&
         widget.selectedItem != null) {
-      _searchController.text =
-          widget.displayStringForOption(widget.selectedItem!);
+      // Schedule the controller update for after the build phase to avoid setState during build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _searchController.text =
+              widget.displayStringForOption(widget.selectedItem!);
+        }
+      });
     }
   }
 

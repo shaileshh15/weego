@@ -24,6 +24,12 @@ sealed class Vehicle with _$Vehicle {
     @JsonKey(name: 'note') String? note,
     @JsonKey(name: 'vehicleNumber') String? vehicleNumber,
     @JsonKey(name: 'imageUrl') String? imageUrl,
+    @JsonKey(name: 'documents_urls') List<String>? documents,
+    @JsonKey(name: 'mileage') @Default(0) int mileage,
+    @JsonKey(name: 'vehicle_photo_urls') Map<String, String>? vehiclePhotoUrls,
+    @JsonKey(name: 'driver_id') int? driverId,
+    @JsonKey(name: 'attendee_id') int? attendeeId,
+    @JsonKey(name: 'parking_yard_id') int? parkingYardId,
   }) = _Vehicle;
 
   factory Vehicle.fromJson(Map<String, Object?> json) =>

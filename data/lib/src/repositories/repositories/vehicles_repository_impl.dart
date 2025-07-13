@@ -2,6 +2,7 @@ import 'package:data/data.dart';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
+import 'package:file_selector/file_selector.dart';
 
 @Injectable(as: VehiclesRepository)
 class VehiclesRepositoryImpl with LogMixin implements VehiclesRepository {
@@ -26,8 +27,19 @@ class VehiclesRepositoryImpl with LogMixin implements VehiclesRepository {
   }
 
   @override
-  Future<void> addVehicle(int? schoolId, Vehicle vehicle) async {
-    await _appApiService.addVehicle(schoolId, vehicle);
+  Future<Vehicle> addVehicle({
+    required int? schoolId,
+    required Vehicle vehicle,
+    List<XFile>? documents,
+    Function(int, int)? onProgress,
+  }) async {
+    final response = await _appApiService.addVehicle(
+      schoolId: schoolId,
+      vehicle: vehicle,
+      documents: documents,
+      onProgress: onProgress,
+    );
+    return response.data ?? Vehicle();
   }
 
   @override

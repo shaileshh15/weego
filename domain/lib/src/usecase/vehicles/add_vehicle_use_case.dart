@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:file_selector/file_selector.dart';
 
 import '../../../domain.dart';
 
@@ -16,8 +17,13 @@ class AddVehicleUseCase
   @protected
   @override
   Future<AddVehicleOutput> buildUseCase(AddVehicleInput input) async {
-    await _repository.addVehicle(input.schoolId, input.vehicle);
-    return AddVehicleOutput();
+    final vehicle = await _repository.addVehicle(
+      schoolId: input.schoolId,
+      vehicle: input.vehicle,
+      documents: input.documents,
+      onProgress: input.onProgress,
+    );
+    return AddVehicleOutput(vehicle: vehicle);
   }
 }
 
@@ -27,6 +33,8 @@ abstract class AddVehicleInput extends BaseInput with _$AddVehicleInput {
   factory AddVehicleInput({
     required int? schoolId,
     required Vehicle vehicle,
+    List<XFile>? documents,
+    Function(int, int)? onProgress,
   }) = _AddVehicleInput;
 }
 
@@ -35,6 +43,6 @@ abstract class AddVehicleOutput extends BaseOutput with _$AddVehicleOutput {
   const AddVehicleOutput._();
 
   const factory AddVehicleOutput({
-    Vehicle? vehicle,
+    @Default(Vehicle()) Vehicle vehicle,
   }) = _AddVehicleOutput;
 }

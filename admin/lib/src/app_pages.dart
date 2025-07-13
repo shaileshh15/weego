@@ -72,5 +72,9 @@ export 'package:admin/src/modules/common/address/address_dialog_manager.dart';
 export 'package:admin/src/modules/common/file_upload/file_upload_component.dart';
 export 'package:admin/src/modules/common/file_upload/widget_ext.dart';
 export 'package:admin/src/modules/map/maps_bloc.dart';
+export 'package:admin/src/app/base_bloc/common/common_bloc.dart';
+export 'package:domain/domain.dart';
+export 'package:admin/src/modules/routes/routes_list/routes_bloc.dart';
+export 'package:admin/src/app/bloc/app_bloc.dart';
 
 

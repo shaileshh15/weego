@@ -12,6 +12,8 @@ sealed class AddVehicleState with _$AddVehicleState {
     @Default([]) List<Attendee> attendeeSuggestions,
     @Default(false) bool isSearchingDrivers,
     @Default(false) bool isSearchingAttendees,
+    @Default([]) List<String> uploadedDocuments,
+    @Default([]) List<XFile> selectedDocumentFiles,
     required Map<String, TextEditingController> controllers,
     required FormValidationManager validationManager,
   }) = _AddVehicleState;
@@ -26,6 +28,8 @@ sealed class AddVehicleState with _$AddVehicleState {
     attendeeSuggestions: [],
     isSearchingDrivers: false,
     isSearchingAttendees: false,
+    uploadedDocuments: [],
+    selectedDocumentFiles: [],
     controllers: {
       'vehicleNumber': TextEditingController(),
       'numberPlate': TextEditingController(),

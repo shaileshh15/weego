@@ -8,6 +8,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
+import 'package:file_selector/file_selector.dart';
 
 part 'add_vehicle_event.dart';
 
@@ -38,6 +39,8 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     on<_StatusChanged>(_onStatusChanged);
     on<_NoteChanged>(_onNoteChanged);
     on<_ImageUploaded>(_onImageUploaded);
+    on<_DocumentsUploaded>(_onDocumentsUploaded);
+    on<_DocumentsSelected>(_onDocumentsSelected);
     on<_Submitted>(_onSubmitted);
     on<_ErrorShown>(
       (event, emit) => emit(state.copyWith(errorMessage: "")),
@@ -57,11 +60,6 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     // Clear server error for this field when user changes input
     state.validationManager.clearFieldError('vehicleNumber');
     
-    // Update controller if value is different
-    if (state.controllers['vehicleNumber']?.text != event.value) {
-      state.controllers['vehicleNumber']?.text = event.value;
-    }
-    
     final updatedVehicle = state.vehicle.copyWith(vehicleNumber: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
@@ -70,11 +68,6 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
       _NumberPlateChanged event, Emitter<AddVehicleState> emit) {
     // Clear server error for this field when user changes input
     state.validationManager.clearFieldError('numberPlate');
-    
-    // Update controller if value is different
-    if (state.controllers['numberPlate']?.text != event.value) {
-      state.controllers['numberPlate']?.text = event.value;
-    }
     
     final updatedVehicle = state.vehicle.copyWith(numberPlate: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
@@ -96,11 +89,6 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     // Clear server error for this field when user changes input
     state.validationManager.clearFieldError('capacity');
     
-    // Update controller if value is different
-    if (state.controllers['capacity']?.text != event.value) {
-      state.controllers['capacity']?.text = event.value;
-    }
-    
     int? capacity;
     try {
       capacity = int.parse(event.value);
@@ -116,11 +104,6 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
       _ModelChanged event, Emitter<AddVehicleState> emit) {
     // Clear server error for this field when user changes input
     state.validationManager.clearFieldError('model');
-    
-    // Update controller if value is different
-    if (state.controllers['model']?.text != event.value) {
-      state.controllers['model']?.text = event.value;
-    }
     
     final updatedVehicle = state.vehicle.copyWith(model: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
@@ -226,11 +209,6 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     // Clear server error for this field when user changes input
     state.validationManager.clearFieldError('parkingLocation');
     
-    // Update controller if value is different
-    if (state.controllers['parkingLocation']?.text != event.value) {
-      state.controllers['parkingLocation']?.text = event.value;
-    }
-    
     final updatedVehicle = state.vehicle.copyWith(parkingLocation: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
@@ -252,11 +230,6 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     // Clear server error for this field when user changes input
     state.validationManager.clearFieldError('note');
     
-    // Update controller if value is different
-    if (state.controllers['note']?.text != event.value) {
-      state.controllers['note']?.text = event.value;
-    }
-    
     final updatedVehicle = state.vehicle.copyWith(note: event.value);
     emit(state.copyWith(vehicle: updatedVehicle));
   }
@@ -265,6 +238,16 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
       _ImageUploaded event, Emitter<AddVehicleState> emit) {
     final updatedVehicle = state.vehicle.copyWith(imageUrl: event.imageUrl);
     emit(state.copyWith(vehicle: updatedVehicle));
+  }
+
+  FutureOr<void> _onDocumentsUploaded(
+      _DocumentsUploaded event, Emitter<AddVehicleState> emit) {
+    emit(state.copyWith(uploadedDocuments: event.documentUrls));
+  }
+
+  FutureOr<void> _onDocumentsSelected(
+      _DocumentsSelected event, Emitter<AddVehicleState> emit) {
+    emit(state.copyWith(selectedDocumentFiles: event.documentFiles));
   }
 
   FutureOr<void> _onSubmitted(
@@ -310,13 +293,21 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState>
     
     await runBlocCatching(
       action: () async {
-        await _addVehicleUseCase.execute(AddVehicleInput(
-            schoolId: getSchoolId(_roleUseCase), vehicle: state.vehicle));
+        final result = await _addVehicleUseCase.execute(AddVehicleInput(
+          schoolId: getSchoolId(_roleUseCase), 
+          vehicle: state.vehicle,
+          documents: state.selectedDocumentFiles.isNotEmpty ? state.selectedDocumentFiles : null,
+          onProgress: (sent, total) {
+            // Could emit progress state here if needed
+            logD("Upload progress: $sent/$total");
+          },
+        ));
         // Clear any errors on success
         emit(state.copyWith(
           isSubmitting: false,
           isSuccess: true,
           errorMessage: '',
+          vehicle: result.vehicle, // Update with the returned vehicle data
         ));
         GetIt.instance.get<AppRootRouter>().maybePop();
       },

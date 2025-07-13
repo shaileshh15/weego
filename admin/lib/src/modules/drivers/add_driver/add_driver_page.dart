@@ -14,6 +14,8 @@ import 'package:shared/shared.dart';
 import 'package:phone_form_field/phone_form_field.dart';
 
 import '../../common/image_module/file_upload_module.dart';
+import '../../common/image_module/file_upload_mode.dart';
+import 'package:file_selector/file_selector.dart';
 import 'add_driver_form_bloc.dart';
 
 @RoutePage()
@@ -452,16 +454,24 @@ class AddDriverPage extends StatelessWidget
                           ],
                         ),
                         FileUploadModule(
-                          uploadEndpoint: "",
+                          mode: FileUploadMode.documentUpload,
                           title: 'Driver Documents',
-                          // onFileUploaded: (url) {
-                          //   // context
-                          //   //     .read<AddVehicleBloc>()
-                          //   //     .add(AddVehicleEvent.imageUploaded(url));
-                          // },
-                          // currentImageUrl: state.driverInfo.profileImage,
-                          onFilesUploaded: (List<String> urls) {
-
+                          allowedExtensions: const [
+                            'jpg',
+                            'jpeg',
+                            'png',
+                            'pdf',
+                            'doc',
+                            'docx'
+                          ],
+                          maxFileSizeInMB: 10,
+                          allowMultiple: true,
+                          maxFiles: 5,
+                          onFilesSelected: (List<XFile> files) {
+                            // Handle selected XFile objects for document mode
+                            // You can add an event to handle driver documents here
+                            // context.read<AddDriverFormBloc>().add(
+                            //     AddDriverFormEvent.documentsSelected(files));
                           },
                         ),
                         _buildSubmitButton(context, state),

@@ -1,7 +1,6 @@
-// File upload module
+// Enhanced File upload module with two modes: Bulk Upload and Document Upload
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:get_it/get_it.dart';
@@ -11,105 +10,170 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:dotted_border/dotted_border.dart';
 import '../file_upload/file_upload_bloc.dart';
-
+import 'file_upload_mode.dart';
 
 class FileUploadModule extends StatefulWidget {
-  final Function(List<String>) onFilesUploaded;
-  final List<String>? currentFileUrls;
-  final String title;
-  final List<String> allowedExtensions;
+  // Common callbacks
+  final Function(List<String>)? onFilesUploaded; // For bulk upload mode - returns URLs
+  final Function(List<XFile>)? onFilesSelected; // For document mode - returns XFile objects
+  
+  // Common properties
+  final String? title;
+  final List<String>? allowedExtensions;
   final int maxFileSizeInMB;
-  final String uploadEndpoint;
-  final String method;
+  final bool? allowMultiple;
+  final int? maxFiles;
+  final FileUploadMode mode;
+  
+  // Bulk upload specific properties
+  final String? uploadEndpoint;
+  final String? method;
   final int? schoolId;
-  final bool allowMultiple;
-  final int maxFiles;
+  final Function()? onSampleDownload;
 
   const FileUploadModule({
     super.key,
-    required this.onFilesUploaded,
-    this.currentFileUrls,
-    required this.title,
-    this.allowedExtensions = const ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
+    this.onFilesUploaded,
+    this.onFilesSelected,
+    this.title,
+    this.allowedExtensions,
     this.maxFileSizeInMB = 5,
-    required this.uploadEndpoint,
+    this.allowMultiple,
+    this.maxFiles,
+    this.mode = FileUploadMode.documentUpload,
+    // Bulk upload properties
+    this.uploadEndpoint,
     this.method = 'POST',
     this.schoolId,
-    this.allowMultiple = true,
-    this.maxFiles = 5,
-  });
+    this.onSampleDownload,
+  }) : assert(
+         (mode == FileUploadMode.bulkUpload && onFilesUploaded != null && uploadEndpoint != null) ||
+         (mode == FileUploadMode.documentUpload && onFilesSelected != null),
+         'For bulkUpload mode: onFilesUploaded and uploadEndpoint are required. '
+         'For documentUpload mode: onFilesSelected is required.',
+       );
 
   @override
   State<FileUploadModule> createState() => _FileUploadModuleState();
 }
 
 class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
-  late FileUploadBloc _fileUploadBloc;
+  late FileUploadBloc? _fileUploadBloc;
   List<String> _completedUrls = [];
+  List<XFile> _selectedDocuments = [];
   DropzoneViewController? _dropzoneController;
   bool _isDragOver = false;
+
+  // Computed properties based on mode and widget parameters
+  String get effectiveTitle => widget.title ?? widget.mode.defaultTitle;
+  List<String> get effectiveAllowedExtensions => widget.allowedExtensions ?? widget.mode.defaultAllowedExtensions;
+  bool get effectiveAllowMultiple => widget.allowMultiple ?? widget.mode.defaultAllowMultiple;
+  int get effectiveMaxFiles => widget.maxFiles ?? widget.mode.defaultMaxFiles;
+  bool get showSampleDownload => widget.mode.showSampleDownload && widget.onSampleDownload != null;
+  bool get showThumbnails => widget.mode.showThumbnails;
 
   @override
   void initState() {
     super.initState();
-    _fileUploadBloc = GetIt.instance<FileUploadBloc>()
-      ..add(FileUploadEvent.initial(widget.uploadEndpoint, widget.method, widget.schoolId));
-    
-    if (widget.currentFileUrls != null) {
-      _completedUrls = List.from(widget.currentFileUrls!);
+    // Only initialize FileUploadBloc for bulk upload mode
+    if (widget.mode == FileUploadMode.bulkUpload) {
+      _fileUploadBloc = GetIt.instance<FileUploadBloc>()
+        ..add(FileUploadEvent.initial(widget.uploadEndpoint!, widget.method!, widget.schoolId));
+    } else {
+      _fileUploadBloc = null;
     }
   }
 
   @override
   void dispose() {
-    _fileUploadBloc.close();
+    if (widget.mode == FileUploadMode.bulkUpload && _fileUploadBloc != null) {
+      _fileUploadBloc!.close();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _fileUploadBloc,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          effectiveTitle,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
+        ),
+        const SizedBox(height: 16),
+        
+        // Sample download section for bulk upload mode
+        if (showSampleDownload) ...[
+          _buildSampleDownloadSection(),
+          const SizedBox(height: 16),
+        ],
+        
+        // Upload Area with Drag & Drop
+        _buildUploadArea(),
+        
+        const SizedBox(height: 16),
+        
+        // File List - different behavior based on mode
+        if (widget.mode == FileUploadMode.bulkUpload)
+          _buildBulkUploadFileList()
+        else
+          _buildDocumentFileList(),
+      ],
+    );
+
+    // Wrap with BlocProvider only for bulk upload mode
+    if (widget.mode == FileUploadMode.bulkUpload && _fileUploadBloc != null) {
+      return BlocProvider.value(
+        value: _fileUploadBloc!,
+        child: content,
+      );
+    } else {
+      return content;
+    }
+  }
+
+  Widget _buildSampleDownloadSection() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.blue.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.blue.shade200),
+      ),
+      child: Row(
         children: [
-          Text(
-            widget.title,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
+          Icon(Icons.download, color: Colors.blue.shade600, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Download Sample File',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blue.shade800,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  'Get a sample file format for bulk import',
+                  style: TextStyle(
+                    color: Colors.blue.shade600,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          
-          // Upload Area with Drag & Drop
-          _buildUploadArea(),
-          
-          const SizedBox(height: 16),
-          
-          // File List with Progress Indicators
-          BlocListener<FileUploadBloc, FileUploadState>(
-            listener: (context, state) {
-              // Handle completed uploads
-              for (final file in state.files) {
-                if (file.status == UploadStatus.completed && 
-                    !_completedUrls.contains(file.fileName)) {
-                  _completedUrls.add(file.fileName);
-                  widget.onFilesUploaded(_completedUrls);
-                }
-              }
-            },
-            child: BlocBuilder<FileUploadBloc, FileUploadState>(
-              builder: (context, state) {
-                final allFiles = [..._getCompletedFiles(), ...state.files];
-                
-                if (allFiles.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                
-                return _buildFileGrid(allFiles);
-              },
-            ),
+          TextButton.icon(
+            onPressed: widget.onSampleDownload,
+            icon: Icon(Icons.file_download, size: 16, color: Colors.blue.shade600),
+            label: Text('Download', style: TextStyle(color: Colors.blue.shade600)),
           ),
         ],
       ),
@@ -117,97 +181,100 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
   }
 
   Widget _buildUploadArea() {
-    return BlocBuilder<FileUploadBloc, FileUploadState>(
-      builder: (context, state) {
-        final isUploading = state.isUploading;
-        final canAddMore = _completedUrls.length + state.files.length < widget.maxFiles;
-        
-        return Container(
-          constraints: const BoxConstraints(
-            minHeight: 180,
-            maxHeight: 220,
-          ),
-          child: Stack(
-            children: [
-              // Web drag & drop zone
-              if (kIsWeb && canAddMore) ...[
-                DropzoneView(
-                  operation: DragOperation.copy,
-                  cursor: CursorType.grab,
-                  onCreated: (DropzoneViewController controller) {
-                    _dropzoneController = controller;
-                  },
-                  onLoaded: () {
-                    logD('Dropzone loaded and ready');
-                  },
-                  onError: (String? error) {
-                    logE('Dropzone error: $error');
-                    _showError('Drag & drop error: $error');
-                  },
-                  onHover: () {
-                    setState(() {
-                      _isDragOver = true;
-                    });
-                  },
-                  onLeave: () {
-                    setState(() {
-                      _isDragOver = false;
-                    });
-                  },
-                  // onDropMultiple: (List<DropzoneFileInterface>? files) async {
-                  //   setState(() {
-                  //     _isDragOver = false;
-                  //   });
-                  //
-                  //   if (files != null && files.isNotEmpty) {
-                  //     await _handleDroppedFiles(files);
-                  //   }
-                  // },
-                  onDropFile: (DropzoneFileInterface file) async {
-                    setState(() {
-                      _isDragOver = false;
-                    });
-                    
-                    await _handleDroppedFiles([file]);
-                  },
-                ),
-              ]
-              // Desktop drag & drop support
-              else if (!kIsWeb && canAddMore) ...[
-                DragTarget<List<XFile>>(
-                  onWillAccept: (data) {
-                    setState(() {
-                      _isDragOver = true;
-                    });
-                    return true;
-                  },
-                  onLeave: (data) {
-                    setState(() {
-                      _isDragOver = false;
-                    });
-                  },
-                  onAccept: (List<XFile> files) {
-                    setState(() {
-                      _isDragOver = false;
-                    });
-                    _handleDesktopDroppedFiles(files);
-                  },
-                  builder: (context, candidateData, rejectedData) {
-                    return Container(width: double.infinity, height: double.infinity);
-                  },
-                ),
-              ],
-              
-              // Upload area UI
-              _buildUploadAreaUI(canAddMore, isUploading, state),
-            ],
-          ),
-        );
-      },
+    if (widget.mode == FileUploadMode.bulkUpload) {
+      return BlocBuilder<FileUploadBloc, FileUploadState>(
+        builder: (context, state) {
+          return _buildUploadAreaContent(
+            isUploading: state.isUploading,
+            canAddMore: _completedUrls.length + state.files.length < effectiveMaxFiles,
+          );
+        },
+      );
+    } else {
+      // Document mode - no bloc needed
+      return _buildUploadAreaContent(
+        isUploading: false,
+        canAddMore: _selectedDocuments.length < effectiveMaxFiles,
+      );
+    }
+  }
+
+  Widget _buildUploadAreaContent({required bool isUploading, required bool canAddMore}) {
+    return Container(
+      constraints: const BoxConstraints(
+        minHeight: 180,
+        maxHeight: 220,
+      ),
+      child: Stack(
+        children: [
+          // Web drag & drop zone
+          if (kIsWeb && canAddMore) ...[ 
+            DropzoneView(
+              operation: DragOperation.copy,
+              cursor: CursorType.grab,
+              onCreated: (DropzoneViewController controller) {
+                _dropzoneController = controller;
+              },
+              onLoaded: () {
+                logD('Dropzone loaded and ready');
+              },
+              onError: (String? error) {
+                logE('Dropzone error: $error');
+                _showError('Drag & drop error: $error');
+              },
+              onHover: () {
+                setState(() {
+                  _isDragOver = true;
+                });
+              },
+              onLeave: () {
+                setState(() {
+                  _isDragOver = false;
+                });
+              },
+              onDropFile: (DropzoneFileInterface file) async {
+                setState(() {
+                  _isDragOver = false;
+                });
+                
+                await _handleDroppedFiles([file]);
+              },
+            ),
+          ]
+          // Desktop drag & drop support
+          else if (!kIsWeb && canAddMore) ...[
+            DragTarget<List<XFile>>(
+              onWillAccept: (data) {
+                setState(() {
+                  _isDragOver = true;
+                });
+                return true;
+              },
+              onLeave: (data) {
+                setState(() {
+                  _isDragOver = false;
+                });
+              },
+              onAccept: (List<XFile> files) {
+                setState(() {
+                  _isDragOver = false;
+                });
+                _handleDesktopDroppedFiles(files);
+              },
+              builder: (context, candidateData, rejectedData) {
+                return Container(width: double.infinity, height: double.infinity);
+              },
+            ),
+          ],
+          
+          // Upload area UI
+          _buildUploadAreaUI(canAddMore, isUploading),
+        ],
+      ),
     );
   }
 
-  Widget _buildUploadAreaUI(bool canAddMore, bool isUploading, FileUploadState state) {
+  Widget _buildUploadAreaUI(bool canAddMore, bool isUploading) {
     final borderColor = _isDragOver 
         ? Colors.blue.shade500 
         : canAddMore 
@@ -295,10 +362,10 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
                   ),
                   child: Text(
                     _isDragOver 
-                        ? '🎯 Drop ${widget.allowMultiple ? 'files' : 'file'} here to upload'
+                        ? widget.mode.dragDropText.replaceAll('📁 ', '🎯 Drop ')
                         : canAddMore 
-                            ? '📁 Drag and drop ${widget.allowMultiple ? 'files' : 'file'} here'
-                            : '🚫 Maximum files reached (${widget.maxFiles})',
+                            ? widget.mode.dragDropText
+                            : '🚫 Maximum files reached ($effectiveMaxFiles)',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -319,7 +386,7 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
                   OutlinedButton.icon(
                     onPressed: isUploading ? null : _pickFiles,
                     icon: const Icon(Icons.folder_open, size: 16),
-                    label: Text(widget.allowMultiple ? 'Browse Files' : 'Browse File'),
+                    label: Text(widget.mode.browseButtonText),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       side: BorderSide(
@@ -337,7 +404,7 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
                 // File constraints info
                 if (!_isDragOver) ...[
                   Text(
-                    'Allowed: ${widget.allowedExtensions.join(', ')}',
+                    'Allowed: ${effectiveAllowedExtensions.join(', ')}',
                     style: TextStyle(
                       color: Colors.grey.shade600,
                       fontSize: 10,
@@ -353,9 +420,9 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
                     textAlign: TextAlign.center,
                   ),
                   
-                  if (canAddMore && _completedUrls.length + state.files.length > 0) ...[
+                  if (canAddMore) ...[
                     Text(
-                      '${widget.maxFiles - (_completedUrls.length + state.files.length)} more files allowed',
+                      '${effectiveMaxFiles - _getFileCount()} more files allowed',
                       style: TextStyle(
                         color: Colors.blue.shade600,
                         fontSize: 10,
@@ -370,6 +437,58 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBulkUploadFileList() {
+    return BlocListener<FileUploadBloc, FileUploadState>(
+      listener: (context, state) {
+        // Handle completed uploads
+        for (final file in state.files) {
+          if (file.status == UploadStatus.completed && 
+              !_completedUrls.contains(file.fileName)) {
+            _completedUrls.add(file.fileName);
+            widget.onFilesUploaded?.call(_completedUrls);
+          }
+        }
+      },
+      child: BlocBuilder<FileUploadBloc, FileUploadState>(
+        builder: (context, state) {
+          final allFiles = [..._getCompletedFiles(), ...state.files];
+          
+          if (allFiles.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          
+          return _buildFileGrid(allFiles);
+        },
+      ),
+    );
+  }
+
+  Widget _buildDocumentFileList() {
+    // For document mode, just show selected files without uploading
+    if (_selectedDocuments.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Selected Documents',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: _selectedDocuments.map((file) => _buildDocumentFileItem(file)).toList(),
+        ),
+      ],
     );
   }
 
@@ -426,7 +545,7 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
                 ),
                 child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: isImage 
+                  child: showThumbnails && isImage 
                       ? _buildImageThumbnail(file.fileName)
                       : _buildFileIcon(file.fileName),
                 ),
@@ -518,6 +637,109 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
     );
   }
 
+  Widget _buildDocumentFileItem(XFile file) {
+    final isImage = _isImageFile(file.name);
+    
+    return Container(
+      width: 120,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.shade100,
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Thumbnail/Icon
+          Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  child: showThumbnails && isImage 
+                      ? _buildFilePreview(file)
+                      : _buildFileIcon(file.name),
+                ),
+              ),
+              
+              // Remove button
+              Positioned(
+                top: 8,
+                right: 8,
+                child: InkWell(
+                  onTap: () => _removeDocument(file),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          
+          // File info
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  file.name.length > 15 
+                      ? '${file.name.substring(0, 12)}...'
+                      : file.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                FutureBuilder<int>(
+                  future: file.length(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData) {
+                      final sizeInMB = snapshot.data! / (1024 * 1024);
+                      return Text(
+                        '${sizeInMB.toStringAsFixed(1)} MB',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.grey.shade600,
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildImageThumbnail(String fileName) {
     if (_completedUrls.contains(fileName)) {
       return Image.network(
@@ -529,6 +751,33 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
       return Container(
         color: Colors.grey.shade100,
         child: const Icon(Icons.image, color: Colors.grey, size: 32),
+      );
+    }
+  }
+
+  Widget _buildFilePreview(XFile file) {
+    if (kIsWeb) {
+      return FutureBuilder<Uint8List>(
+        future: file.readAsBytes(),
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            return Image.memory(
+              snapshot.data!,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => _buildFileIcon(file.name),
+            );
+          }
+          return Container(
+            color: Colors.grey.shade100,
+            child: const Icon(Icons.image, color: Colors.grey, size: 32),
+          );
+        },
+      );
+    } else {
+      return Image.file(
+        File(file.path),
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _buildFileIcon(file.name),
       );
     }
   }
@@ -548,11 +797,21 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
         bgColor = Colors.blue.shade100;
         icon = Icons.description;
         break;
+      case 'csv':
+      case 'xlsx':
+      case 'xls':
+        bgColor = Colors.green.shade100;
+        icon = Icons.table_chart;
+        break;
+      case 'vcf':
+        bgColor = Colors.orange.shade100;
+        icon = Icons.contact_page;
+        break;
       case 'jpg':
       case 'jpeg':
       case 'png':
       case 'gif':
-        bgColor = Colors.green.shade100;
+        bgColor = Colors.purple.shade100;
         icon = Icons.image;
         break;
       default:
@@ -563,7 +822,7 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
     return Container(
       color: bgColor,
       child: Center(
-        child: Icon(icon, color: bgColor, size: 32),
+        child: Icon(icon, color: bgColor.withOpacity(0.7), size: 32),
       ),
     );
   }
@@ -669,18 +928,27 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
     return ['jpg', 'jpeg', 'png', 'gif', 'webp'].contains(extension);
   }
 
+  int _getFileCount() {
+    if (widget.mode == FileUploadMode.bulkUpload) {
+      return _completedUrls.length + (_fileUploadBloc?.state.files.length ?? 0);
+    } else {
+      return _selectedDocuments.length;
+    }
+  }
+
   /// Handle dropped files from drag & drop operation
   Future<void> _handleDroppedFiles(List<DropzoneFileInterface> droppedFiles) async {
     try {
-      final remainingSlots = widget.maxFiles - (_completedUrls.length + _fileUploadBloc.state.files.length);
+      final remainingSlots = effectiveMaxFiles - _getFileCount();
       
       if (remainingSlots <= 0) {
-        _showError('Maximum number of files (${widget.maxFiles}) already reached');
+        _showError('Maximum number of files ($effectiveMaxFiles) already reached');
         return;
       }
       
       int processedCount = 0;
       int validFileCount = 0;
+      List<XFile> validFiles = [];
       
       for (final droppedFile in droppedFiles) {
         if (processedCount >= remainingSlots) break;
@@ -689,7 +957,7 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
         final fileName = droppedFile.name;
         final extension = fileName.split('.').last.toLowerCase();
         
-        if (!widget.allowedExtensions.contains(extension)) {
+        if (!effectiveAllowedExtensions.contains(extension)) {
           _showError('File "$fileName" has unsupported extension: .$extension');
           continue;
         }
@@ -715,8 +983,7 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
               length: fileSizeInBytes,
             );
             
-            // Add to upload queue
-            _fileUploadBloc.add(FileUploadEvent.addFile(xFile));
+            validFiles.add(xFile);
             validFileCount++;
             processedCount++;
           }
@@ -726,14 +993,27 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
         }
       }
       
-      // Show success message for processed files
-      if (validFileCount > 0) {
+      // Handle files based on mode
+      if (validFiles.isNotEmpty) {
+        if (widget.mode == FileUploadMode.bulkUpload) {
+          // Add to upload queue for bulk upload
+          for (final file in validFiles) {
+            _fileUploadBloc?.add(FileUploadEvent.addFile(file));
+          }
+        } else {
+          // Add to selected documents for document mode
+          setState(() {
+            _selectedDocuments.addAll(validFiles);
+          });
+          widget.onFilesSelected?.call(_selectedDocuments);
+        }
+        
         successToast(
           context,
           title: 'Files Added',
           description: validFileCount == 1 
-              ? '1 file added to upload queue'
-              : '$validFileCount files added to upload queue',
+              ? '1 file added'
+              : '$validFileCount files added',
         );
       }
       
@@ -755,31 +1035,45 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
   /// Handle dropped files from desktop drag & drop operation
   void _handleDesktopDroppedFiles(List<XFile> droppedFiles) {
     try {
-      final remainingSlots = widget.maxFiles - (_completedUrls.length + _fileUploadBloc.state.files.length);
+      final remainingSlots = effectiveMaxFiles - _getFileCount();
       
       if (remainingSlots <= 0) {
-        _showError('Maximum number of files (${widget.maxFiles}) already reached');
+        _showError('Maximum number of files ($effectiveMaxFiles) already reached');
         return;
       }
       
       int validFileCount = 0;
       final filesToProcess = droppedFiles.take(remainingSlots).toList();
+      List<XFile> validFiles = [];
       
       for (final file in filesToProcess) {
         if (_validateFile(file)) {
-          _fileUploadBloc.add(FileUploadEvent.addFile(file));
+          validFiles.add(file);
           validFileCount++;
         }
       }
       
-      // Show success message for processed files
-      if (validFileCount > 0) {
+      // Handle files based on mode
+      if (validFiles.isNotEmpty) {
+        if (widget.mode == FileUploadMode.bulkUpload) {
+          // Add to upload queue for bulk upload
+          for (final file in validFiles) {
+            _fileUploadBloc?.add(FileUploadEvent.addFile(file));
+          }
+        } else {
+          // Add to selected documents for document mode
+          setState(() {
+            _selectedDocuments.addAll(validFiles);
+          });
+          widget.onFilesSelected?.call(_selectedDocuments);
+        }
+        
         successToast(
           context,
           title: 'Files Added',
           description: validFileCount == 1 
-              ? '1 file added to upload queue'
-              : '$validFileCount files added to upload queue',
+              ? '1 file added'
+              : '$validFileCount files added',
         );
       }
       
@@ -802,18 +1096,35 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
     try {
       final typeGroup = XTypeGroup(
         label: 'Allowed files',
-        extensions: widget.allowedExtensions,
+        extensions: effectiveAllowedExtensions,
       );
 
-      if (widget.allowMultiple) {
+      if (effectiveAllowMultiple) {
         final List<XFile> files = await openFiles(acceptedTypeGroups: [typeGroup]);
-        final remainingSlots = widget.maxFiles - (_completedUrls.length + _fileUploadBloc.state.files.length);
+        final remainingSlots = effectiveMaxFiles - _getFileCount();
         
         final filesToProcess = files.take(remainingSlots).toList();
+        List<XFile> validFiles = [];
         
         for (final file in filesToProcess) {
           if (_validateFile(file)) {
-            _fileUploadBloc.add(FileUploadEvent.addFile(file));
+            validFiles.add(file);
+          }
+        }
+        
+        // Handle files based on mode
+        if (validFiles.isNotEmpty) {
+          if (widget.mode == FileUploadMode.bulkUpload) {
+            // Add to upload queue for bulk upload
+            for (final file in validFiles) {
+              _fileUploadBloc?.add(FileUploadEvent.addFile(file));
+            }
+          } else {
+            // Add to selected documents for document mode
+            setState(() {
+              _selectedDocuments.addAll(validFiles);
+            });
+            widget.onFilesSelected?.call(_selectedDocuments);
           }
         }
         
@@ -828,11 +1139,19 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
       } else {
         final XFile? file = await openFile(acceptedTypeGroups: [typeGroup]);
         if (file != null && _validateFile(file)) {
-          _fileUploadBloc.add(FileUploadEvent.addFile(file));
+          if (widget.mode == FileUploadMode.bulkUpload) {
+            _fileUploadBloc?.add(FileUploadEvent.addFile(file));
+          } else {
+            setState(() {
+              _selectedDocuments.add(file);
+            });
+            widget.onFilesSelected?.call(_selectedDocuments);
+          }
         }
       }
     } catch (e) {
       if (mounted) {
+        logE('Error picking files: $e');
         errorToast(context,
             errorTitle: "Upload Error",
             errorDescription: 'Error picking files: ${e.toString()}');
@@ -841,11 +1160,22 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
   }
 
   bool _validateFile(XFile file) {
-    final extension = file.path.split('.').last.toLowerCase();
-    if (!widget.allowedExtensions.contains(extension)) {
+    // Get file extension more reliably by using the name property
+    logD("File name: ${file.name}, size: ${file.path} bytes");
+    final fileName = file.name;
+    final lastDotIndex = fileName.lastIndexOf('.');
+    
+    if (lastDotIndex == -1) {
+      _showError('File has no extension: $fileName');
+      return false;
+    }
+    
+    final extension = fileName.substring(lastDotIndex + 1).toLowerCase();
+    if (!effectiveAllowedExtensions.contains(extension)) {
       _showError('File type not allowed: .$extension');
       return false;
     }
+    
     return true;
   }
 
@@ -854,161 +1184,22 @@ class _FileUploadModuleState extends State<FileUploadModule> with LogMixin {
       setState(() {
         _completedUrls.remove(fileName);
       });
-      widget.onFilesUploaded(_completedUrls);
+      widget.onFilesUploaded?.call(_completedUrls);
     } else {
-      _fileUploadBloc.add(FileUploadEvent.removeFile(fileName));
+      _fileUploadBloc?.add(FileUploadEvent.removeFile(fileName));
     }
+  }
+
+  void _removeDocument(XFile file) {
+    setState(() {
+      _selectedDocuments.remove(file);
+    });
+    widget.onFilesSelected?.call(_selectedDocuments);
   }
 
   void _showError(String message) {
     if (mounted) {
       errorToast(context, errorTitle: 'Upload Error', errorDescription: message);
     }
-  }
-}
-
-
-
-//
-// class FileUploadModule extends StatelessWidget {
-//   final Function(String) onFileUploaded;
-//   final String? currentImageUrl;
-//   final String title;
-//   final bool isUploading;
-//
-//   const FileUploadModule({
-//     super.key,
-//     required this.onFileUploaded,
-//     this.currentImageUrl,
-//     required this.title,
-//     this.isUploading = false,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text(
-//           title,
-//           style: const TextStyle(
-//             fontWeight: FontWeight.bold,
-//             fontSize: 16,
-//           ),
-//         ),
-//         const SizedBox(height: 8),
-//         Container(
-//           decoration: BoxDecoration(
-//             borderRadius: BorderRadius.circular(8),
-//             border: Border.all(color: Colors.grey.shade300),
-//           ),
-//           padding: const EdgeInsets.all(16),
-//           child: Column(
-//             children: [
-//               DottedBorderContainer(
-//                 child: InkWell(
-//                   onTap: isUploading ? null : () => _pickFile(context),
-//                   child: Padding(
-//                     padding: const EdgeInsets.symmetric(vertical: 20),
-//                     child: Column(
-//                       mainAxisAlignment: MainAxisAlignment.center,
-//                       children: [
-//                         if (isUploading)
-//                           const CircularProgressIndicator()
-//                         else
-//                           const Icon(Icons.cloud_upload_outlined,
-//                               size: 40, color: Colors.grey),
-//                         const SizedBox(height: 8),
-//                         Text(
-//                           'Drag and Drop files here or',
-//                           style: TextStyle(color: Colors.grey.shade700),
-//                         ),
-//                         TextButton(
-//                           onPressed:
-//                               isUploading ? null : () => _pickFile(context),
-//                           child: const Text('choose file'),
-//                         ),
-//                       ],
-//                     ),
-//                   ),
-//                 ),
-//               ),
-//               if (currentImageUrl != null && currentImageUrl!.isNotEmpty)
-//                 Padding(
-//                   padding: const EdgeInsets.only(top: 16),
-//                   child: Row(
-//                     children: [
-//                       ClipRRect(
-//                         borderRadius: BorderRadius.circular(8),
-//                         child: Image.network(
-//                           currentImageUrl!,
-//                           width: 80,
-//                           height: 80,
-//                           fit: BoxFit.cover,
-//                           errorBuilder: (context, error, stackTrace) {
-//                             return Container(
-//                               width: 80,
-//                               height: 80,
-//                               color: Colors.grey.shade200,
-//                               child: const Icon(Icons.error_outline),
-//                             );
-//                           },
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                 ),
-//             ],
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-//
-//   Future<void> _pickFile(BuildContext context) async {
-//     try {
-//       final ImagePicker picker = ImagePicker();
-//       final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-//
-//       if (image != null) {
-//         // Here you would normally upload the file to your backend
-//         // For this example, we'll just pass the local path as a placeholder
-//         // In a real app, you'd use a service to upload and get a URL back
-//         final imageUrl = await _uploadFile(File(image.path));
-//         onFileUploaded(imageUrl);
-//       }
-//     } catch (e) {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(content: Text('Error picking image: ${e.toString()}')),
-//       );
-//     }
-//   }
-//
-//   Future<String> _uploadFile(File file) async {
-//     // This would be replaced with your actual file upload logic
-//     // For this example, we'll just return a dummy URL
-//     await Future.delayed(const Duration(seconds: 2)); // Simulate upload time
-//     return 'https://example.com/uploaded_image.jpg';
-//   }
-// }
-//
-class DottedBorderContainer extends StatelessWidget {
-  final Widget child;
-
-  const DottedBorderContainer({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1,
-          style: BorderStyle.solid,
-        ),
-      ),
-      child: child,
-    );
   }
 }

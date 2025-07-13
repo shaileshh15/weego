@@ -13,6 +13,8 @@ import 'package:domain/domain.dart' as _i494;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
+import '../app/base_bloc/common/common_bloc.dart' as _i649;
+import '../app/bloc/app_bloc.dart' as _i488;
 import '../helper/local_push_notification_helper.dart' as _i409;
 import '../modules/absence/absence_bloc.dart' as _i114;
 import '../modules/auth/registration/registration_bloc.dart' as _i653;
@@ -47,7 +49,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i2.DashboardBloc>(() => _i2.DashboardBloc());
     gh.lazySingleton<_i409.LocalPushNotificationHelper>(
         () => _i409.LocalPushNotificationHelper());
-    gh.factory<CommonBloc>(() => CommonBloc(gh<ClearCurrentUserDataUseCase>()));
     gh.factory<_i247.DriverProfileBloc>(
         () => _i247.DriverProfileBloc(gh<_i494.GetDriverUseCase>()));
     gh.factory<_i226.StudentProfileBloc>(() => _i226.StudentProfileBloc(
@@ -68,11 +69,18 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.GetParentChildrenUseCase>(),
           gh<_i494.GetRideUseCase>(),
         ));
+    gh.factory<_i649.CommonBloc>(
+        () => _i649.CommonBloc(gh<_i494.ClearCurrentUserDataUseCase>()));
     gh.factory<_i398.FirstTimeRouteGuard>(
         () => _i398.FirstTimeRouteGuard(gh<_i494.IsFirstTimeLaunchUseCase>()));
     gh.factory<TripBloc>(() => TripBloc(
           gh<GetRideUseCase>(),
           gh<GetParentChildrenUseCase>(),
+        ));
+    gh.lazySingleton<_i488.AppBloc>(() => _i488.AppBloc(
+          gh<_i494.GetInitialAppDataUseCase>(),
+          gh<_i494.SaveIsDarkModeUseCase>(),
+          gh<_i494.SaveLanguageCodeUseCase>(),
         ));
     gh.factory<_i879.HomeBloc>(() => _i879.HomeBloc(
           gh<_i494.GetParentChildrenUseCase>(),
@@ -82,11 +90,6 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i779.RouteGuard>(
         () => _i779.RouteGuard(gh<_i494.IsLoggedInUseCase>()));
-    gh.lazySingleton<AppBloc>(() => AppBloc(
-          gh<GetInitialAppDataUseCase>(),
-          gh<SaveIsDarkModeUseCase>(),
-          gh<SaveLanguageCodeUseCase>(),
-        ));
     gh.lazySingleton<_i630.AppRootRouter>(() => _i630.AppRootRouter(
           routeGuard: gh<_i779.RouteGuard>(),
           firstTimeRouteGuard: gh<_i398.FirstTimeRouteGuard>(),

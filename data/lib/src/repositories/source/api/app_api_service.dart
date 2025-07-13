@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
@@ -332,15 +334,49 @@ class AppApiService with LogMixin {
     );
   }
 
-  Future<DataResponse<Vehicle>> addVehicle(
-      int? schoolId, Vehicle vehicle) async {
+  Future<DataResponse<Vehicle>> addVehicle({
+    required int? schoolId,
+    required Vehicle vehicle,
+    List<XFile>? documents,
+    Function(int, int)? onProgress,
+  }) async {
+    final Map<String, dynamic> formDataMap = {};
+
+    // Add vehicle data as JSON
+    final vehicleData =
+        removeNullValues(vehicle.addNewVehicle(createVehicle: true));
+    vehicleData.forEach((key, value) {
+      if (value is Map || value is List) {
+        formDataMap[key] = jsonEncode(value);
+      } else {
+        formDataMap[key] = value.toString();
+      }
+    });
+
+    // Add documents as list of MultipartFile
+    if (documents != null && documents.isNotEmpty) {
+      List<MultipartFile> documentFiles = [];
+      for (XFile document in documents) {
+        documentFiles.add(MultipartFile.fromBytes(
+          await document.readAsBytes(),
+          filename: document.name,
+        ));
+      }
+      formDataMap['documents'] = documentFiles;
+    }
+
+    final formData = FormData.fromMap(formDataMap);
+
     return _authAppServerApiClient.request(
       method: RestMethod.post,
       path: '/vehicles',
-      body: removeNullValues(vehicle.addNewVehicle(createVehicle: true)),
-      queryParameters: {
-        "school_id": schoolId,
-      },
+      body: formData,
+      queryParameters: schoolId != null
+          ? {
+              "school_id": schoolId,
+            }
+          : null,
+      onSendProgress: onProgress,
       successResponseMapperType: SuccessResponseMapperType.dataJsonObject,
       errorResponseMapperType: ErrorResponseMapperType.jsonObject,
       decoder: Vehicle.fromJson,

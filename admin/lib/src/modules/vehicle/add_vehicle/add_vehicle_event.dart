@@ -38,6 +38,10 @@ sealed class AddVehicleEvent with _$AddVehicleEvent {
 
   const factory AddVehicleEvent.imageUploaded(String imageUrl) = _ImageUploaded;
 
+  const factory AddVehicleEvent.documentsUploaded(List<String> documentUrls) = _DocumentsUploaded;
+
+  const factory AddVehicleEvent.documentsSelected(List<XFile> documentFiles) = _DocumentsSelected;
+
   const factory AddVehicleEvent.submitted() = _Submitted;
   const factory AddVehicleEvent.errorShown() = _ErrorShown;
 }

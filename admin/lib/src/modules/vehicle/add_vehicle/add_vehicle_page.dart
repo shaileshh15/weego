@@ -1,5 +1,6 @@
 import 'package:admin/src/modules/common/custom_dropdown_button2/custom_dropdown_button2.dart';
 import 'package:admin/src/modules/common/image_module/file_upload_module.dart';
+import 'package:admin/src/modules/common/image_module/file_upload_mode.dart';
 import 'package:admin/src/modules/common/search_dropdown/api_search_dropdown.dart';
 import 'package:admin/src/modules/students/add_student/validator.dart';
 import 'package:admin/src/resource/generated/assets.gen.dart';
@@ -38,7 +39,7 @@ class AddVehiclePage extends StatelessWidget
   }
 }
 
-class VehicleFormView extends StatelessWidget {
+class VehicleFormView extends StatelessWidget with LogMixin {
   VehicleFormView({super.key, this.vehicle});
 
   Vehicle? vehicle;
@@ -82,11 +83,7 @@ class VehicleFormView extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(75),
-                        child: Assets.images.bus.image(
-                          width: 150,
-                          height: 150,
-                          fit: BoxFit.cover,
-                        ),
+                        child: _buildVehicleImage(state),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -105,21 +102,9 @@ class VehicleFormView extends StatelessWidget {
                             FormFieldsSection(),
                             const SizedBox(height: 24),
                             // Bus Documents section
-                            const Text(
-                              'Bus Documents',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
                             FileUploadModule(
-                              uploadEndpoint: "/api/upload",
-                              method: "POST",
-                              schoolId: 1,
-                              // You might want to get this from state
-                              title: 'Upload Bus Documents',
+                              mode: FileUploadMode.documentUpload,
+                              title: 'Bus Documents',
                               allowedExtensions: const [
                                 'jpg',
                                 'jpeg',
@@ -131,18 +116,11 @@ class VehicleFormView extends StatelessWidget {
                               maxFileSizeInMB: 10,
                               allowMultiple: true,
                               maxFiles: 5,
-                              onFilesUploaded: (urls) {
-                                // Handle multiple uploaded files
-                                if (urls.isNotEmpty) {
-                                  context.read<AddVehicleBloc>().add(
-                                      AddVehicleEvent.imageUploaded(
-                                          urls.first));
-                                }
+                              onFilesSelected: (files) {
+                                // Handle selected XFile objects for document mode
+                                context.read<AddVehicleBloc>().add(
+                                    AddVehicleEvent.documentsSelected(files));
                               },
-                              currentFileUrls: state.vehicle.imageUrl != null &&
-                                      state.vehicle.imageUrl!.isNotEmpty
-                                  ? [state.vehicle.imageUrl!]
-                                  : null,
                             ),
 
                             const SizedBox(height: 24),
@@ -206,6 +184,63 @@ class VehicleFormView extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Widget _buildVehicleImage(AddVehicleState state) {
+    // Try to get the thumbnail from vehiclePhotoUrls first
+    String? imageUrl;
+    
+    if (state.vehicle.vehiclePhotoUrls != null && state.vehicle.vehiclePhotoUrls!.isNotEmpty) {
+      // Try to get thumbnail URL, fallback to any available image
+      imageUrl = state.vehicle.vehiclePhotoUrls!['original'] ??
+                 state.vehicle.vehiclePhotoUrls!['medium'] ?? 
+                 state.vehicle.vehiclePhotoUrls!['thumb'] ??
+                 state.vehicle.vehiclePhotoUrls!.values.first;
+    } else if (state.vehicle.imageUrl != null && state.vehicle.imageUrl!.isNotEmpty) {
+      // Fallback to imageUrl field
+      imageUrl = state.vehicle.imageUrl;
+    }
+
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      logD("image Url $imageUrl");
+      return Image.network(
+        imageUrl,
+        // "https://png.pngtree.com/png-vector/20250701/ourmid/pngtree-modern-cargo-van-in-sleek-white-finish-with-shadowed-lighting-detailed-png-image_16593696.webp",
+        width: 150,
+        height: 150,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Container(
+            width: 150,
+            height: 150,
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(75),
+            ),
+            child: const Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          // Show default bus image if network image fails to load
+          logE("image Load Error $error StackTrace : - $stackTrace" );
+          return Assets.images.bus.image(
+            width: 150,
+            height: 150,
+            fit: BoxFit.cover,
+          );
+        },
+      );
+    } else {
+      // Show default bus image when no vehicle image is available
+      return Assets.images.bus.image(
+        width: 150,
+        height: 150,
+        fit: BoxFit.cover,
+      );
+    }
   }
 }
 
