@@ -367,6 +367,7 @@ class DriverNavigationBloc
           : [];
       
       logD('🗺️ Calculating route with ${waypoints.length} waypoints through ${remainingStops.length} stops');
+      logD('🗺️ Current stop index: ${currentState.currentStopIndex}');
       
       final route = await _googleMapsDataSource.getDirections(
         origin: event.origin,
@@ -387,9 +388,11 @@ class DriverNavigationBloc
           .map((point) => gmaps.LatLng(point.lat, point.lng))
           .toList();
 
-      // Calculate estimated time and distance
-      final distance = route.totalDistance;
-      final estimatedTime = Duration(seconds: route.totalDuration);
+      // Calculate estimated time and distance to next stop (not entire route)
+      final nextStopDistance = currentState.currentStopIndex < currentState.rideDetail.stops.length
+          ? _calculateDistanceToNextStop(event.origin, currentState)
+          : route.totalDistance;
+      final estimatedTimeToNextStop = Duration(seconds: (nextStopDistance / 10).round()); // Estimate based on 10 m/s avg speed
 
       // Convert detailed Google Directions API navigation directions to instructions
       final instructions = _convertToNavigationInstructions(route.steps);
@@ -406,13 +409,13 @@ class DriverNavigationBloc
       final currentInstruction = _getCurrentNavigationInstruction(
         currentState.currentLocation,
         instructions,
-        distance,
+        nextStopDistance,
       );
 
       emit(currentState.copyWith(
         polylinePoints: polylinePoints,
-        distanceToNextStop: distance,
-        timeToNextStop: estimatedTime,
+        distanceToNextStop: nextStopDistance,
+        timeToNextStop: estimatedTimeToNextStop,
         navigationInstructions: instructions,
         currentInstruction: currentInstruction,
       ));
@@ -420,6 +423,20 @@ class DriverNavigationBloc
       logE('Error calculating route: $e');
       emit(DriverNavigationState.error('Failed to calculate route: $e'));
     }
+  }
+
+  double _calculateDistanceToNextStop(Location currentLocation, Loaded state) {
+    if (state.currentStopIndex >= state.rideDetail.stops.length) {
+      return 0.0;
+    }
+    
+    final nextStop = state.rideDetail.stops[state.currentStopIndex];
+    return Geolocator.distanceBetween(
+      currentLocation.latitude,
+      currentLocation.longitude,
+      nextStop.latitude,
+      nextStop.longitude,
+    );
   }
 
 

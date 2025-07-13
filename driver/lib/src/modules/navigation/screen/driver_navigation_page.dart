@@ -48,6 +48,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   final Set<gmaps.Marker> _markers = {};
   final Set<gmaps.Polyline> _polylines = {};
   bool _isStudentBottomSheetShowing = false;
+  
+  // Track arrival dialog state
+  bool _isArrivalDialogShowing = false;
+  int? _lastArrivalStopIndex;
 
   // Performance optimization: Cache markers to avoid recreating
   final Map<String, gmaps.BitmapDescriptor> _markerIconCache = {};
@@ -202,8 +206,18 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
           _isStudentBottomSheetShowing = false;
         }
 
-        if (state.hasArrivedAtCurrentStop && state.isNavigationActive) {
+        // Show arrival dialog only once per stop
+        if (state.hasArrivedAtCurrentStop && 
+            state.isNavigationActive && 
+            !_isArrivalDialogShowing &&
+            _lastArrivalStopIndex != state.currentStopIndex) {
           _showArrivalDialog(state.rideDetail.stops[state.currentStopIndex]);
+        }
+        
+        // Reset arrival dialog flag when moving to next stop
+        if (!state.hasArrivedAtCurrentStop && _isArrivalDialogShowing) {
+          _isArrivalDialogShowing = false;
+          _lastArrivalStopIndex = null;
         }
 
         // Focus camera when navigation starts
@@ -1101,16 +1115,200 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     _polylines.clear();
 
     if (polylinePoints.isNotEmpty) {
+      final currentState = context.read<DriverNavigationBloc>().state;
+      if (currentState is Loaded) {
+        _drawProgressiveRoute(polylinePoints, currentState);
+      } else {
+        // Fallback to original implementation
+        _polylines.add(
+          gmaps.Polyline(
+            polylineId: const gmaps.PolylineId('route'),
+            points: polylinePoints,
+            color: Theme.of(context).primaryColor,
+            width: 8,
+            patterns: [],
+          ),
+        );
+      }
+    }
+  }
+
+  void _drawProgressiveRoute(List<gmaps.LatLng> polylinePoints, Loaded currentState) {
+    final stops = currentState.rideDetail.stops;
+    final currentStopIndex = currentState.currentStopIndex;
+    
+    if (stops.isEmpty) return;
+    
+    // Get the current location or use first polyline point as fallback
+    gmaps.LatLng? currentLocation;
+    if (currentState.currentLocation != null) {
+      currentLocation = gmaps.LatLng(
+        currentState.currentLocation!.latitude,
+        currentState.currentLocation!.longitude,
+      );
+    } else if (polylinePoints.isNotEmpty) {
+      currentLocation = polylinePoints.first;
+    }
+    
+    if (currentLocation == null) return;
+    
+    // Note: Next stop location will be used for future enhancements
+    // final nextStopLocation = gmaps.LatLng(
+    //   stops[currentStopIndex].latitude,
+    //   stops[currentStopIndex].longitude,
+    // );
+    
+    // Split polyline into segments based on stops
+    final routeSegments = _splitPolylineByStops(polylinePoints, stops, currentStopIndex);
+    
+    // Draw completed segments with reduced opacity
+    for (int i = 0; i < routeSegments.length; i++) {
+      final segment = routeSegments[i];
+      if (segment.isEmpty) continue;
+      
+      Color polylineColor;
+      double opacity;
+      int width;
+      List<gmaps.PatternItem> patterns = [];
+      
+      if (i < currentStopIndex) {
+        // Completed segments - low opacity, thinner, dashed
+        polylineColor = Colors.grey;
+        opacity = 0.4;
+        width = 4;
+        patterns = [
+          gmaps.PatternItem.dash(10),
+          gmaps.PatternItem.gap(5),
+        ];
+      } else if (i == currentStopIndex) {
+        // Current segment - full opacity, thick, solid
+        polylineColor = Theme.of(context).primaryColor;
+        opacity = 1.0;
+        width = 8;
+        patterns = [];
+      } else {
+        // Future segments - medium opacity, medium thickness, dotted
+        polylineColor = Colors.blue.shade300;
+        opacity = 0.6;
+        width = 5;
+        patterns = [
+          gmaps.PatternItem.dot,
+          gmaps.PatternItem.gap(3),
+        ];
+      }
+      
       _polylines.add(
         gmaps.Polyline(
-          polylineId: const gmaps.PolylineId('route'),
-          points: polylinePoints,
-          color: Theme.of(context).primaryColor,
-          width: 8,
-          patterns: [],
+          polylineId: gmaps.PolylineId('route_segment_$i'),
+          points: segment,
+          color: polylineColor.withOpacity(opacity),
+          width: width,
+          patterns: patterns,
         ),
       );
     }
+  }
+  
+  List<List<gmaps.LatLng>> _splitPolylineByStops(
+    List<gmaps.LatLng> polylinePoints,
+    List<Stop> stops,
+    int currentStopIndex,
+  ) {
+    if (polylinePoints.isEmpty || stops.isEmpty) {
+      return [polylinePoints];
+    }
+    
+    final segments = <List<gmaps.LatLng>>[];
+    var currentSegment = <gmaps.LatLng>[];
+    var currentPolylineIndex = 0;
+    
+    for (int stopIndex = 0; stopIndex < stops.length; stopIndex++) {
+      final stop = stops[stopIndex];
+      final stopLocation = gmaps.LatLng(stop.latitude, stop.longitude);
+      
+      // Find the closest polyline point to this stop
+      int closestPointIndex = _findClosestPolylinePoint(
+        polylinePoints,
+        stopLocation,
+        currentPolylineIndex,
+      );
+      
+      // Add points from current position to this stop
+      for (int i = currentPolylineIndex; i <= closestPointIndex && i < polylinePoints.length; i++) {
+        currentSegment.add(polylinePoints[i]);
+      }
+      
+      // Add the stop location to ensure accuracy
+      if (currentSegment.isNotEmpty && currentSegment.last != stopLocation) {
+        currentSegment.add(stopLocation);
+      }
+      
+      // Complete this segment
+      if (currentSegment.isNotEmpty) {
+        segments.add(List.from(currentSegment));
+        
+        // Start next segment from current stop
+        currentSegment = [stopLocation];
+      }
+      
+      // Update the starting point for next segment
+      currentPolylineIndex = closestPointIndex;
+    }
+    
+    // Add any remaining polyline points to the last segment
+    for (int i = currentPolylineIndex + 1; i < polylinePoints.length; i++) {
+      currentSegment.add(polylinePoints[i]);
+    }
+    
+    if (currentSegment.length > 1) {
+      segments.add(currentSegment);
+    }
+    
+    return segments;
+  }
+  
+  int _findClosestPolylinePoint(
+    List<gmaps.LatLng> polylinePoints,
+    gmaps.LatLng targetLocation,
+    int startIndex,
+  ) {
+    if (polylinePoints.isEmpty) return 0;
+    
+    double minDistance = double.infinity;
+    int closestIndex = startIndex;
+    
+    for (int i = startIndex; i < polylinePoints.length; i++) {
+      final point = polylinePoints[i];
+      final distance = _calculateDistanceBetweenPoints(point, targetLocation);
+      
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = i;
+      }
+      
+      // If we're moving away from the target, we've likely found the closest point
+      if (i > startIndex && distance > minDistance * 2) {
+        break;
+      }
+    }
+    
+    return closestIndex;
+  }
+  
+  double _calculateDistanceBetweenPoints(gmaps.LatLng point1, gmaps.LatLng point2) {
+    const double earthRadius = 6371000; // Earth radius in meters
+    
+    final lat1Rad = point1.latitude * (math.pi / 180);
+    final lat2Rad = point2.latitude * (math.pi / 180);
+    final deltaLatRad = (point2.latitude - point1.latitude) * (math.pi / 180);
+    final deltaLngRad = (point2.longitude - point1.longitude) * (math.pi / 180);
+    
+    final a = math.sin(deltaLatRad / 2) * math.sin(deltaLatRad / 2) +
+        math.cos(lat1Rad) * math.cos(lat2Rad) *
+        math.sin(deltaLngRad / 2) * math.sin(deltaLngRad / 2);
+    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    
+    return earthRadius * c;
   }
 
   void _updateCameraPosition(Location location) {
@@ -1225,9 +1423,16 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   void _showArrivalDialog(Stop stop) {
-    if (!mounted) return;
+    if (!mounted || _isArrivalDialogShowing) return;
 
     final navigationBloc = context.read<DriverNavigationBloc>();
+    final currentState = navigationBloc.state;
+    
+    // Set flags to prevent multiple dialogs
+    _isArrivalDialogShowing = true;
+    if (currentState is Loaded) {
+      _lastArrivalStopIndex = currentState.currentStopIndex;
+    }
 
     showDialog(
       context: context,
@@ -1246,6 +1451,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
           TextButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
+              _isArrivalDialogShowing = false;
               navigationBloc.add(
                 const DriverNavigationEvent.showStudentDetails(),
               );
@@ -1255,15 +1461,23 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
           ElevatedButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
+              _isArrivalDialogShowing = false;
               navigationBloc.add(
                 DriverNavigationEvent.markStopAsCompleted(stop.id),
+              );
+              // Proceed to next stop after completing current one
+              navigationBloc.add(
+                const DriverNavigationEvent.proceedToNextStop(),
               );
             },
             child: const Text('Complete Stop'),
           ),
         ],
       ),
-    );
+    ).then((_) {
+      // Ensure flag is cleared if dialog is dismissed by other means
+      _isArrivalDialogShowing = false;
+    });
   }
 
   Widget _buildStatusOverlay({
@@ -1988,6 +2202,11 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     _markerIconCache.clear();
     _markers.clear();
     _polylines.clear();
+    
+    // Reset dialog flags
+    _isArrivalDialogShowing = false;
+    _isStudentBottomSheetShowing = false;
+    _lastArrivalStopIndex = null;
 
     // Google Navigation View handles its own disposal
     super.dispose();
