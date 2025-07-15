@@ -27,14 +27,14 @@ class UrlConstants {
       //return 'https://sample-api-cloud-run-gateway-c7s5zzga.uc.gateway.dev/api';
         //return 'https://eb-backend-ty6hdjheyq-uc.a.run.app/api';
       case Flavor.qa:
-        return 'https://dev-api-gateway-c7s5zzga.uc.gateway.dev/api';
+        return 'https://api.weego.in';
         //return 'http://api.dev.nals.vn/api';
       case Flavor.staging:
-        return 'http://api.dev.nals.vn/api';
+        return 'https://api.weego.in';
       case Flavor.production:
-        return 'https://trackforms-backend-dev.azurewebsites.net/api';
+        return 'https://api.weego.in';
       default:
-        return 'https://trackforms-backend-dev.azurewebsites.net/api';
+        return 'https://api.weego.in';
     }
   }
   static String get appApiWebSocketBaseUrl {
