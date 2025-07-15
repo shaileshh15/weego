@@ -46,10 +46,10 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
   }) async {
     try {
       // First try to get detailed directions from Google Directions API
-      final detailedRoute = await _getDetailedDirections(origin, destination, waypoints);
-      if (detailedRoute != null) {
-        return detailedRoute;
-      }
+      // final detailedRoute = await _getDetailedDirections(origin, destination, waypoints);
+      // if (detailedRoute != null) {
+      //   return detailedRoute;
+      // }
 
       // Fallback to polyline points if detailed directions fail
       final result = await _polylinePoints.getRouteBetweenCoordinates(

@@ -363,7 +363,7 @@ class DriverNavigationBloc
       
       // Set up waypoints for all remaining stops except the last one (which is the destination)
       final List<Location> waypoints = remainingStops.length > 1
-          ? remainingStops.take(remainingStops.length - 1).toList()
+          ? remainingStops.take(remainingStops.length).toList()
           : [];
       
       logD('🗺️ Calculating route with ${waypoints.length} waypoints through ${remainingStops.length} stops');

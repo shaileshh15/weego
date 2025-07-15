@@ -43,6 +43,8 @@ class _DriverNavigationView extends StatefulWidget {
 class _DriverNavigationViewState extends State<_DriverNavigationView>
     with LogMixin {
   gmaps.GoogleMapController? _mapController;
+  final double cameraZoomLevel = 18;
+  final double tilt = 20;
 
   // Note: GoogleNavigationViewController removed as it wasn't used
   final Set<gmaps.Marker> _markers = {};
@@ -559,18 +561,18 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       initialCameraPosition: gmaps.CameraPosition(
         target: gmaps.LatLng(currentLocation?.latitude ?? 0.0,
             currentLocation?.longitude ?? 0.0), // Default position
-        zoom: 15,
+        zoom: cameraZoomLevel,
       ),
       markers: _markers,
       polylines: _polylines,
-      myLocationEnabled: true,
-      myLocationButtonEnabled: true,
+      myLocationEnabled: false,
+      myLocationButtonEnabled: false,
       // Enable location button for manual focus
       zoomControlsEnabled: false,
       mapToolbarEnabled: false,
       compassEnabled: false,
-      trafficEnabled: true,
-      buildingsEnabled: true,
+      trafficEnabled: false,
+      buildingsEnabled: false,
       mapType: gmaps.MapType.normal,
       onCameraMove: (gmaps.CameraPosition position) {
         // Track zoom level changes for marker sizing
@@ -1119,7 +1121,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       if (currentState is Loaded) {
         _drawProgressiveRoute(polylinePoints, currentState);
       } else {
-        // Fallback to original implementation
+        // Fallback to original implementation with advanced polyline features
         _polylines.add(
           gmaps.Polyline(
             polylineId: const gmaps.PolylineId('route'),
@@ -1127,6 +1129,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
             color: Theme.of(context).primaryColor,
             width: 8,
             patterns: [],
+            startCap: gmaps.Cap.roundCap,
+            endCap: gmaps.Cap.roundCap,
+            jointType: gmaps.JointType.round,
+            geodesic: true,
           ),
         );
       }
@@ -1188,8 +1194,8 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         patterns = [];
       } else {
         // Future segments - medium opacity, medium thickness, dotted
-        polylineColor = Colors.blue.shade300;
-        opacity = 0.6;
+        polylineColor = Colors.blueAccent.shade100;
+        opacity = 0.9;
         width = 5;
         patterns = [
           gmaps.PatternItem.dot,
@@ -1204,6 +1210,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
           color: polylineColor.withOpacity(opacity),
           width: width,
           patterns: patterns,
+          startCap: gmaps.Cap.roundCap,
+          endCap: gmaps.Cap.roundCap,
+          jointType: gmaps.JointType.round,
+          geodesic: true,
         ),
       );
     }
@@ -1320,15 +1330,13 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       gmaps.CameraUpdate.newCameraPosition(
         gmaps.CameraPosition(
           target: gmaps.LatLng(location.latitude, location.longitude),
-          zoom: isMoving ? 20 : 21,
+          zoom: cameraZoomLevel,
           // Higher zoom when moving
           //bearing: isMoving ? (speed * 10).clamp(0, 360) : 0,
           bearing: double.tryParse(location.heading) ??
               (isMoving ? (speed * 10).clamp(0, 360) : 0),
           // Dynamic bearing based on movement
-          tilt: isMoving
-              ? 65
-              : 45, // More tilt when moving for better navigation view
+          tilt: tilt, // More tilt when moving for better navigation view
         ),
       ),
     );
@@ -1638,13 +1646,14 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
   void _focusOnCurrentLocation(Location location) {
     Future.delayed(const Duration(milliseconds: 500), () {
+
       _mapController?.animateCamera(
         gmaps.CameraUpdate.newCameraPosition(
           gmaps.CameraPosition(
             target: gmaps.LatLng(location.latitude, location.longitude),
-            zoom: 18,
+            zoom: cameraZoomLevel,
             bearing: double.tryParse(location.heading) ?? 0,
-            tilt: 60,
+            tilt: tilt,
           ),
         ),
       );
