@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
@@ -9,13 +8,13 @@ import 'navigation_data_source.dart';
 
 @Injectable(as: GoogleMapsDataSource)
 class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
-  GoogleMapsDataSourceImpl() : _polylinePoints = PolylinePoints() {
-    // Initialize Dio for Google API calls with proper error handling
+  GoogleMapsDataSourceImpl() {
+    // Initialize Dio for Google Routes API calls
     _dio = Dio(BaseOptions(
       baseUrl: 'https://maps.googleapis.com',
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
-      sendTimeout: const Duration(seconds: 30),
+      connectTimeout: const Duration(seconds: 60),
+      receiveTimeout: const Duration(seconds: 60),
+      sendTimeout: const Duration(seconds: 60),
       validateStatus: (status) => status != null && status < 500,
       headers: {
         'Content-Type': 'application/json',
@@ -23,19 +22,18 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
       },
     ));
     
-    // Add logging interceptor for debugging (following your patterns)
+    // Add logging interceptor for debugging
     _dio.interceptors.add(
       LogInterceptor(
         requestBody: false, // Don't log request body for Google API
         responseBody: false, // Don't log response body to avoid spam
         requestHeader: false,
         responseHeader: false,
-        logPrint: (obj) => logD('Google Maps API: $obj'),
+        logPrint: (obj) => logD('Google Routes API: $obj'),
       ),
     );
   }
 
-  final PolylinePoints _polylinePoints;
   late final Dio _dio;
 
   @override
@@ -45,253 +43,299 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
     List<Location> waypoints = const [],
   }) async {
     try {
-      // First try to get detailed directions from Google Directions API
-      // final detailedRoute = await _getDetailedDirections(origin, destination, waypoints);
-      // if (detailedRoute != null) {
-      //   return detailedRoute;
-      // }
-
-      // Fallback to polyline points if detailed directions fail
-      final result = await _polylinePoints.getRouteBetweenCoordinates(
-          request: PolylineRequest(
-              origin: PointLatLng(origin.latitude, origin.longitude),
-              destination: PointLatLng(destination.latitude, destination.longitude),
-              mode: TravelMode.driving,
-              wayPoints: waypoints.isNotEmpty
-                  ? waypoints
-                      .map((wp) => PolylineWayPoint(
-                            location: '${wp.latitude},${wp.longitude}',
-                          ))
-                      .toList()
-                  : []), 
-              googleApiKey: GoogleConstant.googleApiKey2);
-
-      if (result.points.isNotEmpty && result.errorMessage?.isEmpty == true) {
-        // Convert polyline points to NavigationLocation
-        final polylinePoints = result.points
-            .map((point) => NavigationLocation(
-                  lat: point.latitude,
-                  lng: point.longitude,
-                ))
-            .toList();
-
-        // Calculate total distance and duration
-        final totalDistance = _calculateTotalDistance(polylinePoints);
-        final totalDuration = _estimateDuration(totalDistance);
-
-        // Generate basic turn-by-turn directions from polyline
-        final directions = _generateDirectionsFromPolyline(polylinePoints, waypoints);
-
-        return NavigationRoute(
-          steps: directions,
-          polylinePoints: polylinePoints,
-          totalDistance: totalDistance,
-          totalDuration: totalDuration,
-          summary: 'Route via Google Maps (${waypoints.length} stops)',
-        );
-      } else {
-        // Final fallback if everything fails
-        return _generateEnhancedFallbackRoute(origin, destination, waypoints);
-      }
+      // Use Google Routes API exclusively
+      return await _getRoutesApiDirections(origin, destination, waypoints);
     } catch (e) {
-      // Fallback: Generate a more realistic route if Google API fails
+      logE('❌ Google Routes API failed: $e');
+      // If Routes API fails, generate enhanced fallback route
       return _generateEnhancedFallbackRoute(origin, destination, waypoints);
     }
   }
 
-  /// Get detailed turn-by-turn directions from Google Directions API
-  Future<NavigationRoute?> _getDetailedDirections(
+  /// Get directions from Google Routes API
+  Future<NavigationRoute> _getRoutesApiDirections(
     Location origin,
     Location destination,
     List<Location> waypoints,
   ) async {
     try {
-      logD('🗺️ Fetching detailed directions from Google Directions API');
+      logD('🗺️ Fetching detailed directions from Google Routes API');
       
-      // Build query parameters
-      final queryParams = {
-        'origin': '${origin.latitude},${origin.longitude}',
-        'destination': '${destination.latitude},${destination.longitude}',
-        'mode': 'driving',
-        'units': 'metric',
-        'alternatives': 'false',
-        'key': GoogleConstant.googleApiKey2,
+      // Build request body for Routes API according to official documentation
+      final requestBody = {
+        'origin': {
+          'location': {
+            'latLng': {
+              'latitude': origin.latitude,
+              'longitude': origin.longitude,
+            }
+          }
+        },
+        'destination': {
+          'location': {
+            'latLng': {
+              'latitude': destination.latitude,
+              'longitude': destination.longitude,
+            }
+          }
+        },
+        'travelMode': 'DRIVE',
+        'routingPreference': 'TRAFFIC_AWARE',
+        'computeAlternativeRoutes': false,
+        'routeModifiers': {
+          'avoidTolls': false,
+          'avoidHighways': false,
+          'avoidFerries': false,
+        },
+        'languageCode': 'en-US',
+        'units': 'METRIC',
       };
       
-      // Add waypoints if they exist
+      // Add intermediates (waypoints) if they exist
       if (waypoints.isNotEmpty) {
-        final waypointsParam = waypoints
-            .map((wp) => '${wp.latitude},${wp.longitude}')
-            .join('|');
-        queryParams['waypoints'] = waypointsParam;
+        final intermediates = waypoints.map((wp) => {
+          'location': {
+            'latLng': {
+              'latitude': wp.latitude,
+              'longitude': wp.longitude,
+            }
+          }
+        }).toList();
+        requestBody['intermediates'] = intermediates;
       }
 
-      final response = await _dio.get(
-        '/maps/api/directions/json',
-        queryParameters: queryParams,
+      // Temporarily change base URL for Routes API
+      _dio.options.baseUrl = 'https://routes.googleapis.com';
+      // Use a server-side API key for Routes API (no Android restrictions)
+      _dio.options.headers['X-Goog-Api-Key'] = GoogleConstant.googleRoutesApiKey;
+      _dio.options.headers['X-Goog-FieldMask'] = 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs.steps.polyline.encodedPolyline,routes.legs.steps.startLocation,routes.legs.steps.endLocation,routes.legs.steps.navigationInstruction.instructions,routes.legs.steps.navigationInstruction.maneuver,routes.legs.steps.distanceMeters,routes.legs.steps.staticDuration';
+
+      logD('🚀 Calling Google Routes API: POST https://routes.googleapis.com/directions/v2:computeRoutes');
+      logD('📋 Request body: origin=${origin.latitude},${origin.longitude} destination=${destination.latitude},${destination.longitude}');
+      
+      final response = await _dio.post(
+        '/directions/v2:computeRoutes?key=${GoogleConstant.googleRoutesApiKey}',
+        data: requestBody,
       );
+      
+      logD('📊 Routes API Response Status: ${response.statusCode}');
       
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;
         
-        if (data['status'] == 'OK' && 
-            data['routes'] != null && 
-            data['routes'].isNotEmpty) {
-          logD('✅ Successfully received detailed directions from Google API');
-          return _parseGoogleDirectionsResponse(data);
+        if (data['routes'] != null && data['routes'].isNotEmpty) {
+          final routeCount = (data['routes'] as List).length;
+          logD('✅ Successfully received $routeCount route(s) from Google Routes API');
+          return _parseGoogleRoutesResponse(data);
         } else {
-          logD('⚠️ Google Directions API returned status: ${data['status']}');
+          logD('⚠️ Google Routes API returned no routes in response');
+        }
+      } else if (response.statusCode == 403) {
+        final errorMessage = response.data?['error']?['message'] ?? 'Access denied';
+        logE('🔒 Google Routes API 403 Forbidden: $errorMessage');
+        logE('💡 To fix this issue:');
+        logE('   1. Enable Routes API in Google Cloud Console');
+        logE('   2. Ensure your API key has Routes API permissions');
+        logE('   3. Verify billing is enabled (Routes API requires billing)');
+        logE('   4. Check API key restrictions and IP allowlisting');
+        throw Exception('Routes API access denied (403): $errorMessage. Please enable Routes API in Google Cloud Console and ensure billing is set up.');
+      } else {
+        logD('❌ Google Routes API returned unexpected status: ${response.statusCode}');
+        if (response.data != null) {
+          logD('Response data: ${response.data}');
+          if (response.data is Map && response.data['error'] != null) {
+            final error = response.data['error'];
+            logE('API Error: ${error['message'] ?? 'Unknown error'}');
+            if (error['details'] != null) {
+              logE('Error details: ${error['details']}');
+            }
+          }
         }
       }
-      
-      return null;
-    } on DioException catch (e) {
-      // Handle different Dio exceptions following your patterns
-      switch (e.type) {
-        case DioExceptionType.connectionTimeout:
-        case DioExceptionType.sendTimeout:
-        case DioExceptionType.receiveTimeout:
-          logE('❌ Google Directions API timeout: ${e.message}');
-          break;
-        case DioExceptionType.badResponse:
-          final statusCode = e.response?.statusCode;
-          final responseData = e.response?.data;
-          logE('❌ Google Directions API bad response [$statusCode]: $responseData');
-          break;
-        case DioExceptionType.connectionError:
-          logE('❌ Google Directions API connection error: ${e.message}');
-          break;
-        default:
-          logE('❌ Google Directions API unknown error: ${e.message}');
-      }
-      return null;
-    } catch (e, stackTrace) {
-      logE('❌ Unexpected error getting detailed directions: $e', 
-           errorObject: e, stackTrace: stackTrace);
-      return null;
+      throw Exception('Routes API returned non-200 status: ${response.statusCode}');
+    } finally {
+      // Reset back to original base URL for other calls
+      _dio.options.baseUrl = 'https://maps.googleapis.com';
+      _dio.options.headers.remove('X-Goog-Api-Key');
+      _dio.options.headers.remove('X-Goog-FieldMask');
     }
   }
 
-  /// Parse Google Directions API response into NavigationRoute
-  NavigationRoute _parseGoogleDirectionsResponse(Map<String, dynamic> data) {
+  /// Parse Google Routes API response into NavigationRoute
+  NavigationRoute _parseGoogleRoutesResponse(Map<String, dynamic> data) {
     final route = data['routes'][0];
-    final legs = route['legs'] as List;
-    final overview = route['overview_polyline']['points'] as String;
+    final legs = route['legs'] as List? ?? [];
     
-    // Decode polyline points
-    final polylinePoints = _decodePolyline(overview)
-        .map((point) => NavigationLocation(lat: point.latitude, lng: point.longitude))
-        .toList();
+    // Try to get polyline from different possible locations
+    List<NavigationLocation> polylinePoints = [];
+    
+    // First try to get overall route polyline
+    if (route['polyline']?['encodedPolyline'] != null) {
+      try {
+        final polylineEncoded = route['polyline']['encodedPolyline'] as String;
+        polylinePoints = _decodePolyline(polylineEncoded)
+            .map((point) => NavigationLocation(lat: point.latitude, lng: point.longitude))
+            .toList();
+        logD('✅ Successfully decoded overall route polyline with ${polylinePoints.length} points');
+      } catch (e) {
+        logE('❌ Failed to decode overall route polyline: $e');
+      }
+    }
+    
+    // If overall polyline failed or is empty, try to collect from individual steps
+    if (polylinePoints.isEmpty) {
+      logD('🔄 Overall polyline empty, collecting from individual steps...');
+      for (final leg in legs) {
+        final steps = leg['steps'] as List? ?? [];
+        for (final step in steps) {
+          if (step['polyline']?['encodedPolyline'] != null) {
+            try {
+              final stepPolyline = step['polyline']['encodedPolyline'] as String;
+              final stepPoints = _decodePolyline(stepPolyline)
+                  .map((point) => NavigationLocation(lat: point.latitude, lng: point.longitude))
+                  .toList();
+              polylinePoints.addAll(stepPoints);
+            } catch (e) {
+              logE('❌ Failed to decode step polyline: $e');
+            }
+          }
+        }
+      }
+      logD('✅ Collected ${polylinePoints.length} points from individual steps');
+    }
 
     // Extract all steps from all legs
     final allSteps = <NavigationDirection>[];
     double totalDistanceMeters = 0;
     int totalDurationSeconds = 0;
 
+    // Get total distance and duration from route level
+    if (route['distanceMeters'] != null) {
+      totalDistanceMeters = (route['distanceMeters'] as num).toDouble();
+    }
+    
+    if (route['duration'] != null) {
+      final durationString = route['duration'] as String;
+      // Parse duration string like "123s" to seconds
+      final durationMatch = RegExp(r'(\d+)s').firstMatch(durationString);
+      if (durationMatch != null) {
+        totalDurationSeconds = int.parse(durationMatch.group(1)!);
+      }
+    }
+
     for (final leg in legs) {
-      totalDistanceMeters += (leg['distance']['value'] as num).toDouble();
-      totalDurationSeconds += (leg['duration']['value'] as num).toInt();
-      
-      final steps = leg['steps'] as List;
+      final steps = leg['steps'] as List? ?? [];
       for (final step in steps) {
-        final instruction = _cleanInstruction(step['html_instructions'] as String);
-        final distance = (step['distance']['value'] as num).toDouble();
-        final duration = (step['duration']['value'] as num).toInt();
-        final maneuver = step['maneuver'] ?? 'straight';
+        final navigationInstruction = step['navigationInstruction'];
+        final instruction = navigationInstruction?['instructions'] ?? 'Continue';
+        final maneuver = navigationInstruction?['maneuver'] ?? 'STRAIGHT';
         
-        final startLoc = step['start_location'];
-        final endLoc = step['end_location'];
+        // Parse distance and duration from step
+        double stepDistance = 0.0;
+        int stepDuration = 0;
+        
+        if (step['distanceMeters'] != null) {
+          stepDistance = (step['distanceMeters'] as num).toDouble();
+        }
+        
+        if (step['staticDuration'] != null) {
+          final durationString = step['staticDuration'] as String;
+          final durationMatch = RegExp(r'(\d+)s').firstMatch(durationString);
+          if (durationMatch != null) {
+            stepDuration = int.parse(durationMatch.group(1)!);
+          }
+        }
+        
+        // Extract start and end locations
+        final startLocation = step['startLocation']?['latLng'];
+        final endLocation = step['endLocation']?['latLng'];
         
         allSteps.add(NavigationDirection(
           instruction: instruction,
-          distance: distance,
-          duration: duration,
-          maneuver: maneuver,
-          startLocation: NavigationLocation(
-            lat: startLoc['lat'].toDouble(),
-            lng: startLoc['lng'].toDouble(),
-          ),
-          endLocation: NavigationLocation(
-            lat: endLoc['lat'].toDouble(),
-            lng: endLoc['lng'].toDouble(),
-          ),
+          distance: stepDistance,
+          duration: stepDuration,
+          maneuver: _convertManeuverFromRoutes(maneuver),
+          startLocation: startLocation != null 
+              ? NavigationLocation(
+                  lat: (startLocation['latitude'] as num).toDouble(),
+                  lng: (startLocation['longitude'] as num).toDouble(),
+                )
+              : polylinePoints.isNotEmpty ? polylinePoints.first : NavigationLocation(lat: 0, lng: 0),
+          endLocation: endLocation != null 
+              ? NavigationLocation(
+                  lat: (endLocation['latitude'] as num).toDouble(),
+                  lng: (endLocation['longitude'] as num).toDouble(),
+                )
+              : polylinePoints.isNotEmpty ? polylinePoints.last : NavigationLocation(lat: 0, lng: 0),
         ));
       }
     }
+
+    // If no steps were found, generate basic directions
+    if (allSteps.isEmpty && polylinePoints.isNotEmpty) {
+      allSteps.add(NavigationDirection(
+        instruction: 'Head towards your destination',
+        distance: totalDistanceMeters,
+        duration: totalDurationSeconds,
+        maneuver: 'start',
+        startLocation: polylinePoints.first,
+        endLocation: polylinePoints.last,
+      ));
+    }
+
+    logD('🗺️ Routes API parsed: ${polylinePoints.length} polyline points, ${allSteps.length} steps');
 
     return NavigationRoute(
       steps: allSteps,
       polylinePoints: polylinePoints,
       totalDistance: totalDistanceMeters,
       totalDuration: totalDurationSeconds,
-      summary: route['summary'] ?? 'Route via Google Directions API',
+      summary: 'Route via Google Routes API',
     );
   }
 
-  /// Clean HTML instructions to plain text
-  String _cleanInstruction(String htmlInstruction) {
-    return htmlInstruction
-        .replaceAll(RegExp(r'<[^>]*>'), '') // Remove HTML tags
-        .replaceAll('&nbsp;', ' ')
-        .replaceAll('&amp;', '&')
-        .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>')
-        .trim();
+  /// Convert Routes API maneuver to our internal format
+  String _convertManeuverFromRoutes(String routesManeuver) {
+    switch (routesManeuver.toUpperCase()) {
+      case 'TURN_LEFT':
+        return 'turn-left';
+      case 'TURN_RIGHT':
+        return 'turn-right';
+      case 'TURN_SLIGHT_LEFT':
+        return 'turn-slight-left';
+      case 'TURN_SLIGHT_RIGHT':
+        return 'turn-slight-right';
+      case 'TURN_SHARP_LEFT':
+        return 'turn-sharp-left';
+      case 'TURN_SHARP_RIGHT':
+        return 'turn-sharp-right';
+      case 'UTURN_LEFT':
+      case 'UTURN_RIGHT':
+        return 'uturn';
+      case 'CONTINUE':
+      case 'STRAIGHT':
+        return 'straight';
+      case 'RAMP_LEFT':
+        return 'ramp-left';
+      case 'RAMP_RIGHT':
+        return 'ramp-right';
+      case 'MERGE':
+        return 'merge';
+      case 'FORK_LEFT':
+        return 'fork-left';
+      case 'FORK_RIGHT':
+        return 'fork-right';
+      case 'ROUNDABOUT_LEFT':
+      case 'ROUNDABOUT_RIGHT':
+        return 'roundabout';
+      default:
+        return 'straight';
+    }
   }
 
   /// Decode Google polyline string to list of points
   List<PointLatLng> _decodePolyline(String polyline) {
     return PolylinePoints().decodePolyline(polyline);
-  }
-
-  /// Generate basic directions from polyline points (fallback method)
-  List<NavigationDirection> _generateDirectionsFromPolyline(
-    List<NavigationLocation> polylinePoints,
-    List<Location> waypoints,
-  ) {
-    final directions = <NavigationDirection>[];
-    
-    if (polylinePoints.isEmpty) return directions;
-
-    // Add start instruction
-    directions.add(NavigationDirection(
-      instruction: 'Head towards your destination',
-      distance: 0.0,
-      duration: 0,
-      maneuver: 'start',
-      startLocation: polylinePoints.first,
-      endLocation: polylinePoints.length > 1 ? polylinePoints[1] : polylinePoints.first,
-    ));
-
-    // Add waypoint instructions
-    for (int i = 0; i < waypoints.length; i++) {
-      final waypoint = waypoints[i];
-      directions.add(NavigationDirection(
-        instruction: 'Continue to stop ${i + 1}',
-        distance: i < polylinePoints.length - 1 ? _calculateDistanceBetweenPoints(
-          polylinePoints[i].lat, polylinePoints[i].lng,
-          polylinePoints[i + 1].lat, polylinePoints[i + 1].lng,
-        ) : 0.0,
-        duration: 300, // Estimated 5 minutes per segment
-        maneuver: 'straight',
-        startLocation: NavigationLocation(lat: waypoint.latitude, lng: waypoint.longitude),
-        endLocation: i < waypoints.length - 1 
-            ? NavigationLocation(lat: waypoints[i + 1].latitude, lng: waypoints[i + 1].longitude)
-            : polylinePoints.last,
-      ));
-    }
-
-    // Add arrival instruction
-    directions.add(NavigationDirection(
-      instruction: 'You have arrived at your destination',
-      distance: 0.0,
-      duration: 0,
-      maneuver: 'arrive',
-      startLocation: polylinePoints.last,
-      endLocation: polylinePoints.last,
-    ));
-
-    return directions;
   }
 
   NavigationRoute _generateEnhancedFallbackRoute(
@@ -330,7 +374,7 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
       polylinePoints: polylinePoints,
       totalDistance: totalDistance,
       totalDuration: totalDuration,
-      summary: 'Enhanced route (${waypoints.length} stops)',
+      summary: 'Enhanced fallback route (${waypoints.length} stops)',
     );
   }
 
@@ -385,7 +429,7 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
       final direction = _getBearingDirection(bearing);
 
       directions.add(NavigationDirection(
-        instruction: 'Continue $direction towards Stop ${i} (${_formatDistance(distance)})',
+        instruction: 'Continue $direction towards Stop $i (${_formatDistance(distance)})',
         distance: distance,
         duration: _estimateDuration(distance),
         maneuver: 'continue',
@@ -448,32 +492,6 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
     }
   }
 
-  NavigationRoute _generateFallbackRoute(
-    Location origin,
-    Location destination,
-    List<Location> waypoints,
-  ) {
-    final allPoints = [origin, ...waypoints, destination];
-    final polylinePoints = allPoints
-        .map((location) => NavigationLocation(
-              lat: location.latitude,
-              lng: location.longitude,
-            ))
-        .toList();
-
-    final totalDistance = _calculateTotalDistance(polylinePoints);
-    final totalDuration = _estimateDuration(totalDistance);
-    final directions = _generateSimpleDirections(allPoints);
-
-    return NavigationRoute(
-      steps: directions,
-      polylinePoints: polylinePoints,
-      totalDistance: totalDistance,
-      totalDuration: totalDuration,
-      summary: 'Direct route (${waypoints.length} stops)',
-    );
-  }
-
   double _calculateTotalDistance(List<NavigationLocation> points) {
     if (points.length < 2) return 0.0;
 
@@ -525,150 +543,5 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
     const double averageSpeedKmh = 30.0;
     const double averageSpeedMs = averageSpeedKmh * 1000 / 3600; // m/s
     return (distanceInMeters / averageSpeedMs).round();
-  }
-
-  List<NavigationDirection> _generateDirections(
-    List<NavigationLocation> points,
-    List<Location> waypoints,
-  ) {
-    final directions = <NavigationDirection>[];
-
-    if (points.isEmpty) return directions;
-
-    // Add start direction
-    directions.add(NavigationDirection(
-      instruction: 'Start your journey',
-      distance: 0.0,
-      duration: 0,
-      maneuver: 'start',
-      startLocation: points.first,
-      endLocation: points.length > 1 ? points[1] : points.first,
-    ));
-
-    // Add waypoint directions
-    int waypointIndex = 0;
-    for (int i = 1; i < points.length - 1; i++) {
-      if (waypointIndex < waypoints.length) {
-        final waypoint = waypoints[waypointIndex];
-        final currentPoint = points[i];
-
-        // Check if this point is close to a waypoint
-        final distanceToWaypoint = _calculateDistanceBetweenPoints(
-          currentPoint.lat,
-          currentPoint.lng,
-          waypoint.latitude,
-          waypoint.longitude,
-        );
-
-        if (distanceToWaypoint < 100) {
-          // Within 100 meters
-          final nextPoint = i + 1 < points.length ? points[i + 1] : points[i];
-          final distance = _calculateDistanceBetweenPoints(
-            currentPoint.lat,
-            currentPoint.lng,
-            nextPoint.lat,
-            nextPoint.lng,
-          );
-
-          directions.add(NavigationDirection(
-            instruction: 'Continue towards stop ${waypointIndex + 1}',
-            distance: distance,
-            duration: _estimateDuration(distance),
-            maneuver: 'continue',
-            startLocation: currentPoint,
-            endLocation: nextPoint,
-          ));
-
-          waypointIndex++;
-        }
-      }
-    }
-
-    // Add final direction
-    if (points.length > 1) {
-      directions.add(NavigationDirection(
-        instruction: 'You have arrived at your destination',
-        distance: 0.0,
-        duration: 0,
-        maneuver: 'arrive',
-        startLocation: points[points.length - 2],
-        endLocation: points.last,
-      ));
-    }
-
-    return directions;
-  }
-
-  List<NavigationDirection> _generateSimpleDirections(List<Location> points) {
-    final directions = <NavigationDirection>[];
-
-    if (points.isEmpty) return directions;
-
-    // Start direction
-    directions.add(NavigationDirection(
-      instruction: 'Head towards your destination',
-      distance: 0.0,
-      duration: 0,
-      maneuver: 'start',
-      startLocation: NavigationLocation(
-          lat: points.first.latitude,
-          lng: points.first.longitude),
-      endLocation: points.length > 1
-          ? NavigationLocation(
-              lat: points[1].latitude,
-              lng: points[1].longitude)
-          : NavigationLocation(
-              lat: points.first.latitude,
-              lng: points.first.longitude),
-    ));
-
-    // Intermediate stops
-    for (int i = 1; i < points.length - 1; i++) {
-      final distance = _calculateDistanceBetweenPoints(
-        points[i - 1].latitude,
-        points[i - 1].longitude,
-        points[i].latitude,
-        points[i].longitude,
-      );
-
-      directions.add(NavigationDirection(
-        instruction: 'Continue to stop ${i}',
-        distance: distance,
-        duration: _estimateDuration(distance),
-        maneuver: 'continue',
-        startLocation: NavigationLocation(
-            lat: points[i - 1].latitude,
-            lng: points[i - 1].longitude),
-        endLocation: NavigationLocation(
-            lat: points[i].latitude,
-            lng: points[i].longitude),
-      ));
-    }
-
-    // Final direction
-    if (points.length > 1) {
-      final finalDistance = _calculateDistanceBetweenPoints(
-        points[points.length - 2].latitude,
-        points[points.length - 2].longitude,
-        points.last.latitude,
-        points.last.longitude,
-      );
-
-      directions.add(NavigationDirection(
-        instruction: 'Arrive at final destination',
-        distance: finalDistance,
-        duration: _estimateDuration(finalDistance),
-        maneuver: 'arrive',
-        startLocation: NavigationLocation(
-          lat: points[points.length - 2].latitude,
-          lng: points[points.length - 2].longitude,
-        ),
-        endLocation: NavigationLocation(
-            lat: points.last.latitude,
-            lng: points.last.longitude),
-      ));
-    }
-
-    return directions;
   }
 }

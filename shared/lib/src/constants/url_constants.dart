@@ -42,13 +42,13 @@ class UrlConstants {
       case Flavor.develop:
         return 'wss://api.weego.in/cable';
       case Flavor.qa:
-        return 'https://dev-api-gateway-c7s5zzga.uc.gateway.dev/api';
+        return 'wss://api.weego.in/cable';
       case Flavor.staging:
-        return 'http://api.dev.nals.vn/api';
+        return 'wss://api.weego.in/cable';
       case Flavor.production:
-        return 'https://trackforms-backend-dev.azurewebsites.net/api';
+        return 'wss://api.weego.in/cable';
       default:
-        return 'https://trackforms-backend-dev.azurewebsites.net/api';
+        return 'wss://api.weego.in/cable';
     }
   }
 }

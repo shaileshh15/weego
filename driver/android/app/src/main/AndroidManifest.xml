@@ -42,7 +42,7 @@
             android:value="2" />
 
         <meta-data android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyBRbkCyqUvm5i91njK9HxnJzaw1yBfdbH0"/>
+            android:value="AIzaSyCWfKoNvXypVb9BsM8pW5_IchI-iT2CMps"/>
         
         <!-- Google Play Services version -->
         <meta-data
