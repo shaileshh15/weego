@@ -5,11 +5,10 @@ import 'di.config.dart';
 final GetIt getIt = GetIt.instance;
 
 @InjectableInit(
-  initializerName: 'init', // default
-  preferRelativeImports: true, // default
-  asExtension: true, // default
-  includeMicroPackages: true,
+  initializerName: 'init',
+  preferRelativeImports: false,
+  asExtension: true,
 )
-void configureInjection() async {
+Future<void> configureInjection() async {
   getIt.init();
 }

@@ -5,7 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-@injectable
+@Injectable()
 class NavigationInstructionService with LogMixin {
   static const double _turnThreshold = 30.0; // degrees
   static const double _uturnThreshold = 135.0; // degrees

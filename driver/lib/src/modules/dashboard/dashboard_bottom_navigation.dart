@@ -7,6 +7,7 @@ import 'package:driver/src/app/bloc/app_state.dart';
 import 'package:driver/src/navigation/app_router.dart';
 import 'package:driver/src/resource/generated/assets.gen.dart';
 import 'package:shared/shared.dart';
+import 'package:resources/resources.dart';
 
 import 'dashboard_bloc.dart';
 
@@ -92,7 +93,7 @@ class DashboardBottomNavigationBar extends StatelessWidget with LogMixin {
           icon: Assets.icons.home.svg(
               colorFilter: ColorFilter.mode(
                   context.theme.colorScheme.outline, BlendMode.srcATop)),
-          label: "Home", //S.current.bottomNavigationBarHomeLabel,
+          label: S.current.home,
         ),
         BottomNavigationBarItem(
           activeIcon: Assets.icons.union.svg(
@@ -101,7 +102,7 @@ class DashboardBottomNavigationBar extends StatelessWidget with LogMixin {
           icon: Assets.icons.union.svg(
               colorFilter: ColorFilter.mode(
                   context.theme.colorScheme.outline, BlendMode.srcATop)),
-          label: "Rides", //S.current.bottomNavigationBarShortsLabel,
+          label: S.current.rides,
           // backgroundColor: AppColor.kBottomNavigationBar,
         ),
         BottomNavigationBarItem(
@@ -111,7 +112,7 @@ class DashboardBottomNavigationBar extends StatelessWidget with LogMixin {
           icon: Assets.icons.chat.svg(
               colorFilter: ColorFilter.mode(
                   context.theme.colorScheme.outline, BlendMode.srcATop)),
-          label: "Chat", // S.current.bottomNavigationBarMessageLabel,
+          label: S.current.chat,
           // backgroundColor: AppColor.kBottomNavigationBar,
         ),
         BottomNavigationBarItem(
@@ -121,7 +122,7 @@ class DashboardBottomNavigationBar extends StatelessWidget with LogMixin {
           icon: Assets.icons.profile.svg(
               colorFilter: ColorFilter.mode(
                   context.theme.colorScheme.outline, BlendMode.srcATop)),
-          label: "Profile", //S.current.bottomNavigationBarSwitchLabel,
+          label: S.current.profile,
           // backgroundColor: AppColor.kBottomNavigationBar,
         ),
       ],

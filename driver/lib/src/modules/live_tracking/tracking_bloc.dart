@@ -20,7 +20,7 @@ part 'tracking_state.dart';
 
 part 'tracking_bloc.freezed.dart';
 
-@injectable
+@Injectable()
 class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
   final StartTrackingUseCase _startTrackingUseCase;
   final StopTrackingUseCase _stopTrackingUseCase;

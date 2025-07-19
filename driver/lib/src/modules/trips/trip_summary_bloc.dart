@@ -14,7 +14,7 @@ part 'trip_summary_state.dart';
 
 part 'trip_summary_bloc.freezed.dart';
 
-@injectable
+@Injectable()
 class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
   final GetCurrentDriverTripUseCase _getCurrentDriverTripsUseCase;
   final GetUserInfoUseCase _getCurrentUserInfoUseCase;

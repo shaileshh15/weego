@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:resources/resources.dart';
 
 class TripControlButtons extends StatelessWidget {
   const TripControlButtons({
@@ -30,7 +31,7 @@ class TripControlButtons extends StatelessWidget {
             onPressed: onStartTrip,
             backgroundColor: Colors.green,
             icon: const Icon(Icons.play_arrow, color: Colors.white),
-            label: const Text(
+            label: Text(
               'Start Navigation',
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
@@ -40,7 +41,7 @@ class TripControlButtons extends StatelessWidget {
             onPressed: onResumeTrip,
             backgroundColor: Colors.green,
             icon: const Icon(Icons.play_arrow, color: Colors.white),
-            label: const Text(
+            label: Text(
               'Resume',
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
@@ -50,7 +51,7 @@ class TripControlButtons extends StatelessWidget {
             onPressed: onPauseTrip,
             backgroundColor: Colors.orange,
             icon: const Icon(Icons.pause, color: Colors.white),
-            label: const Text(
+            label: Text(
               'Pause',
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
@@ -92,7 +93,7 @@ class TripControlButtons extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.emergency, color: Colors.red),
-              title: const Text('Emergency Stop'),
+              title: Text(S.current.emergencyStop),
               onTap: () {
                 Navigator.pop(context);
                 _showEmergencyDialog(context);
@@ -124,14 +125,14 @@ class TripControlButtons extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Emergency Stop'),
-        content: const Text(
-          'Are you sure you want to perform an emergency stop? This will immediately end the trip and notify dispatch.',
+        title: Text(S.current.emergencyStop),
+        content: Text(
+          S.current.emergencyStopMessage,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(S.current.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -139,7 +140,7 @@ class TripControlButtons extends StatelessWidget {
               onEndTrip();
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Emergency Stop'),
+            child: Text(S.current.emergencyStop),
           ),
         ],
       ),

@@ -13,6 +13,7 @@ part 'profile_bloc.freezed.dart';
 
 @Injectable()
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
+  final LogoutUseCase _logoutUserUseCase;
   final GetUserInfoUseCase _getCurrentUserInfoUseCase;
 
   ProfileBloc(this._logoutUserUseCase, this._getCurrentUserInfoUseCase)
@@ -26,8 +27,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       }
     });
   }
-
-  final LogoutUseCase _logoutUserUseCase;
 
   void _started(_Started event, Emitter<ProfileState> emit) {
     emit(state.copyWith(isLoading: true));

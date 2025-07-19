@@ -25,8 +25,7 @@ abstract class ServiceModule with LogMixin {
 }
 
 final GetIt getIt = GetIt.instance;
-@injectableInit
-void configureInjection() async {
+@InjectableInit()
+Future<void> configureInjection() async {
   getIt.init();
-
 }

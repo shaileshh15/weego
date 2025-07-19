@@ -14,7 +14,7 @@ part 'driver_navigation_state.dart';
 
 part 'driver_navigation_bloc.freezed.dart';
 
-@injectable
+@Injectable()
 class DriverNavigationBloc
     extends Bloc<DriverNavigationEvent, DriverNavigationState> with LogMixin {
   final GetRideUseCase _getRideUseCase;

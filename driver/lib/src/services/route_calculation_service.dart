@@ -5,7 +5,7 @@ import 'package:data/data.dart';
 /// Service demonstrating centralized route calculation using GoogleMapsDataSource
 /// This service can be used across different modules (driver, parent, admin)
 /// for consistent route calculation and navigation functionality
-@injectable
+@Injectable()
 class RouteCalculationService {
   final GoogleMapsDataSource _googleMapsDataSource;
 

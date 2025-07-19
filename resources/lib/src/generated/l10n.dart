@@ -490,9 +490,14 @@ class S {
     return Intl.message('Route', name: 'route', desc: '', args: []);
   }
 
-  /// `Add Vehicle`
+  /// `+ Add Vehicle`
   String get addVehicle {
-    return Intl.message('Add Vehicle', name: 'addVehicle', desc: '', args: []);
+    return Intl.message(
+      '+ Add Vehicle',
+      name: 'addVehicle',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Upload Vehicles Data`
@@ -575,10 +580,10 @@ class S {
     );
   }
 
-  /// `Search for anything...`
+  /// `Search anything`
   String get searchAnything {
     return Intl.message(
-      'Search for anything...',
+      'Search anything',
       name: 'searchAnything',
       desc: '',
       args: [],
@@ -1245,6 +1250,916 @@ class S {
     return Intl.message(
       'Grade is required',
       name: 'gradeError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Navigation & Trip Management`
+  String get _comment_navigation {
+    return Intl.message(
+      'Navigation & Trip Management',
+      name: '_comment_navigation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Emergency Stop`
+  String get emergencyStop {
+    return Intl.message(
+      'Emergency Stop',
+      name: 'emergencyStop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Are you sure you want to perform an emergency stop? This will immediately end the trip and notify dispatch.`
+  String get emergencyStopMessage {
+    return Intl.message(
+      'Are you sure you want to perform an emergency stop? This will immediately end the trip and notify dispatch.',
+      name: 'emergencyStopMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel`
+  String get cancel {
+    return Intl.message('Cancel', name: 'cancel', desc: '', args: []);
+  }
+
+  /// `Stop completed successfully!`
+  String get stopCompletedSuccessfully {
+    return Intl.message(
+      'Stop completed successfully!',
+      name: 'stopCompletedSuccessfully',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Calling {phoneNumber}...`
+  String calling(Object phoneNumber) {
+    return Intl.message(
+      'Calling $phoneNumber...',
+      name: 'calling',
+      desc: '',
+      args: [phoneNumber],
+    );
+  }
+
+  /// `Unaccounted Students`
+  String get unaccountedStudents {
+    return Intl.message(
+      'Unaccounted Students',
+      name: 'unaccountedStudents',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The following students have not been marked as present:`
+  String get unaccountedStudentsMessage {
+    return Intl.message(
+      'The following students have not been marked as present:',
+      name: 'unaccountedStudentsMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `End Trip?`
+  String get endTrip {
+    return Intl.message('End Trip?', name: 'endTrip', desc: '', args: []);
+  }
+
+  /// `Are you sure you want to end this trip? This will stop navigation and close the WebSocket connection.`
+  String get endTripMessage {
+    return Intl.message(
+      'Are you sure you want to end this trip? This will stop navigation and close the WebSocket connection.',
+      name: 'endTripMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please enable location permissions in your device settings`
+  String get enableLocationPermissions {
+    return Intl.message(
+      'Please enable location permissions in your device settings',
+      name: 'enableLocationPermissions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Calculating new route...`
+  String get calculatingNewRoute {
+    return Intl.message(
+      'Calculating new route...',
+      name: 'calculatingNewRoute',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Arrived at Stop`
+  String get arrivedAtStop {
+    return Intl.message(
+      'Arrived at Stop',
+      name: 'arrivedAtStop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You have arrived at {stopName}`
+  String arrivedAtStopMessage(Object stopName) {
+    return Intl.message(
+      'You have arrived at $stopName',
+      name: 'arrivedAtStopMessage',
+      desc: '',
+      args: [stopName],
+    );
+  }
+
+  /// `Students: {count}`
+  String studentsCount(Object count) {
+    return Intl.message(
+      'Students: $count',
+      name: 'studentsCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Student Management`
+  String get _comment_student_management {
+    return Intl.message(
+      'Student Management',
+      name: '_comment_student_management',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No students at this stop`
+  String get noStudentsAtStop {
+    return Intl.message(
+      'No students at this stop',
+      name: 'noStudentsAtStop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Complete Stop ({picked}/{total})`
+  String completeStop(Object picked, Object total) {
+    return Intl.message(
+      'Complete Stop ($picked/$total)',
+      name: 'completeStop',
+      desc: '',
+      args: [picked, total],
+    );
+  }
+
+  /// `Grade: {grade}`
+  String studentGrade(Object grade) {
+    return Intl.message(
+      'Grade: $grade',
+      name: 'studentGrade',
+      desc: '',
+      args: [grade],
+    );
+  }
+
+  /// `Roll: {rollNumber}`
+  String studentRoll(Object rollNumber) {
+    return Intl.message(
+      'Roll: $rollNumber',
+      name: 'studentRoll',
+      desc: '',
+      args: [rollNumber],
+    );
+  }
+
+  /// `Parent: {phoneNumber}`
+  String parentPhone(Object phoneNumber) {
+    return Intl.message(
+      'Parent: $phoneNumber',
+      name: 'parentPhone',
+      desc: '',
+      args: [phoneNumber],
+    );
+  }
+
+  /// `Progress & Navigation`
+  String get _comment_progress {
+    return Intl.message(
+      'Progress & Navigation',
+      name: '_comment_progress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Progress`
+  String get progress {
+    return Intl.message('Progress', name: 'progress', desc: '', args: []);
+  }
+
+  /// `Stop {number}`
+  String stopNumber(Object number) {
+    return Intl.message(
+      'Stop $number',
+      name: 'stopNumber',
+      desc: '',
+      args: [number],
+    );
+  }
+
+  /// `Journey Progress: {progress}%`
+  String journeyProgress(Object progress) {
+    return Intl.message(
+      'Journey Progress: $progress%',
+      name: 'journeyProgress',
+      desc: '',
+      args: [progress],
+    );
+  }
+
+  /// `Common UI Labels`
+  String get _comment_ui_labels {
+    return Intl.message(
+      'Common UI Labels',
+      name: '_comment_ui_labels',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Home`
+  String get home {
+    return Intl.message('Home', name: 'home', desc: '', args: []);
+  }
+
+  /// `Chat`
+  String get chat {
+    return Intl.message('Chat', name: 'chat', desc: '', args: []);
+  }
+
+  /// `Profile`
+  String get profile {
+    return Intl.message('Profile', name: 'profile', desc: '', args: []);
+  }
+
+  /// `Retry`
+  String get retry {
+    return Intl.message('Retry', name: 'retry', desc: '', args: []);
+  }
+
+  /// `Refresh`
+  String get refresh {
+    return Intl.message('Refresh', name: 'refresh', desc: '', args: []);
+  }
+
+  /// `Loading...`
+  String get loading {
+    return Intl.message('Loading...', name: 'loading', desc: '', args: []);
+  }
+
+  /// `Error: {message}`
+  String error(Object message) {
+    return Intl.message(
+      'Error: $message',
+      name: 'error',
+      desc: '',
+      args: [message],
+    );
+  }
+
+  /// `No data available`
+  String get noDataAvailable {
+    return Intl.message(
+      'No data available',
+      name: 'noDataAvailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Trip Details`
+  String get _comment_trip_details {
+    return Intl.message(
+      'Trip Details',
+      name: '_comment_trip_details',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total trips completed`
+  String get totalTripsCompleted {
+    return Intl.message(
+      'Total trips completed',
+      name: 'totalTripsCompleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} Trips`
+  String tripsCount(Object count) {
+    return Intl.message(
+      '$count Trips',
+      name: 'tripsCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Arrive to you`
+  String get arriveToYou {
+    return Intl.message(
+      'Arrive to you',
+      name: 'arriveToYou',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{time} min.`
+  String arrivalTime(Object time) {
+    return Intl.message(
+      '$time min.',
+      name: 'arrivalTime',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `Class: {grade}`
+  String studentClass(Object grade) {
+    return Intl.message(
+      'Class: $grade',
+      name: 'studentClass',
+      desc: '',
+      args: [grade],
+    );
+  }
+
+  /// `Profile & Student Info`
+  String get _comment_profile {
+    return Intl.message(
+      'Profile & Student Info',
+      name: '_comment_profile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Student Name`
+  String get studentName {
+    return Intl.message(
+      'Student Name',
+      name: 'studentName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profile`
+  String get studentProfile {
+    return Intl.message('Profile', name: 'studentProfile', desc: '', args: []);
+  }
+
+  /// `No driver data available`
+  String get noDriverDataAvailable {
+    return Intl.message(
+      'No driver data available',
+      name: 'noDriverDataAvailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Absence notification submitted successfully`
+  String get absenceSubmittedSuccessfully {
+    return Intl.message(
+      'Absence notification submitted successfully',
+      name: 'absenceSubmittedSuccessfully',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Form Validation`
+  String get _comment_form_validation {
+    return Intl.message(
+      'Form Validation',
+      name: '_comment_form_validation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{fieldName} is required`
+  String fieldRequired(Object fieldName) {
+    return Intl.message(
+      '$fieldName is required',
+      name: 'fieldRequired',
+      desc: '',
+      args: [fieldName],
+    );
+  }
+
+  /// `Email is required`
+  String get emailRequired {
+    return Intl.message(
+      'Email is required',
+      name: 'emailRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please enter a valid email address`
+  String get enterValidEmail {
+    return Intl.message(
+      'Please enter a valid email address',
+      name: 'enterValidEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Phone number is required`
+  String get phoneNumberRequired {
+    return Intl.message(
+      'Phone number is required',
+      name: 'phoneNumberRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Phone number must be at least 10 digits`
+  String get phoneNumberMinDigits {
+    return Intl.message(
+      'Phone number must be at least 10 digits',
+      name: 'phoneNumberMinDigits',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pincode is required`
+  String get pincodeRequired {
+    return Intl.message(
+      'Pincode is required',
+      name: 'pincodeRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please enter a valid 6-digit pincode`
+  String get enterValid6DigitPincode {
+    return Intl.message(
+      'Please enter a valid 6-digit pincode',
+      name: 'enterValid6DigitPincode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search & Input Fields`
+  String get _comment_search_inputs {
+    return Intl.message(
+      'Search & Input Fields',
+      name: '_comment_search_inputs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search for a place...`
+  String get searchForPlace {
+    return Intl.message(
+      'Search for a place...',
+      name: 'searchForPlace',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Name: {name}`
+  String placeName(Object name) {
+    return Intl.message(
+      'Name: $name',
+      name: 'placeName',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Enter address`
+  String get enterAddress {
+    return Intl.message(
+      'Enter address',
+      name: 'enterAddress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your phone number`
+  String get enterPhoneNumber {
+    return Intl.message(
+      'Enter your phone number',
+      name: 'enterPhoneNumber',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search for items...`
+  String get searchForItems {
+    return Intl.message(
+      'Search for items...',
+      name: 'searchForItems',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Data Table Headers & Actions`
+  String get _comment_table_headers {
+    return Intl.message(
+      'Data Table Headers & Actions',
+      name: '_comment_table_headers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ID`
+  String get id {
+    return Intl.message('ID', name: 'id', desc: '', args: []);
+  }
+
+  /// `Phone Number`
+  String get phoneNumber {
+    return Intl.message(
+      'Phone Number',
+      name: 'phoneNumber',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pan Card`
+  String get panCard {
+    return Intl.message('Pan Card', name: 'panCard', desc: '', args: []);
+  }
+
+  /// `Aadhar Card`
+  String get aadharCard {
+    return Intl.message('Aadhar Card', name: 'aadharCard', desc: '', args: []);
+  }
+
+  /// `Vehicle Types`
+  String get vehicleTypes {
+    return Intl.message(
+      'Vehicle Types',
+      name: 'vehicleTypes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Seat Capacity`
+  String get seatCapacity {
+    return Intl.message(
+      'Seat Capacity',
+      name: 'seatCapacity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit`
+  String get edit {
+    return Intl.message('Edit', name: 'edit', desc: '', args: []);
+  }
+
+  /// `Actions`
+  String get actions {
+    return Intl.message('Actions', name: 'actions', desc: '', args: []);
+  }
+
+  /// `+ Add Grade`
+  String get addGrade {
+    return Intl.message('+ Add Grade', name: 'addGrade', desc: '', args: []);
+  }
+
+  /// `+ Add Attendee`
+  String get addAttendee {
+    return Intl.message(
+      '+ Add Attendee',
+      name: 'addAttendee',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Route Management`
+  String get _comment_route_management {
+    return Intl.message(
+      'Route Management',
+      name: '_comment_route_management',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Route Details`
+  String get routeDetails {
+    return Intl.message(
+      'Route Details',
+      name: 'routeDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Manage Route`
+  String get manageRoute {
+    return Intl.message(
+      'Manage Route',
+      name: 'manageRoute',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stops`
+  String get stops {
+    return Intl.message('Stops', name: 'stops', desc: '', args: []);
+  }
+
+  /// `Calendar`
+  String get calendar {
+    return Intl.message('Calendar', name: 'calendar', desc: '', args: []);
+  }
+
+  /// `Students Tab`
+  String get studentsTab {
+    return Intl.message(
+      'Students Tab',
+      name: 'studentsTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Calendar Tab`
+  String get calendarTab {
+    return Intl.message(
+      'Calendar Tab',
+      name: 'calendarTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rides Tab`
+  String get ridesTab {
+    return Intl.message('Rides Tab', name: 'ridesTab', desc: '', args: []);
+  }
+
+  /// `Map unavailable - invalid coordinates`
+  String get mapUnavailable {
+    return Intl.message(
+      'Map unavailable - invalid coordinates',
+      name: 'mapUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Route ID {id}`
+  String routeIdLabel(Object id) {
+    return Intl.message(
+      'Route ID $id',
+      name: 'routeIdLabel',
+      desc: '',
+      args: [id],
+    );
+  }
+
+  /// `File Upload`
+  String get _comment_file_upload {
+    return Intl.message(
+      'File Upload',
+      name: '_comment_file_upload',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `File Upload`
+  String get fileUpload {
+    return Intl.message('File Upload', name: 'fileUpload', desc: '', args: []);
+  }
+
+  /// `No files selected for upload`
+  String get noFilesSelected {
+    return Intl.message(
+      'No files selected for upload',
+      name: 'noFilesSelected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bulk Import`
+  String get bulkImport {
+    return Intl.message('Bulk Import', name: 'bulkImport', desc: '', args: []);
+  }
+
+  /// `Upload Documents`
+  String get uploadDocuments {
+    return Intl.message(
+      'Upload Documents',
+      name: 'uploadDocuments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `📁 Drag and drop your data file here`
+  String get dragDropDataFile {
+    return Intl.message(
+      '📁 Drag and drop your data file here',
+      name: 'dragDropDataFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `📁 Drag and drop documents here`
+  String get dragDropDocuments {
+    return Intl.message(
+      '📁 Drag and drop documents here',
+      name: 'dragDropDocuments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Browse Data File`
+  String get browseDataFile {
+    return Intl.message(
+      'Browse Data File',
+      name: 'browseDataFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Browse Documents`
+  String get browseDocuments {
+    return Intl.message(
+      'Browse Documents',
+      name: 'browseDocuments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gender Selection`
+  String get _comment_gender_selection {
+    return Intl.message(
+      'Gender Selection',
+      name: '_comment_gender_selection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select Your Gender`
+  String get selectYourGender {
+    return Intl.message(
+      'Select Your Gender',
+      name: 'selectYourGender',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Location & Navigation Errors`
+  String get _comment_location_errors {
+    return Intl.message(
+      'Location & Navigation Errors',
+      name: '_comment_location_errors',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Location services are disabled. Please enable location services and try again.`
+  String get locationServicesDisabled {
+    return Intl.message(
+      'Location services are disabled. Please enable location services and try again.',
+      name: 'locationServicesDisabled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Location permissions are denied. Please grant location permission and try again.`
+  String get locationPermissionsDenied {
+    return Intl.message(
+      'Location permissions are denied. Please grant location permission and try again.',
+      name: 'locationPermissionsDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Location permissions are permanently denied. Please enable location permission in settings.`
+  String get locationPermissionsPermanentlyDenied {
+    return Intl.message(
+      'Location permissions are permanently denied. Please enable location permission in settings.',
+      name: 'locationPermissionsPermanentlyDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Failed to get navigation route: {error}`
+  String failedToGetNavigationRoute(Object error) {
+    return Intl.message(
+      'Failed to get navigation route: $error',
+      name: 'failedToGetNavigationRoute',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Failed to start navigation: {error}`
+  String failedToStartNavigation(Object error) {
+    return Intl.message(
+      'Failed to start navigation: $error',
+      name: 'failedToStartNavigation',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Debug & Testing`
+  String get _comment_debug {
+    return Intl.message(
+      'Debug & Testing',
+      name: '_comment_debug',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Google Maps Test`
+  String get googleMapsTest {
+    return Intl.message(
+      'Google Maps Test',
+      name: 'googleMapsTest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Test Map Features`
+  String get testMapFeatures {
+    return Intl.message(
+      'Test Map Features',
+      name: 'testMapFeatures',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Move to NYC`
+  String get moveToNYC {
+    return Intl.message('Move to NYC', name: 'moveToNYC', desc: '', args: []);
+  }
+
+  /// `Move to London`
+  String get moveToLondon {
+    return Intl.message(
+      'Move to London',
+      name: 'moveToLondon',
       desc: '',
       args: [],
     );

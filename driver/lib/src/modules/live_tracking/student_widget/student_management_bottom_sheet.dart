@@ -1,6 +1,7 @@
 // Add this widget to your tracking_map_page.dart
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
+import 'package:resources/resources.dart';
 
 class StudentManagementBottomSheet extends StatelessWidget {
   final List<RideStudent> students;
@@ -73,8 +74,8 @@ class StudentManagementBottomSheet extends StatelessWidget {
           // Students list
           Expanded(
             child: students.isEmpty
-                ? const Center(
-                    child: Text('No students at this stop'),
+                ? Center(
+                    child: Text(S.current.noStudentsAtStop),
                   )
                 : ListView.builder(
                     itemCount: students.length,
@@ -102,7 +103,7 @@ class StudentManagementBottomSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 child: Text(
-                  'Complete Stop (${students.where((s) => s.isPickedUp == true).length}/${students.length})',
+                  S.current.completeStop(students.where((s) => s.isPickedUp == true).length, students.length),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -161,10 +162,10 @@ class StudentPickupTile extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Grade: ${student?.grade}'),
-            Text('Roll: ${student?.rollNumber}'),
+            Text(S.current.studentGrade(student?.grade ?? '')),
+            Text(S.current.studentRoll(student?.rollNumber ?? '')),
             if (student?.firstParent != null)
-              Text('Parent: ${student?.firstParent?.phoneNumber}'),
+              Text(S.current.parentPhone(student?.firstParent?.phoneNumber ?? '')),
           ],
         ),
         // trailing: Switch(

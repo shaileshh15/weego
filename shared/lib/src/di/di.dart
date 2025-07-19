@@ -6,7 +6,7 @@ import 'di.config.dart';
 final GetIt getIt = GetIt.instance;
 
 @injectableInit
-void configureInjection() {
+Future<void> configureInjection() async {
   getIt.init();
   //getIt.registerLazySingleton(() => AppInfo());
 }
