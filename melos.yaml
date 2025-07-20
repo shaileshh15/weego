@@ -1,10 +1,25 @@
 name: Weego_frontend
 
 packages:
-  - ./**
-#  - packages/*
-#ignore:
-#  - packages/melos_flutter_deps_check
+  - driver
+  - parent
+  - admin
+  - domain
+  - data
+  - shared
+  - resources
+  - initializer
+  - tools/gen_env
+
+ignore:
+  - "**/build/**"
+  - "**/.dart_tool/**"
+  - "**/example/**"
+  - "**/examples/**"
+  - "**/test_driver/**"
+  - "**/.pub-cache/**"
+  - "**/node_modules/**"
+  - "**/.git/**"
 
 command:
   bootstrap:

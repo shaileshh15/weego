@@ -245,7 +245,7 @@ jobs:
 
       - name: 🔄 Bootstrap Dependencies (Cached)
         run: |
-          melos bootstrap --no-example
+          melos bootstrap
 
       - name: 🌍 Determine Environment
         id: env
@@ -461,7 +461,7 @@ jobs:
 
       - name: 🔄 Bootstrap Dependencies (Cached)
         run: |
-          melos bootstrap --no-example
+          melos bootstrap
 
 #       - name: 🔧 Setup Gradle Permissions
 #         run: |
