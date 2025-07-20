@@ -166,7 +166,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     }
   }
 
-  void _onLocationUpdated(_LocationUpdated event, Emitter<TrackingState> emit) {
+  void _onLocationUpdated(_LocationUpdated event, Emitter<TrackingState> emit) async {
     final latitude = event.location.latitude;
     final longitude = event.location.longitude;
     if (latitude != 0.0 && longitude != 0.0) {
@@ -175,22 +175,31 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
         CameraUpdate.newLatLng(LatLng(latitude, longitude)),
         duration: const Duration(milliseconds: 500),
       );
-      // Update marker position with rotation for vehicle direction
-      final markers = <Marker>{
-        Marker(
-          markerId: const MarkerId('vehicle'),
-          position: LatLng(latitude, longitude),
-          flat: true,
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
-
-          ///_vehicleIcon ??
-          anchor: const Offset(0.5, 0.5),
-          infoWindow: InfoWindow(
-            title: "Vehicle",
-            snippet: "Speed: ${event.location.speed} km/h",
-          ),
+      // Update existing markers and add vehicle marker
+      final existingMarkers = Set<Marker>.from(state.markers);
+      
+      // Remove old vehicle marker if exists
+      existingMarkers.removeWhere((marker) => marker.markerId.value == 'vehicle');
+      
+      // Create enhanced vehicle marker
+      final vehicleMarker = Marker(
+        markerId: const MarkerId('vehicle'),
+        position: LatLng(latitude, longitude),
+        flat: true,
+        icon: await _createVehicleMarkerBitmap(
+          heading: double.tryParse(event.location.heading) ?? 0.0,
+          isMoving: (double.tryParse(event.location.speed ?? '0') ?? 0.0) > 1.0,
+          speed: double.tryParse(event.location.speed ?? '0') ?? 0.0,
         ),
-      };
+        anchor: const Offset(0.5, 0.5),
+        infoWindow: InfoWindow(
+          title: "Vehicle",
+          snippet: "Speed: ${event.location.speed} km/h",
+        ),
+      );
+      
+      existingMarkers.add(vehicleMarker);
+      final markers = existingMarkers;
 
       emit(state.copyWith(
         isLoading: false,
@@ -234,7 +243,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
       color: const Color(0xFF9C0505),
       width: 5,
     );
-    Set<Marker> markers = getMarkers(ride.rideDetail);
+    Set<Marker> markers = await getMarkers(ride.rideDetail);
     emit(state.copyWith(
       isLoading: false,
       plannedRoute: locations,
@@ -244,45 +253,166 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> with LogMixin {
     ));
   }
 
-  Set<Marker> getMarkers(RideDetail routes) {
+  Future<Set<Marker>> getMarkers(RideDetail routes) async {
     final Set<Marker> markers = {};
-    // add start and end markers
+    
+    // Add start marker
     markers.add(
       Marker(
         markerId: const MarkerId('start'),
         position: LatLng(
-          double.parse(routes.startLatitude ?? ""),
-          double.parse(routes.startLongitude ?? ""),
+          double.parse(routes.startLatitude ?? "0"),
+          double.parse(routes.startLongitude ?? "0"),
         ),
+        icon: await createStopMarkerBitmap('S', Colors.green, size: 100),
         infoWindow: const InfoWindow(title: 'Start Point'),
       ),
     );
-    for (var stop in routes.stops) {
+    
+    // Add stop markers with enhanced styling
+    for (int i = 0; i < routes.stops.length; i++) {
+      final stop = routes.stops[i];
+      // Determine stop status - for parent app, we'll use a different logic
+      // You can customize this based on your business logic
+      final isCompleted = false; // Parent can't determine completion status
+      final isCurrentStop = false; // Parent can't determine current stop
+      
+      Color markerColor;
+      if (isCompleted) {
+        markerColor = Colors.green; // Completed
+      } else if (isCurrentStop) {
+        markerColor = Colors.blue; // Current
+      } else {
+        markerColor = Colors.orange; // Pending/Not started
+      }
+      
       markers.add(
         Marker(
-          markerId: MarkerId(stop.id.toString()),
-          position: LatLng(
-            stop.latitude,
-            stop.longitude,
-          ),
+          markerId: MarkerId('stop_${stop.id}'),
+          position: LatLng(stop.latitude, stop.longitude),
+          icon: await createStopMarkerBitmap('${i + 1}', markerColor, size: 120),
           infoWindow: InfoWindow(
-            title: 'Stop ${stop.id}',
-            snippet: 'Students Count: ${stop.studentsCount}',
+            title: stop.name.isNotEmpty ? stop.name : 'Stop ${i + 1}',
+            snippet: '${stop.studentsCount} students',
           ),
         ),
       );
     }
+    
+    // Add end marker
     markers.add(
       Marker(
         markerId: const MarkerId('end'),
         position: LatLng(
-          double.parse(routes.endLatitude ?? ""),
-          double.parse(routes.endLongitude ?? ""),
+          double.parse(routes.endLatitude ?? "0"),
+          double.parse(routes.endLongitude ?? "0"),
         ),
+        icon: await createStopMarkerBitmap('E', Colors.red, size: 100),
         infoWindow: const InfoWindow(title: 'End Point'),
       ),
     );
+    
     return markers;
+  }
+
+  Future<BitmapDescriptor> createStopMarkerBitmap(
+      String text, Color color,
+      {int size = 80}) async {
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    final Canvas canvas = Canvas(recorder);
+    
+    final double radius = size / 2;
+    final double shadowOffset = 3.0;
+    final double borderWidth = 3.0;
+
+    // Draw shadow
+    final Paint shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.3)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
+    canvas.drawCircle(
+      Offset(radius + shadowOffset, radius + shadowOffset), 
+      radius, 
+      shadowPaint
+    );
+
+    // Draw white border
+    final Paint borderPaint = Paint()..color = Colors.white;
+    canvas.drawCircle(Offset(radius, radius), radius, borderPaint);
+
+    // Draw main circle (smaller to show border)
+    final Paint circlePaint = Paint()..color = color;
+    canvas.drawCircle(
+      Offset(radius, radius), 
+      radius - borderWidth, 
+      circlePaint
+    );
+
+    // Draw number
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontSize: radius * 0.7,
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset(
+        radius - textPainter.width / 2,
+        radius - textPainter.height / 2,
+      ),
+    );
+
+    final image = await recorder.endRecording().toImage(size, size);
+    final byteData = await image.toByteData(format: ImageByteFormat.png);
+    final pngBytes = byteData!.buffer.asUint8List();
+
+    return BitmapDescriptor.fromBytes(pngBytes);
+  }
+
+  Future<BitmapDescriptor> _createVehicleMarkerBitmap({
+    double heading = 0.0,
+    bool isMoving = false,
+    double speed = 0.0,
+  }) async {
+    const double markerSize = 120.0;
+
+    final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
+    final Canvas canvas = Canvas(pictureRecorder);
+    const Size size = Size(markerSize, markerSize);
+
+    // Draw blue circle background
+    final Paint circlePaint = Paint()..color = Colors.blue;
+    canvas.drawCircle(
+        Offset(size.width / 2, size.height / 2), size.width / 2, circlePaint);
+
+    // Draw white navigation arrow
+    final Paint arrowPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final Path path = Path();
+    // Arrow pointing upward
+    path.moveTo(size.width * 0.5, size.height * 0.2); // Top point
+    path.lineTo(size.width * 0.3, size.height * 0.7); // Bottom left
+    path.lineTo(size.width * 0.5, size.height * 0.6); // Bottom middle indent
+    path.lineTo(size.width * 0.7, size.height * 0.7); // Bottom right
+    path.close();
+
+    canvas.drawPath(path, arrowPaint);
+
+    // Convert to image
+    final img = await pictureRecorder
+        .endRecording()
+        .toImage(size.width.toInt(), size.height.toInt());
+    final data = await img.toByteData(format: ImageByteFormat.png);
+
+    return BitmapDescriptor.fromBytes(data!.buffer.asUint8List());
   }
 
   void _onProgressUpdated(_ProgressUpdated event, Emitter<TrackingState> emit) {

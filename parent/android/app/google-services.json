@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "901951116675",
+    "project_id": "weego-9b5ec",
+    "storage_bucket": "weego-9b5ec.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:901951116675:android:ade1d509c625c13ad952b6",
+        "android_client_info": {
+          "package_name": "com.weego.driver.qa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkMRA-YeJygEXpZZt3INAz3zkt3KWTcUc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:901951116675:android:312ec2010fdeba89d952b6",
+        "android_client_info": {
+          "package_name": "com.weego.parent.qa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkMRA-YeJygEXpZZt3INAz3zkt3KWTcUc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -50,7 +50,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   final Set<gmaps.Marker> _markers = {};
   final Set<gmaps.Polyline> _polylines = {};
   bool _isStudentBottomSheetShowing = false;
-  
+
   // Track arrival dialog state
   bool _isArrivalDialogShowing = false;
   int? _lastArrivalStopIndex;
@@ -65,6 +65,9 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   // Performance optimization: Throttle marker updates
   DateTime _lastMarkerUpdate = DateTime.now();
   static const Duration _markerUpdateThreshold = Duration(milliseconds: 500);
+  
+  // Track marker states to detect changes
+  final Map<String, String> _markerStates = {};
 
   // Zoom-based marker sizing
   double _currentZoomLevel = 15.0;
@@ -209,13 +212,13 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         }
 
         // Show arrival dialog only once per stop
-        if (state.hasArrivedAtCurrentStop && 
-            state.isNavigationActive && 
+        if (state.hasArrivedAtCurrentStop &&
+            state.isNavigationActive &&
             !_isArrivalDialogShowing &&
             _lastArrivalStopIndex != state.currentStopIndex) {
           _showArrivalDialog(state.rideDetail.stops[state.currentStopIndex]);
         }
-        
+
         // Reset arrival dialog flag when moving to next stop
         if (!state.hasArrivedAtCurrentStop && _isArrivalDialogShowing) {
           _isArrivalDialogShowing = false;
@@ -228,8 +231,9 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         }
         break;
       case Error():
-       // _showErrorBanner(state.message);
-      errorToast(context, errorTitle: "Error", errorDescription: state.message);
+        // _showErrorBanner(state.message);
+        errorToast(context,
+            errorTitle: "Error", errorDescription: state.message);
         break;
     }
   }
@@ -773,8 +777,8 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  void _updateMarkersOptimized(
-      RideDetail rideDetail, int currentStopIndex, Location? currentLocation) {
+  void _updateMarkersOptimized(RideDetail rideDetail, int currentStopIndex,
+      Location? currentLocation) async {
     // Performance optimization: Only update markers if there are actual changes
     final newStopMarkers = <gmaps.Marker>{};
 
@@ -788,9 +792,19 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       final existingMarker =
           _markers.where((m) => m.markerId.value == stopMarkerId).firstOrNull;
 
-      // Only recreate marker if state changed
-      if (existingMarker == null ||
-          _needsStopMarkerUpdate(existingMarker, isCurrentStop, isCompleted)) {
+      // Check if marker needs update and recreate if needed
+      bool needsUpdate = existingMarker == null;
+      if (existingMarker != null) {
+        needsUpdate = _needsStopMarkerUpdate(existingMarker, isCurrentStop, isCompleted);
+      }
+      
+      if (needsUpdate) {
+        // Update marker state tracking
+        final currentState = '${isCurrentStop ? 'current' : ''}${isCompleted ? 'completed' : 'pending'}';
+        _markerStates[stopMarkerId] = currentState;
+        
+        logD('🏁 Creating updated marker for stop $i: current=$isCurrentStop, completed=$isCompleted');
+        
         newStopMarkers.add(
           gmaps.Marker(
             markerId: gmaps.MarkerId(stopMarkerId),
@@ -799,21 +813,27 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
               stop.longitude,
             ),
             icon: isCurrentStop
-                ? gmaps.BitmapDescriptor.defaultMarkerWithHue(
-                    gmaps.BitmapDescriptor.hueBlue)
+                ? await createStopMarkerBitmap('${i + 1}', Colors.blue,
+                    size: 120)
                 : isCompleted
-                    ? gmaps.BitmapDescriptor.defaultMarkerWithHue(
-                        gmaps.BitmapDescriptor.hueGreen)
-                    : gmaps.BitmapDescriptor.defaultMarkerWithHue(
-                        gmaps.BitmapDescriptor.hueRed),
+                    ? await createStopMarkerBitmap('${i + 1}', Colors.green,
+                        size: 120)
+                    : await createStopMarkerBitmap('${i + 1}', Colors.red,
+                        size: 120),
             infoWindow: gmaps.InfoWindow(
               title: stop.name.isNotEmpty ? stop.name : 'Stop ${i + 1}',
-              snippet: '${stop.studentsCount} students',
+              snippet: isCurrentStop 
+                  ? '${stop.studentsCount} students - Current Stop'
+                  : isCompleted 
+                      ? '${stop.studentsCount} students - Completed'
+                      : '${stop.studentsCount} students - Pending',
             ),
           ),
         );
       } else {
-        newStopMarkers.add(existingMarker);
+        if (existingMarker != null) {
+          newStopMarkers.add(existingMarker);
+        }
       }
     }
 
@@ -829,11 +849,81 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
+  Future<gmaps.BitmapDescriptor> createStopMarkerBitmap(
+      String text, Color color,
+      {int size = 80}) async {
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    final Canvas canvas = Canvas(recorder);
+    
+    final double radius = size / 2;
+    final double shadowOffset = 10.0;
+    final double borderWidth = 10.0;
+
+    // Draw shadow
+    final Paint shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.3)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
+    canvas.drawCircle(
+      Offset(radius + shadowOffset, radius + shadowOffset), 
+      radius, 
+      shadowPaint
+    );
+
+    // Draw white border
+    final Paint borderPaint = Paint()..color = Colors.white;
+    canvas.drawCircle(Offset(radius, radius), radius, borderPaint);
+
+    // Draw main circle (smaller to show border)
+    final Paint circlePaint = Paint()..color = color;
+    canvas.drawCircle(
+      Offset(radius, radius), 
+      radius - borderWidth, 
+      circlePaint
+    );
+
+    // Draw number
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontSize: radius * 0.9,
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset(
+        radius - textPainter.width / 2,
+        radius - textPainter.height / 2,
+      ),
+    );
+
+    final image = await recorder.endRecording().toImage(size, size);
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    final pngBytes = byteData!.buffer.asUint8List();
+
+    return gmaps.BitmapDescriptor.fromBytes(pngBytes);
+  }
+
   bool _needsStopMarkerUpdate(
       gmaps.Marker existingMarker, bool isCurrentStop, bool isCompleted) {
-    // Simple heuristic: if the marker exists and positions match, likely no update needed
-    // In a real app, you'd track marker state more precisely
-    return false; // For now, assume stop markers don't need frequent updates
+    final markerId = existingMarker.markerId.value;
+    final currentState = '${isCurrentStop ? 'current' : ''}${isCompleted ? 'completed' : 'pending'}';
+    final previousState = _markerStates[markerId];
+    
+    // Update needed if state changed
+    final needsUpdate = previousState != currentState;
+    
+    if (needsUpdate) {
+      logD('🏁 Stop marker $markerId state changed: $previousState → $currentState');
+      _markerStates[markerId] = currentState;
+    }
+    
+    return needsUpdate;
   }
 
   void _addVehicleMarkerOptimized(Location currentLocation) {
@@ -845,7 +935,8 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
 
     // Get instruction-based heading (includes GPS heading fallback)
-    double heading = _getInstructionBasedHeading(currentLocation, currentInstruction);
+    double heading =
+        _getInstructionBasedHeading(currentLocation, currentInstruction);
 
     // Fix for opposite direction issue: GPS heading needs 180° adjustment
     // This corrects the arrow to point in the actual movement direction
@@ -940,7 +1031,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         icon: markerIcon,
         infoWindow: gmaps.InfoWindow(
           title: 'Your Location',
-          snippet: currentInstruction != null 
+          snippet: currentInstruction != null
               ? 'Next: ${currentInstruction.instruction}\nHeading: ${heading.toStringAsFixed(0)}° • Speed: ${speed.toStringAsFixed(1)} m/s'
               : 'Heading: ${heading.toStringAsFixed(0)}° • Speed: ${speed.toStringAsFixed(1)} m/s • ${isMoving ? 'Moving' : 'Stationary'}',
         ),
@@ -972,12 +1063,12 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     // Base size: 120px at zoom level 15 (reduced from 160px for smaller navigation marker)
     const double baseSize = 120.0;
     const double baseZoom = 15.0;
-    
-    // Scale factor based on zoom level  
+
+    // Scale factor based on zoom level
     // Zoom 10 = 60px, Zoom 15 = 120px, Zoom 20 = 180px
     final scaleFactor = (zoomLevel - baseZoom) * 0.2 + 1.0;
     final size = baseSize * scaleFactor;
-    
+
     // Clamp size between 45 and 200 pixels (reduced from 60-300)
     return size.clamp(45.0, 200.0);
   }
@@ -995,7 +1086,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     // Clear marker cache to force recreation with new size
     _markerIconCache.clear();
     _markersNeedUpdate = true;
-    
+
     // Re-add vehicle marker with current location if available
     if (_lastLocation != null) {
       _addVehicleMarkerOptimized(_lastLocation!);
@@ -1003,62 +1094,68 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   /// Calculate bearing based on navigation instruction maneuver
-  double? _calculateBearingFromInstruction(NavigationInstruction? instruction, double? gpsHeading) {
+  double? _calculateBearingFromInstruction(
+      NavigationInstruction? instruction, double? gpsHeading) {
     if (instruction == null) return null;
 
     // Map navigation maneuvers to bearing adjustments
     final maneuver = instruction.maneuver;
     final direction = instruction.direction.toLowerCase();
     final instructionText = instruction.instruction.toLowerCase();
-    
-    logD('🧭 Processing navigation instruction: ${instruction.instruction}, maneuver: $maneuver, direction: $direction');
+
+    logD(
+        '🧭 Processing navigation instruction: ${instruction.instruction}, maneuver: $maneuver, direction: $direction');
 
     // Use GPS heading as base, then adjust for instruction
     double baseHeading = gpsHeading ?? 0.0;
-    
+
     // Calculate instruction bearing based on maneuver type
     switch (maneuver) {
       case NavigationManeuver.turnLeft:
         // Turn left: subtract 90 degrees from current heading
         return (baseHeading - 90 + 360) % 360;
-        
+
       case NavigationManeuver.turnRight:
         // Turn right: add 90 degrees to current heading
         return (baseHeading + 90) % 360;
-        
+
       case NavigationManeuver.uTurn:
         // U-turn: reverse direction (add 180 degrees)
         return (baseHeading + 180) % 360;
-        
+
       case NavigationManeuver.keepLeft:
         // Slight left: subtract 30 degrees
         return (baseHeading - 30 + 360) % 360;
-        
+
       case NavigationManeuver.keepRight:
         // Slight right: add 30 degrees
         return (baseHeading + 30) % 360;
-        
+
       case NavigationManeuver.roundabout:
         // Roundabout: parse instruction text for specific direction
-        if (instructionText.contains('first') || instructionText.contains('1st')) {
+        if (instructionText.contains('first') ||
+            instructionText.contains('1st')) {
           return (baseHeading + 90) % 360; // Right turn
-        } else if (instructionText.contains('second') || instructionText.contains('2nd')) {
+        } else if (instructionText.contains('second') ||
+            instructionText.contains('2nd')) {
           return baseHeading; // Straight
-        } else if (instructionText.contains('third') || instructionText.contains('3rd')) {
+        } else if (instructionText.contains('third') ||
+            instructionText.contains('3rd')) {
           return (baseHeading - 90 + 360) % 360; // Left turn
         }
         return baseHeading; // Default: maintain course
-        
+
       case NavigationManeuver.merge:
       case NavigationManeuver.fork:
         // Parse direction from instruction text for merge/fork
         if (direction.contains('left') || instructionText.contains('left')) {
           return (baseHeading - 45 + 360) % 360;
-        } else if (direction.contains('right') || instructionText.contains('right')) {
+        } else if (direction.contains('right') ||
+            instructionText.contains('right')) {
           return (baseHeading + 45) % 360;
         }
         return baseHeading;
-        
+
       case NavigationManeuver.goStraight:
       case NavigationManeuver.continue_:
       case NavigationManeuver.arrive:
@@ -1069,7 +1166,8 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   /// Get bearing from navigation instruction with intelligent fallback
-  double _getInstructionBasedHeading(Location currentLocation, NavigationInstruction? currentInstruction) {
+  double _getInstructionBasedHeading(
+      Location currentLocation, NavigationInstruction? currentInstruction) {
     // Parse GPS heading
     double gpsHeading = 0.0;
     try {
@@ -1079,7 +1177,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
 
     // Validate GPS heading
-    if (gpsHeading < 0 || gpsHeading >= 360 || gpsHeading.isNaN || gpsHeading.isInfinite) {
+    if (gpsHeading < 0 ||
+        gpsHeading >= 360 ||
+        gpsHeading.isNaN ||
+        gpsHeading.isInfinite) {
       // Calculate bearing from movement if GPS heading is invalid
       final calculatedBearing = _calculateBearingFromMovement(currentLocation);
       if (calculatedBearing != null) {
@@ -1092,13 +1193,16 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
 
     // Get instruction-based bearing if available
-    final instructionBearing = _calculateBearingFromInstruction(currentInstruction, gpsHeading);
-    
+    final instructionBearing =
+        _calculateBearingFromInstruction(currentInstruction, gpsHeading);
+
     if (instructionBearing != null) {
-      logD('🧭 Using instruction-based bearing: $instructionBearing degrees (GPS: $gpsHeading degrees)');
+      logD(
+          '🧭 Using instruction-based bearing: $instructionBearing degrees (GPS: $gpsHeading degrees)');
       return instructionBearing;
     } else {
-      logD('🧭 Using GPS heading: $gpsHeading degrees (no instruction adjustment)');
+      logD(
+          '🧭 Using GPS heading: $gpsHeading degrees (no instruction adjustment)');
       return gpsHeading;
     }
   }
@@ -1139,12 +1243,13 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  void _drawProgressiveRoute(List<gmaps.LatLng> polylinePoints, Loaded currentState) {
+  void _drawProgressiveRoute(
+      List<gmaps.LatLng> polylinePoints, Loaded currentState) {
     final stops = currentState.rideDetail.stops;
     final currentStopIndex = currentState.currentStopIndex;
-    
+
     if (stops.isEmpty) return;
-    
+
     // Get the current location or use first polyline point as fallback
     gmaps.LatLng? currentLocation;
     if (currentState.currentLocation != null) {
@@ -1155,28 +1260,29 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     } else if (polylinePoints.isNotEmpty) {
       currentLocation = polylinePoints.first;
     }
-    
+
     if (currentLocation == null) return;
-    
+
     // Note: Next stop location will be used for future enhancements
     // final nextStopLocation = gmaps.LatLng(
     //   stops[currentStopIndex].latitude,
     //   stops[currentStopIndex].longitude,
     // );
-    
+
     // Split polyline into segments based on stops
-    final routeSegments = _splitPolylineByStops(polylinePoints, stops, currentStopIndex);
-    
+    final routeSegments =
+        _splitPolylineByStops(polylinePoints, stops, currentStopIndex);
+
     // Draw completed segments with reduced opacity
     for (int i = 0; i < routeSegments.length; i++) {
       final segment = routeSegments[i];
       if (segment.isEmpty) continue;
-      
+
       Color polylineColor;
       double opacity;
       int width;
       List<gmaps.PatternItem> patterns = [];
-      
+
       if (i < currentStopIndex) {
         // Completed segments - low opacity, thinner, dashed
         polylineColor = Colors.grey;
@@ -1194,7 +1300,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         patterns = [];
       } else {
         // Future segments - medium opacity, medium thickness, dotted
-        polylineColor = Colors.blueAccent.shade100;
+        polylineColor = Colors.blue;
         opacity = 0.9;
         width = 5;
         patterns = [
@@ -1202,7 +1308,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
           gmaps.PatternItem.gap(3),
         ];
       }
-      
+
       _polylines.add(
         gmaps.Polyline(
           polylineId: gmaps.PolylineId('route_segment_$i'),
@@ -1218,7 +1324,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       );
     }
   }
-  
+
   List<List<gmaps.LatLng>> _splitPolylineByStops(
     List<gmaps.LatLng> polylinePoints,
     List<Stop> stops,
@@ -1227,97 +1333,102 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     if (polylinePoints.isEmpty || stops.isEmpty) {
       return [polylinePoints];
     }
-    
+
     final segments = <List<gmaps.LatLng>>[];
     var currentSegment = <gmaps.LatLng>[];
     var currentPolylineIndex = 0;
-    
+
     for (int stopIndex = 0; stopIndex < stops.length; stopIndex++) {
       final stop = stops[stopIndex];
       final stopLocation = gmaps.LatLng(stop.latitude, stop.longitude);
-      
+
       // Find the closest polyline point to this stop
       int closestPointIndex = _findClosestPolylinePoint(
         polylinePoints,
         stopLocation,
         currentPolylineIndex,
       );
-      
+
       // Add points from current position to this stop
-      for (int i = currentPolylineIndex; i <= closestPointIndex && i < polylinePoints.length; i++) {
+      for (int i = currentPolylineIndex;
+          i <= closestPointIndex && i < polylinePoints.length;
+          i++) {
         currentSegment.add(polylinePoints[i]);
       }
-      
+
       // Add the stop location to ensure accuracy
       if (currentSegment.isNotEmpty && currentSegment.last != stopLocation) {
         currentSegment.add(stopLocation);
       }
-      
+
       // Complete this segment
       if (currentSegment.isNotEmpty) {
         segments.add(List.from(currentSegment));
-        
+
         // Start next segment from current stop
         currentSegment = [stopLocation];
       }
-      
+
       // Update the starting point for next segment
       currentPolylineIndex = closestPointIndex;
     }
-    
+
     // Add any remaining polyline points to the last segment
     for (int i = currentPolylineIndex + 1; i < polylinePoints.length; i++) {
       currentSegment.add(polylinePoints[i]);
     }
-    
+
     if (currentSegment.length > 1) {
       segments.add(currentSegment);
     }
-    
+
     return segments;
   }
-  
+
   int _findClosestPolylinePoint(
     List<gmaps.LatLng> polylinePoints,
     gmaps.LatLng targetLocation,
     int startIndex,
   ) {
     if (polylinePoints.isEmpty) return 0;
-    
+
     double minDistance = double.infinity;
     int closestIndex = startIndex;
-    
+
     for (int i = startIndex; i < polylinePoints.length; i++) {
       final point = polylinePoints[i];
       final distance = _calculateDistanceBetweenPoints(point, targetLocation);
-      
+
       if (distance < minDistance) {
         minDistance = distance;
         closestIndex = i;
       }
-      
+
       // If we're moving away from the target, we've likely found the closest point
       if (i > startIndex && distance > minDistance * 2) {
         break;
       }
     }
-    
+
     return closestIndex;
   }
-  
-  double _calculateDistanceBetweenPoints(gmaps.LatLng point1, gmaps.LatLng point2) {
+
+  double _calculateDistanceBetweenPoints(
+      gmaps.LatLng point1, gmaps.LatLng point2) {
     const double earthRadius = 6371000; // Earth radius in meters
-    
+
     final lat1Rad = point1.latitude * (math.pi / 180);
     final lat2Rad = point2.latitude * (math.pi / 180);
     final deltaLatRad = (point2.latitude - point1.latitude) * (math.pi / 180);
     final deltaLngRad = (point2.longitude - point1.longitude) * (math.pi / 180);
-    
+
     final a = math.sin(deltaLatRad / 2) * math.sin(deltaLatRad / 2) +
-        math.cos(lat1Rad) * math.cos(lat2Rad) *
-        math.sin(deltaLngRad / 2) * math.sin(deltaLngRad / 2);
+        math.cos(lat1Rad) *
+            math.cos(lat2Rad) *
+            math.sin(deltaLngRad / 2) *
+            math.sin(deltaLngRad / 2);
     final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
-    
+
     return earthRadius * c;
   }
 
@@ -1435,7 +1546,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
     final navigationBloc = context.read<DriverNavigationBloc>();
     final currentState = navigationBloc.state;
-    
+
     // Set flags to prevent multiple dialogs
     _isArrivalDialogShowing = true;
     if (currentState is Loaded) {
@@ -1646,7 +1757,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
   void _focusOnCurrentLocation(Location location) {
     Future.delayed(const Duration(milliseconds: 500), () {
-
       _mapController?.animateCamera(
         gmaps.CameraUpdate.newCameraPosition(
           gmaps.CameraPosition(
@@ -2154,7 +2264,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }) async {
     // Calculate size based on zoom level if not provided
     final markerSize = customSize ?? _calculateMarkerSize(_currentZoomLevel);
-    
+
     logD(
         '🎨 Creating 2D circular navigation marker with heading: $heading degrees, isMoving: $isMoving, speed: ${speed.toStringAsFixed(1)}, size: ${markerSize.toStringAsFixed(1)}px');
 
@@ -2211,7 +2321,8 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     _markerIconCache.clear();
     _markers.clear();
     _polylines.clear();
-    
+    _markerStates.clear();
+
     // Reset dialog flags
     _isArrivalDialogShowing = false;
     _isStudentBottomSheetShowing = false;

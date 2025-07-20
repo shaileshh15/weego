@@ -77,9 +77,13 @@ class TrackingMapPage extends StatelessWidget
                   markers: state.markers,
                   polylines: state.polylines,
                   mapType: MapType.normal,
-                  myLocationEnabled: true,
-                  myLocationButtonEnabled: true,
-                  zoomControlsEnabled: true,
+                  myLocationEnabled: false,
+                  myLocationButtonEnabled: false,
+                  zoomControlsEnabled: false,
+                  mapToolbarEnabled: false,
+                  compassEnabled: false,
+                  trafficEnabled: false,
+                  buildingsEnabled: false,
                   onMapCreated: (controller) {
                     context.read<TrackingBloc>().add(
                         TrackingEvent.mapControllerCreated(controller, tripId, studentId));
@@ -417,20 +421,31 @@ class TrackingMapPage extends StatelessWidget
   }
 
   CameraPosition _getCameraPosition(TrackingState state) {
-    // Existing code
+    const double cameraZoomLevel = 18.0;
+    const double tilt = 20.0;
+    
     if (state.plannedRoute.isNotEmpty) {
       return CameraPosition(
         target: LatLng(state.plannedRoute.first.latitude,
             state.plannedRoute.first.longitude),
-        zoom: 16,
+        zoom: cameraZoomLevel,
+        tilt: tilt,
       );
-    } else {
+    } else if (state.polylines.isNotEmpty) {
       return CameraPosition(
         target: LatLng(
           state.polylines.first.points.first.latitude,
           state.polylines.first.points.first.longitude,
         ),
-        zoom: 16.0,
+        zoom: cameraZoomLevel,
+        tilt: tilt,
+      );
+    } else {
+      // Default fallback position
+      return const CameraPosition(
+        target: LatLng(0.0, 0.0),
+        zoom: cameraZoomLevel,
+        tilt: tilt,
       );
     }
   }

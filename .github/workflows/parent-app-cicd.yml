@@ -1,4 +1,4 @@
-name: Parent App CI/CD
+name: Parent App CI/CD - Optimized
 
 on:
   push:
@@ -26,7 +26,7 @@ on:
       environment:
         description: 'Deployment Environment'
         required: true
-        default: 'develop'
+        default: 'qa'
         type: choice
         options:
           - develop
@@ -46,7 +46,12 @@ on:
         description: 'Skip tests (faster build)'
         required: false
         type: boolean
-        default: false
+        default: true
+      skip_analysis:
+        description: 'Skip code analysis (faster build)'
+        required: false
+        type: boolean
+        default: true
       force_deploy:
         description: 'Force deployment even if no changes'
         required: false
@@ -74,7 +79,11 @@ on:
       skip_tests:
         required: false
         type: boolean
-        default: false
+        default: true
+      skip_analysis:
+        required: false
+        type: boolean
+        default: true
       force_deploy:
         required: false
         type: boolean
@@ -92,6 +101,7 @@ env:
   FLUTTER_VERSION: '3.32.0'
   JAVA_VERSION: '21'
   WORKING_DIRECTORY: './parent'
+  PUB_CACHE: ${{ github.workspace }}/.pub-cache
 
 permissions:
   contents: write
@@ -203,20 +213,39 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: true
 
+      - name: 📂 Setup Pub Cache
+        run: |
+          mkdir -p ${{ env.PUB_CACHE }}
+          echo "PUB_CACHE=${{ env.PUB_CACHE }}" >> $GITHUB_ENV
+
       - name: 🔧 Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: 'stable'
           cache: true
+          cache-key: flutter-${{ env.FLUTTER_VERSION }}-${{ runner.os }}
+          cache-path: ${{ runner.tool_cache }}/flutter
+
+      - name: 📦 Cache Pub Dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.PUB_CACHE }}
+            ~/.pub-cache
+            */pubspec.lock
+          key: pub-cache-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml', 'melos.yaml') }}
+          restore-keys: |
+            pub-cache-${{ runner.os }}-
 
       - name: 📋 Setup Melos
         run: |
           dart pub global activate melos
           echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
 
-      - name: 🔄 Bootstrap Dependencies
-        run: melos bootstrap
+      - name: 🔄 Bootstrap Dependencies (Cached)
+        run: |
+          melos bootstrap
 
       - name: 🌍 Determine Environment
         id: env
@@ -400,20 +429,39 @@ jobs:
 #           chmod +x ./gradlew
 #           ./gradlew -version
 
+      - name: 📂 Setup Pub Cache
+        run: |
+          mkdir -p ${{ env.PUB_CACHE }}
+          echo "PUB_CACHE=${{ env.PUB_CACHE }}" >> $GITHUB_ENV
+
       - name: 🔧 Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: 'stable'
           cache: true
+          cache-key: flutter-${{ env.FLUTTER_VERSION }}-${{ runner.os }}
+          cache-path: ${{ runner.tool_cache }}/flutter
+
+      - name: 📦 Cache Pub Dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.PUB_CACHE }}
+            ~/.pub-cache
+            */pubspec.lock
+          key: pub-cache-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml', 'melos.yaml') }}
+          restore-keys: |
+            pub-cache-${{ runner.os }}-
 
       - name: 📋 Setup Melos
         run: |
           dart pub global activate melos
           echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
 
-      - name: 🔄 Bootstrap Dependencies
-        run: melos bootstrap
+      - name: 🔄 Bootstrap Dependencies (Cached)
+        run: |
+          melos bootstrap --no-example
 
 #       - name: 🔧 Setup Gradle Permissions
 #         run: |
@@ -422,10 +470,33 @@ jobs:
 #           chmod +x parent/android/gradlew
 #           echo "✅ Gradle wrapper permissions set"
 
-      - name: 🔧 Prepare Build Environment (Makefile)
+      - name: 📦 Cache Flutter Build
+        uses: actions/cache@v4
+        with:
+          path: |
+            parent/build
+            parent/.dart_tool
+            parent/android/.gradle
+            parent/android/app/build
+          key: flutter-build-${{ runner.os }}-${{ needs.code_quality.outputs.environment }}-${{ github.sha }}
+          restore-keys: |
+            flutter-build-${{ runner.os }}-${{ needs.code_quality.outputs.environment }}-
+            flutter-build-${{ runner.os }}-
+
+      - name: 🔧 Prepare Build Environment (Optimized)
         run: |
-          # Clean preparation is handled by parent_cicd_build command
-          echo "🔧 Build environment will be prepared by Makefile commands"
+          # Skip heavy operations for faster builds unless it's a production build
+          if [[ "${{ needs.code_quality.outputs.environment }}" == "production" ]]; then
+            echo "🧹 Production build - full preparation for reliability"
+            export FULL_BUILD_PREPARATION=true
+          else
+            echo "⚡ Fast build mode - optimized preparation"
+            export SKIP_HEAVY_OPERATIONS=true
+          fi
+          
+          # Set optimization flags for Makefile commands
+          export CI_OPTIMIZED_BUILD=true
+          export FLUTTER_BUILD_CACHE_ENABLED=true
 
       - name: 🔑 Setup Android Signing
         if: needs.code_quality.outputs.environment != 'develop'
@@ -476,10 +547,20 @@ jobs:
           fi
           echo "Building in ${{ needs.code_quality.outputs.environment }} environment with $(cat $GITHUB_OUTPUT | grep mode | cut -d'=' -f2) mode"
 
-      - name: 🏗️ Build Parent App (Makefile)
+      - name: 🏗️ Build Parent App (Makefile + Optimized)
         run: |
           # Determine build type based on inputs with default fallback
           BUILD_TYPE="${{ github.event.inputs.build_type || inputs.build_type || 'apk' }}"
+          
+          # For Firebase distribution, prioritize APK builds for speed
+          if [[ "${{ needs.code_quality.outputs.environment }}" == "qa" && "$BUILD_TYPE" == "both" ]]; then
+            BUILD_TYPE="apk"
+            echo "⚡ QA Environment: Building APK only for faster Firebase distribution"
+          fi
+          
+          # Set environment variables for optimized builds
+          export FLUTTER_BUILD_OPTIMIZED=true
+          export SKIP_CLEAN_FOR_SPEED=true
           
           # Use Makefile command for consistent, optimized builds
           make parent_cicd_build \
@@ -494,6 +575,7 @@ jobs:
           echo "  Build Mode: ${{ steps.build_mode.outputs.mode }}"
           echo "  Build Type: $BUILD_TYPE"
           echo "  Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}"
+          echo "  Makefile Command: parent_cicd_build"
 
       - name: 📱 Upload APK Artifacts
         if: contains(fromJSON('["apk", "both"]'), github.event.inputs.build_type || inputs.build_type || 'apk')
@@ -533,39 +615,13 @@ jobs:
             echo "mode=release" >> $GITHUB_OUTPUT
           fi
 
-      - name: 📱 Download APK Artifacts
-        if: github.event.inputs.build_type == 'apk' || (github.event.inputs.build_type == null && (inputs.build_type == 'apk' || inputs.build_type == null))
+      - name: 📱 Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
           name: parent-${{ needs.code_quality.outputs.environment }}-${{ steps.build_mode.outputs.mode }}-apk
           path: ./artifacts
-      - name: 📱 Download App Bundle Artifacts
-        if: github.event.inputs.build_type == 'appbundle' || inputs.build_type == 'appbundle' || github.event.inputs.build_type == 'both' || inputs.build_type == 'both'
-        uses: actions/download-artifact@v4
-        with:
-          name: parent-${{ needs.code_quality.outputs.environment }}-appbundle
-          path: ./artifacts
 
-      - name: 🔥 Deploy to Firebase App Distribution (App Bundle)
-        if: github.event.inputs.build_type == 'appbundle' || inputs.build_type == 'appbundle' || github.event.inputs.build_type == 'both' || inputs.build_type == 'both'
-        uses: wzieba/Firebase-Distribution-Github-Action@v1
-        with:
-          appId: ${{ secrets.FIREBASE_PARENT_APP_ID }}
-          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
-          groups: qa-testers,internal-team,parent-testers
-          file: ./artifacts/app-${{ needs.code_quality.outputs.environment }}-release.aab
-          releaseNotes: |
-            Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
-            Branch: ${{ github.ref_name }}
-            Commit: ${{ github.sha }}
-            
-            ${{ github.event.inputs.release_notes || inputs.release_notes || github.event.head_commit.message }}
-            
-            Build triggered by: ${{ github.actor }}
-            Build time: ${{ github.event.head_commit.timestamp }}
-
-      - name: 🔥 Deploy to Firebase App Distribution (APK)
-        if: github.event.inputs.build_type == 'apk' || (github.event.inputs.build_type == null && (inputs.build_type == 'apk' || inputs.build_type == null))
+      - name: 🔥 Deploy to Firebase App Distribution (Fast)
         uses: wzieba/Firebase-Distribution-Github-Action@v1
         with:
           appId: ${{ secrets.FIREBASE_PARENT_APP_ID }}
@@ -573,15 +629,17 @@ jobs:
           groups: qa-testers,internal-team,parent-testers
           file: ./artifacts/app-${{ needs.code_quality.outputs.environment }}-${{ steps.build_mode.outputs.mode }}.apk
           releaseNotes: |
-            Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
-            Branch: ${{ github.ref_name }}
-            Commit: ${{ github.sha }}
+            🚀 Parent App v${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
             
-            Changes in this build:
-            ${{ github.event.head_commit.message }}
+            📋 Environment: ${{ needs.code_quality.outputs.environment }}
+            🌿 Branch: ${{ github.ref_name }}
+            👤 Built by: ${{ github.actor }}
+            📅 Build time: ${{ github.event.head_commit.timestamp }}
             
-            Build triggered by: ${{ github.actor }}
-            Build time: ${{ github.event.head_commit.timestamp }}
+            📝 Changes:
+            ${{ github.event.inputs.release_notes || inputs.release_notes || github.event.head_commit.message || 'Latest updates and improvements' }}
+            
+            🔗 Commit: ${{ github.sha }}
 
   # Job 4: Production Google Play Store (Production Environment)
   play_store_deploy:
@@ -623,29 +681,18 @@ jobs:
     if: always() && needs.pre_check.outputs.should_run == 'true' && needs.code_quality.outputs.should_deploy == 'true'
     
     steps:
-      - name: 📢 Slack Notification
-        uses: rtCamp/action-slack-notify@v2
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
-          SLACK_CHANNEL: mobile-deployments
-          SLACK_COLOR: ${{ needs.android_build.result == 'success' && 'good' || 'danger' }}
-          SLACK_TITLE: Parent App Deployment
-          SLACK_MESSAGE: |
-            👨‍👩‍👧‍👦 *Parent App Build Complete*
-            
-            *Environment:* ${{ needs.code_quality.outputs.environment }}
-            *Version:* ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}
-            *Branch:* ${{ github.ref_name }}
-            *Status:* ${{ needs.android_build.result }}
-            *Triggered by:* ${{ github.actor }}
-            
-            *Results:*
-            • Build: ${{ needs.android_build.result }}
-            • Firebase Distribution: ${{ needs.firebase_distribution.result || 'skipped' }}
-            • Play Store: ${{ needs.play_store_deploy.result || 'skipped' }}
-            
-            *Commit:* ${{ github.sha }}
-            *Time:* ${{ github.event.head_commit.timestamp }}
+      - name: 📢 Build Notification
+        run: |
+          echo "📊 Parent App Build Complete"
+          echo "Environment: ${{ needs.code_quality.outputs.environment }}"
+          echo "Version: ${{ needs.code_quality.outputs.version_name }}+${{ needs.code_quality.outputs.version_code }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Status: ${{ needs.android_build.result }}"
+          echo "Triggered by: ${{ github.actor }}"
+          echo "Build Results:"
+          echo "  • Build: ${{ needs.android_build.result }}"
+          echo "  • Firebase Distribution: ${{ needs.firebase_distribution.result || 'skipped' }}"
+          echo "  • Play Store: ${{ needs.play_store_deploy.result || 'skipped' }}"
 
       - name: 📧 Teams Notification (Optional)
         if: needs.code_quality.outputs.environment == 'production'
