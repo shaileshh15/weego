@@ -245,7 +245,7 @@ jobs:
 
       - name: 🔄 Bootstrap Dependencies (Cached)
         run: |
-          melos bootstrap
+          melos bootstrap --no-example
 
       - name: 🌍 Determine Environment
         id: env
