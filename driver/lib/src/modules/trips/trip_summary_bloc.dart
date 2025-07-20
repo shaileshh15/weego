@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -50,29 +49,24 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
       final result = await _getCurrentDriverTripsUseCase.execute(
           GetCurrentDriverTripInput(
               status: [Status.scheduled, Status.started], page: 1, perPage: 10));
-      // get the distinct driver from the Trip
-      // using distinctBy from collection package
-      // This will give you a list of rides with unique drivers
-      // Assuming result.rides is a List<Ride>
       if (result.rides.isEmpty) {
         emit(const TripSummaryState.empty());
         return;
       }
-      // Get distinct drivers from the rides
-      // Using distinctBy to get unique drivers
-      // This will give you a list of rides with unique drivers
-      // Assuming result.rides is a List<Ride>
-      final driver = result.rides.distinctBy((p0) => p0.driver?.id,).first.driver;
-      // can you sort the rides by date?
-      final sortedRides =
-          result.rides.sortedBy((ride) => ride.scheduledAt ?? DateTime(0));
+      // Sort rides by scheduled time - earliest first
+      final sortedRides = result.rides.toList()
+        ..sort((a, b) {
+          final aTime = a.scheduledAt ?? DateTime(0);
+          final bTime = b.scheduledAt ?? DateTime(0);
+          return aTime.compareTo(bTime);
+        });
       // Calculate the timing range (start time to end time) for each ride
       final ridesWithTimings = sortedRides.map((ride) {
         final startTime = ride.scheduledAt;
         String timing = 'N/A';
 
         if (startTime != null && ride.route?.totalDurationText != null) {
-          final endTime = calculateEndTime(startTime, ride.route!.totalDurationText!);
+          final endTime = calculateEndTime(startTime, ride.route?.totalDurationText ?? '');
           final formattedStart = formatTimeToAmPm(startTime);
           final formattedEnd = formatTimeToAmPm(endTime);
           timing = '$formattedStart - $formattedEnd';
@@ -80,6 +74,8 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
 
         return ride.copyWith(timing: timing);
       }).toList();
+
+      final ridesWithSequenceValidation = _validateTripSequence(ridesWithTimings);
       final currentUser = _getCurrentUserInfoUseCase.execute(
           const GetUserInfoInput());
       if (result.rides.isEmpty) {
@@ -89,7 +85,7 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
         emit(TripSummaryState.loaded(
           driverName: currentUser.userInfo.displayName,
           busId: 'Bus #24',
-          trips: ridesWithTimings,
+          trips: ridesWithSequenceValidation,
           currentLocation: LatLng(0, 0),
           expandedTripIndex: 0,
         ));
@@ -147,5 +143,53 @@ class TripSummaryBloc extends Bloc<TripSummaryEvent, TripSummaryState> {
       if (currentState is Loaded) {
         emit(currentState.copyWith(expandedTripIndex: event.index));
       }
+  }
+
+  List<Trip> _validateTripSequence(List<Trip> trips) {
+    if (trips.isEmpty) return trips;
+
+    final today = DateTime.now();
+    final startOfDay = DateTime(today.year, today.month, today.day);
+    final endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+
+    final todayTrips = trips.where((trip) {
+      final scheduledAt = trip.scheduledAt;
+      return scheduledAt != null &&
+          scheduledAt.isAfter(startOfDay) &&
+          scheduledAt.isBefore(endOfDay);
+    }).toList();
+
+    final sortedTodayTrips = todayTrips
+        .where((trip) => trip.status != 'ended' && trip.status != 'completed')
+        .toList()
+      ..sort((a, b) {
+        final aTime = a.scheduledAt ?? DateTime(0);
+        final bTime = b.scheduledAt ?? DateTime(0);
+        return aTime.compareTo(bTime);
+      });
+
+    Trip? nextAvailableTrip;
+    for (final trip in sortedTodayTrips) {
+      if (trip.status != 'started' && trip.status != 'ended' && trip.status != 'completed') {
+        nextAvailableTrip = trip;
+        break;
+      }
+    }
+
+    return trips.map((trip) {
+      bool canStartRide = false;
+      
+      if (trip.status == 'started') {
+        canStartRide = true; // Keep active rides enabled
+      } else if (trip.status == 'ended' || trip.status == 'completed') {
+        canStartRide = false;
+      } else if (nextAvailableTrip != null && trip.id == nextAvailableTrip.id) {
+        canStartRide = true;
+      } else {
+        canStartRide = false;
+      }
+
+      return trip.copyWith(canStartRide: canStartRide);
+    }).toList();
   }
 }

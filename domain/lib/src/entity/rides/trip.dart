@@ -25,6 +25,7 @@ sealed class Trip with _$Trip {
     @JsonKey(name: 'driver') Driver? driver,
     @JsonKey(name: 'attendee') Attendee? attendee,
     String? timing,
+    @Default(true) bool canStartRide,
   }) = _Ride;
 
   factory Trip.fromJson(Map<String, Object?> json) => _$RideFromJson(json);

@@ -1,9 +1,7 @@
 // modules/trips/widgets/trip_card.dart
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared/shared.dart';
-import 'trip_map_view.dart';
 
 class TripCard extends StatelessWidget {
   final Trip trip;
@@ -214,16 +212,18 @@ class TripCard extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: ElevatedButton(
-                onPressed: onStartRide,
+                onPressed: trip.canStartRide ? onStartRide : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: trip.canStartRide
+                      ? (trip.status == 'started' ? Colors.orange : Colors.green)
+                      : Colors.grey,
                   //minimumSize: const Size(double.infinity, 56),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
                 child: Text(
-                  trip.status == 'started' ? "Ride in progress" : "Start Ride",
+                  _getButtonText(),
                   style: const TextStyle(
                     fontSize: 18,
                     color: Colors.white,
@@ -237,5 +237,17 @@ class TripCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _getButtonText() {
+    if (trip.status == 'started') {
+      return "Continue Ride";
+    } else if (trip.status == 'ended' || trip.status == 'completed') {
+      return "Trip completed";
+    } else if (!trip.canStartRide) {
+      return "Wait for your turn";
+    } else {
+      return "Start Ride";
+    }
   }
 }
