@@ -11,6 +11,11 @@ import 'package:shimmer/shimmer.dart';
 import 'package:geolocator/geolocator.dart';
 import '../bloc/driver_navigation_bloc.dart';
 import '../widgets/student_list_bottom_sheet.dart';
+import '../widgets/navigation_instruction_card.dart';
+import '../widgets/compact_navigation_panel.dart';
+import '../widgets/navigation_status_overlay.dart';
+import '../widgets/navigation_map_widget.dart';
+import '../widgets/navigation_dialogs.dart';
 
 @RoutePage()
 class DriverNavigationPage extends StatelessWidget {
@@ -103,83 +108,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   Future<bool> _onWillPop() async {
-    // Show confirmation dialog before allowing back navigation
-    return await _showExitConfirmationDialog() ?? false;
-  }
-
-  Future<bool?> _showExitConfirmationDialog() async {
-    if (!mounted) return null;
-
-    final navigationBloc = context.read<DriverNavigationBloc>();
-    final currentState = navigationBloc.state;
-
-    // If navigation is active, show confirmation
-    if (currentState is Loaded && currentState.isNavigationActive) {
-      return showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext dialogContext) {
-          return AlertDialog(
-            title: const Row(
-              children: [
-                Icon(Icons.warning_amber, color: Colors.orange),
-                SizedBox(width: 8),
-                Text('End Trip?'),
-              ],
-            ),
-            content: const Text(
-              'Are you sure you want to end this trip? This will stop navigation and close the WebSocket connection.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () async {
-                  dialogContext.router.maybePop(false);
-                },
-                child: const Text('Cancel', style: TextStyle(fontSize: 16)),
-              ),
-              TextButton(
-                onPressed: () async {
-                  dialogContext.router.maybePop(false);
-                  navigationBloc.add(
-                    const DriverNavigationEvent.endTrip(false),
-                  );
-
-                  // Small delay to allow cleanup, then navigate back
-                  await Future.delayed(const Duration(milliseconds: 300));
-                  if (mounted) {
-                    context.router.maybePop();
-                  }
-                },
-                child: const Text('No', style: TextStyle(fontSize: 16)),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  dialogContext.router.maybePop(true);
-                  // End the trip and cleanup using the stored bloc reference
-                  navigationBloc.add(
-                    const DriverNavigationEvent.endTrip(true),
-                  );
-
-                  // Small delay to allow cleanup, then navigate back
-                  await Future.delayed(const Duration(milliseconds: 500));
-                  if (mounted) {
-                    context.router.maybePop();
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('End Trip', style: TextStyle(fontSize: 16)),
-              ),
-            ],
-          );
-        },
-      );
-    } else {
-      // If not in active navigation, allow normal back navigation
-      return true;
-    }
+    return await NavigationDialogs.showExitConfirmationDialog(context) ?? false;
   }
 
   void _handleStateChange(BuildContext context, DriverNavigationState state) {
@@ -442,14 +371,33 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       body: Stack(
         children: [
           // Google Navigation Map
-          _buildNavigationMap(currentLocation),
+          NavigationMapWidget(
+            currentLocation: currentLocation,
+            rideDetail: rideDetail,
+            polylinePoints: polylinePoints,
+            currentStopIndex: currentStopIndex,
+            isNavigationActive: isNavigationActive,
+            onMapCreated: (controller) {
+              _mapController = controller;
+              _enableMyLocation();
+            },
+            onCameraMove: (position) {
+              _currentZoomLevel = position.zoom;
+            },
+            onCameraIdle: () {
+              if ((_currentZoomLevel - _lastZoomLevel).abs() > 0.5) {
+                _lastZoomLevel = _currentZoomLevel;
+                _updateMarkersForZoomChange();
+              }
+            },
+          ),
 
           // Top navigation instruction card - clean and prominent
           Positioned(
             top: MediaQuery.of(context).padding.top + 8,
             left: 16,
             right: 16,
-            child: _buildNavigationInstructionCard(
+            child: NavigationInstructionCard(
               instruction: currentInstruction,
               isPaused: isPaused,
               isOffRoute: isOffRoute,
@@ -466,7 +414,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
               top: MediaQuery.of(context).padding.top + 120,
               left: 16,
               right: 16,
-              child: _buildStatusOverlay(
+              child: NavigationStatusOverlay(
                 isPaused: isPaused,
                 isOffRoute: false, // Don't show off-route overlay
                 isRerouting: isRerouting,
@@ -480,7 +428,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
             bottom: 0,
             left: 0,
             right: 0,
-            child: _buildCompactNavigationPanel(
+            child: CompactNavigationPanel(
               rideDetail: rideDetail,
               currentStopIndex: currentStopIndex,
               studentsAtCurrentStop: studentsAtCurrentStop,
@@ -502,7 +450,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
                 children: [
                   // Close/Exit button
                   FloatingActionButton(
-                    onPressed: () => _showExitConfirmationDialog(),
+                    onPressed: () => NavigationDialogs.showExitConfirmationDialog(context),
                     backgroundColor: Colors.grey[700],
                     heroTag: "exit",
                     child: const Icon(
@@ -547,50 +495,14 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
           // End trip confirmation dialog
           if (showEndTripConfirmation)
-            Positioned.fill(
-              child: _buildEndTripConfirmationDialog(),
+            const Positioned.fill(
+              child: EndTripConfirmationDialog(),
             ),
         ],
       ),
     );
   }
 
-  Widget _buildNavigationMap(Location? currentLocation) {
-    return gmaps.GoogleMap(
-      onMapCreated: (gmaps.GoogleMapController controller) {
-        _mapController = controller;
-        // Enable location services when map is ready
-        _enableMyLocation();
-      },
-      initialCameraPosition: gmaps.CameraPosition(
-        target: gmaps.LatLng(currentLocation?.latitude ?? 0.0,
-            currentLocation?.longitude ?? 0.0), // Default position
-        zoom: cameraZoomLevel,
-      ),
-      markers: _markers,
-      polylines: _polylines,
-      myLocationEnabled: false,
-      myLocationButtonEnabled: false,
-      // Enable location button for manual focus
-      zoomControlsEnabled: false,
-      mapToolbarEnabled: false,
-      compassEnabled: false,
-      trafficEnabled: false,
-      buildingsEnabled: false,
-      mapType: gmaps.MapType.normal,
-      onCameraMove: (gmaps.CameraPosition position) {
-        // Track zoom level changes for marker sizing
-        _currentZoomLevel = position.zoom;
-      },
-      onCameraIdle: () {
-        // Update markers if zoom level changed significantly
-        if ((_currentZoomLevel - _lastZoomLevel).abs() > 0.5) {
-          _lastZoomLevel = _currentZoomLevel;
-          _updateMarkersForZoomChange();
-        }
-      },
-    );
-  }
 
   Widget _buildErrorStateView(String message) {
     // Check if this is a location-related error
@@ -717,12 +629,12 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   //   );
   // }
 
-  void _dismissError() {
-    if (!mounted) return;
-
-    // Try to reload the navigation or go back to loaded state
-    _retryNavigation();
-  }
+  // void _dismissError() {
+  //   if (!mounted) return;
+  //
+  //   // Try to reload the navigation or go back to loaded state
+  //   _retryNavigation();
+  // }
 
   void _retryNavigation() {
     if (!mounted) return;
@@ -739,22 +651,16 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   // Safe parsing helper method for the navigation screen
-  double _parseDouble(String value) {
-    try {
-      return double.parse(value);
-    } catch (e) {
-      logE('Error parsing double value: $value, error: $e');
-      return 0.0; // Default to 0.0 on error
-    }
-  }
+  // double _parseDouble(String value) {
+  //   try {
+  //     return double.parse(value);
+  //   } catch (e) {
+  //     logE('Error parsing double value: $value, error: $e');
+  //     return 0.0; // Default to 0.0 on error
+  //   }
+  // }
 
-  void _updateMapData({
-    required RideDetail rideDetail,
-    required Location? currentLocation,
-    required List<gmaps.LatLng> polylinePoints,
-    required int currentStopIndex,
-    bool isNavigationActive = false,
-  }) {
+  void _updateMapData({ required RideDetail rideDetail, required Location? currentLocation, required List<gmaps.LatLng> polylinePoints, required int currentStopIndex,  bool isNavigationActive = false }) {
     logD(
         '📍 Updating map data with location: ${currentLocation?.latitude}, ${currentLocation?.longitude}');
 
@@ -777,8 +683,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  void _updateMarkersOptimized(RideDetail rideDetail, int currentStopIndex,
-      Location? currentLocation) async {
+  void _updateMarkersOptimized(RideDetail rideDetail, int currentStopIndex, Location? currentLocation) async {
     // Performance optimization: Only update markers if there are actual changes
     final newStopMarkers = <gmaps.Marker>{};
 
@@ -814,12 +719,12 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
             ),
             icon: isCurrentStop
                 ? await createStopMarkerBitmap('${i + 1}', Colors.blue,
-                    size: 120)
+                    size: 40)
                 : isCompleted
                     ? await createStopMarkerBitmap('${i + 1}', Colors.green,
-                        size: 120)
+                        size: 40)
                     : await createStopMarkerBitmap('${i + 1}', Colors.red,
-                        size: 120),
+                        size: 40),
             infoWindow: gmaps.InfoWindow(
               title: stop.name.isNotEmpty ? stop.name : 'Stop ${i + 1}',
               snippet: isCurrentStop 
@@ -849,15 +754,13 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  Future<gmaps.BitmapDescriptor> createStopMarkerBitmap(
-      String text, Color color,
-      {int size = 80}) async {
+  Future<gmaps.BitmapDescriptor> createStopMarkerBitmap(  String text, Color color, {int size = 80}) async {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(recorder);
     
     final double radius = size / 2;
-    final double shadowOffset = 10.0;
-    final double borderWidth = 10.0;
+    final double shadowOffset = 3.0; // Reduced for smaller markers
+    final double borderWidth = 3.0; // Reduced for smaller markers
 
     // Draw shadow
     final Paint shadowPaint = Paint()
@@ -906,11 +809,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     final pngBytes = byteData!.buffer.asUint8List();
 
-    return gmaps.BitmapDescriptor.fromBytes(pngBytes);
+    return gmaps.BitmapDescriptor.bytes(pngBytes);
   }
 
-  bool _needsStopMarkerUpdate(
-      gmaps.Marker existingMarker, bool isCurrentStop, bool isCompleted) {
+  bool _needsStopMarkerUpdate(  gmaps.Marker existingMarker, bool isCurrentStop, bool isCompleted) {
     final markerId = existingMarker.markerId.value;
     final currentState = '${isCurrentStop ? 'current' : ''}${isCompleted ? 'completed' : 'pending'}';
     final previousState = _markerStates[markerId];
@@ -981,8 +883,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     return bearing;
   }
 
-  void _createAndAddVehicleMarkerOptimized(
-      Location currentLocation, double heading) async {
+  void _createAndAddVehicleMarkerOptimized( Location currentLocation, double heading) async {
     // Parse speed and determine movement state
     final speed = double.tryParse(currentLocation.speed ?? '0') ?? 0.0;
     final isMoving = speed > 1.0; // 1 m/s = ~3.6 km/h threshold
@@ -1053,24 +954,23 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         : speed < 10
             ? 'slow'
             : 'fast';
-    // Include zoom level in cache key
+    // Include zoom level in cache key and add version for new smaller sizes
     final zoomCategory = _getZoomCategory(_currentZoomLevel);
-    return 'nav_${roundedHeading}_${speedCategory}_$zoomCategory';
+    return 'nav_v2_${roundedHeading}_${speedCategory}_$zoomCategory';
   }
 
   /// Calculate marker size based on zoom level
   double _calculateMarkerSize(double zoomLevel) {
-    // Base size: 120px at zoom level 15 (reduced from 160px for smaller navigation marker)
-    const double baseSize = 120.0;
+    // Base size: 30px at zoom level 15 (much smaller for better visibility)
+    const double baseSize = 30.0;
     const double baseZoom = 15.0;
 
-    // Scale factor based on zoom level
-    // Zoom 10 = 60px, Zoom 15 = 120px, Zoom 20 = 180px
-    final scaleFactor = (zoomLevel - baseZoom) * 0.2 + 1.0;
+    // Scale factor based on zoom level - smaller increments
+    final scaleFactor = (zoomLevel - baseZoom) * 0.1 + 1.0;
     final size = baseSize * scaleFactor;
 
-    // Clamp size between 45 and 200 pixels (reduced from 60-300)
-    return size.clamp(45.0, 200.0);
+    // Clamp size between 20 and 50 pixels (much smaller range)
+    return size.clamp(20.0, 50.0);
   }
 
   /// Get zoom category for caching (reduces cache variations)
@@ -1094,8 +994,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   /// Calculate bearing based on navigation instruction maneuver
-  double? _calculateBearingFromInstruction(
-      NavigationInstruction? instruction, double? gpsHeading) {
+  double? _calculateBearingFromInstruction( NavigationInstruction? instruction, double? gpsHeading) {
     if (instruction == null) return null;
 
     // Map navigation maneuvers to bearing adjustments
@@ -1166,8 +1065,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   /// Get bearing from navigation instruction with intelligent fallback
-  double _getInstructionBasedHeading(
-      Location currentLocation, NavigationInstruction? currentInstruction) {
+  double _getInstructionBasedHeading( Location currentLocation, NavigationInstruction? currentInstruction) {
     // Parse GPS heading
     double gpsHeading = 0.0;
     try {
@@ -1207,15 +1105,15 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  void _addVehicleMarker(Location currentLocation) async {
-    // Use optimized version instead
-    _addVehicleMarkerOptimized(currentLocation);
-  }
+  // void _addVehicleMarker(Location currentLocation) async {
+  //   // Use optimized version instead
+  //   _addVehicleMarkerOptimized(currentLocation);
+  // }
 
-  void _updateVehicleMarkerPosition(Location currentLocation) {
-    // Performance optimization: Use the optimized marker update method
-    _addVehicleMarkerOptimized(currentLocation);
-  }
+  // void _updateVehicleMarkerPosition(Location currentLocation) {
+  //   // Performance optimization: Use the optimized marker update method
+  //   _addVehicleMarkerOptimized(currentLocation);
+  // }
 
   void _updatePolylines(List<gmaps.LatLng> polylinePoints) {
     _polylines.clear();
@@ -1243,8 +1141,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  void _drawProgressiveRoute(
-      List<gmaps.LatLng> polylinePoints, Loaded currentState) {
+  void _drawProgressiveRoute( List<gmaps.LatLng> polylinePoints, Loaded currentState) {
     final stops = currentState.rideDetail.stops;
     final currentStopIndex = currentState.currentStopIndex;
 
@@ -1313,7 +1210,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         gmaps.Polyline(
           polylineId: gmaps.PolylineId('route_segment_$i'),
           points: segment,
-          color: polylineColor.withOpacity(opacity),
+          color: polylineColor.withValues(alpha: opacity),
           width: width,
           patterns: patterns,
           startCap: gmaps.Cap.roundCap,
@@ -1325,11 +1222,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  List<List<gmaps.LatLng>> _splitPolylineByStops(
-    List<gmaps.LatLng> polylinePoints,
-    List<Stop> stops,
-    int currentStopIndex,
-  ) {
+  List<List<gmaps.LatLng>> _splitPolylineByStops( List<gmaps.LatLng> polylinePoints, List<Stop> stops, int currentStopIndex,  ) {
     if (polylinePoints.isEmpty || stops.isEmpty) {
       return [polylinePoints];
     }
@@ -1385,11 +1278,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     return segments;
   }
 
-  int _findClosestPolylinePoint(
-    List<gmaps.LatLng> polylinePoints,
-    gmaps.LatLng targetLocation,
-    int startIndex,
-  ) {
+  int _findClosestPolylinePoint( List<gmaps.LatLng> polylinePoints, gmaps.LatLng targetLocation, int startIndex, ) {
     if (polylinePoints.isEmpty) return 0;
 
     double minDistance = double.infinity;
@@ -1413,8 +1302,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     return closestIndex;
   }
 
-  double _calculateDistanceBetweenPoints(
-      gmaps.LatLng point1, gmaps.LatLng point2) {
+  double _calculateDistanceBetweenPoints(  gmaps.LatLng point1, gmaps.LatLng point2) {
     const double earthRadius = 6371000; // Earth radius in meters
 
     final lat1Rad = point1.latitude * (math.pi / 180);
@@ -1453,33 +1341,33 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     );
   }
 
-  void _onStopMarkerTapped(Stop stop) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(stop.name),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Students: ${stop.studentsCount}'),
-            const SizedBox(height: 8),
-            Text('Position: ${stop.position}'),
-            if (stop.address.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('Address: ${stop.address}'),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
+  // void _onStopMarkerTapped(Stop stop) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) => AlertDialog(
+  //       title: Text(stop.name),
+  //       content: Column(
+  //         mainAxisSize: MainAxisSize.min,
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           Text('Students: ${stop.studentsCount}'),
+  //           const SizedBox(height: 8),
+  //           Text('Position: ${stop.position}'),
+  //           if (stop.address.isNotEmpty) ...[
+  //             const SizedBox(height: 8),
+  //             Text('Address: ${stop.address}'),
+  //           ],
+  //         ],
+  //       ),
+  //       actions: [
+  //         TextButton(
+  //           onPressed: () => Navigator.of(context).pop(),
+  //           child: const Text('Close'),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   void _showStudentBottomSheet(List<RideStudent> students) {
     if (!mounted || _isStudentBottomSheetShowing) return;
@@ -1547,175 +1435,133 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     final navigationBloc = context.read<DriverNavigationBloc>();
     final currentState = navigationBloc.state;
 
-    // Set flags to prevent multiple dialogs
     _isArrivalDialogShowing = true;
     if (currentState is Loaded) {
       _lastArrivalStopIndex = currentState.currentStopIndex;
     }
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Arrived at Stop'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('You have arrived at ${stop.name}'),
-            const SizedBox(height: 16),
-            Text('${stop.studentsCount} students at this stop'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              _isArrivalDialogShowing = false;
-              navigationBloc.add(
-                const DriverNavigationEvent.showStudentDetails(),
-              );
-            },
-            child: const Text('View Students'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              _isArrivalDialogShowing = false;
-              navigationBloc.add(
-                DriverNavigationEvent.markStopAsCompleted(stop.id),
-              );
-              // Proceed to next stop after completing current one
-              navigationBloc.add(
-                const DriverNavigationEvent.proceedToNextStop(),
-              );
-            },
-            child: const Text('Complete Stop'),
-          ),
-        ],
-      ),
-    ).then((_) {
-      // Ensure flag is cleared if dialog is dismissed by other means
+    NavigationDialogs.showArrivalDialog(context, stop).then((_) {
       _isArrivalDialogShowing = false;
     });
   }
 
-  Widget _buildStatusOverlay({
-    required bool isPaused,
-    required bool isOffRoute,
-    required bool isRerouting,
-  }) {
-    String message;
-    Color backgroundColor;
-    IconData icon;
+  // Widget _buildStatusOverlay({
+  //   required bool isPaused,
+  //   required bool isOffRoute,
+  //   required bool isRerouting,
+  // }) {
+  //   String message;
+  //   Color backgroundColor;
+  //   IconData icon;
+  //
+  //   if (isPaused) {
+  //     message = 'Trip is paused';
+  //     backgroundColor = Colors.orange;
+  //     icon = Icons.pause_circle;
+  //   } else if (isRerouting) {
+  //     message = 'Calculating new route...';
+  //     backgroundColor = Colors.blue;
+  //     icon = Icons.route;
+  //     // Remove off-route overlay since it's handled by floating button
+  //   } else {
+  //     return const SizedBox.shrink();
+  //   }
+  //
+  //   return Card(
+  //     color: backgroundColor,
+  //     child: Padding(
+  //       padding: const EdgeInsets.all(12),
+  //       child: Row(
+  //         children: [
+  //           Icon(icon, color: Colors.white),
+  //           const SizedBox(width: 8),
+  //           Expanded(
+  //             child: Text(
+  //               message,
+  //               style: const TextStyle(
+  //                 color: Colors.white,
+  //                 fontWeight: FontWeight.bold,
+  //               ),
+  //             ),
+  //           ),
+  //           if (isPaused)
+  //             TextButton(
+  //               onPressed: () => context
+  //                   .read<DriverNavigationBloc>()
+  //                   .add(const DriverNavigationEvent.resumeTrip()),
+  //               child: const Text(
+  //                 'Resume',
+  //                 style: TextStyle(color: Colors.white),
+  //               ),
+  //             ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
-    if (isPaused) {
-      message = 'Trip is paused';
-      backgroundColor = Colors.orange;
-      icon = Icons.pause_circle;
-    } else if (isRerouting) {
-      message = 'Calculating new route...';
-      backgroundColor = Colors.blue;
-      icon = Icons.route;
-      // Remove off-route overlay since it's handled by floating button
-    } else {
-      return const SizedBox.shrink();
-    }
-
-    return Card(
-      color: backgroundColor,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            if (isPaused)
-              TextButton(
-                onPressed: () => context
-                    .read<DriverNavigationBloc>()
-                    .add(const DriverNavigationEvent.resumeTrip()),
-                child: const Text(
-                  'Resume',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEndTripConfirmationDialog() {
-    return Container(
-      color: Colors.black54,
-      child: Center(
-        child: Card(
-          margin: const EdgeInsets.all(24),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.warning_amber,
-                  size: 48,
-                  color: Colors.orange,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'End Trip?',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Are you sure you want to end this trip? This action cannot be undone.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => context
-                            .read<DriverNavigationBloc>()
-                            .add(DriverNavigationEvent.updateNavigationState(
-                                showStudentDetails: false)),
-                        child: const Text('Cancel'),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () => context
-                            .read<DriverNavigationBloc>()
-                            .add(const DriverNavigationEvent.endTrip(true)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                        ),
-                        child: const Text('End Trip'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildEndTripConfirmationDialog() {
+  //   return Container(
+  //     color: Colors.black54,
+  //     child: Center(
+  //       child: Card(
+  //         margin: const EdgeInsets.all(24),
+  //         child: Padding(
+  //           padding: const EdgeInsets.all(24),
+  //           child: Column(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               const Icon(
+  //                 Icons.warning_amber,
+  //                 size: 48,
+  //                 color: Colors.orange,
+  //               ),
+  //               const SizedBox(height: 16),
+  //               const Text(
+  //                 'End Trip?',
+  //                 style: TextStyle(
+  //                   fontSize: 24,
+  //                   fontWeight: FontWeight.bold,
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 8),
+  //               const Text(
+  //                 'Are you sure you want to end this trip? This action cannot be undone.',
+  //                 textAlign: TextAlign.center,
+  //               ),
+  //               const SizedBox(height: 24),
+  //               Row(
+  //                 children: [
+  //                   Expanded(
+  //                     child: TextButton(
+  //                       onPressed: () => context
+  //                           .read<DriverNavigationBloc>()
+  //                           .add(DriverNavigationEvent.updateNavigationState(
+  //                               showStudentDetails: false)),
+  //                       child: const Text('Cancel'),
+  //                     ),
+  //                   ),
+  //                   const SizedBox(width: 16),
+  //                   Expanded(
+  //                     child: ElevatedButton(
+  //                       onPressed: () => context
+  //                           .read<DriverNavigationBloc>()
+  //                           .add(const DriverNavigationEvent.endTrip(true)),
+  //                       style: ElevatedButton.styleFrom(
+  //                         backgroundColor: Colors.red,
+  //                       ),
+  //                       child: const Text('End Trip'),
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   void _triggerManualReroute() {
     if (!mounted) return;
@@ -1749,7 +1595,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   void _enableMyLocation() async {
     try {
       // Request location permissions if needed
-      await _mapController?.setMapStyle(null);
+      // Map style can be set via GoogleMap.style property
     } catch (e) {
       logE('Error enabling location: $e');
     }
@@ -1770,498 +1616,493 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     });
   }
 
-  Widget _buildNavigationInstructionCard({
-    NavigationInstruction? instruction,
-    required bool isPaused,
-    required bool isOffRoute,
-    required bool isRerouting,
-    double? speedKmh,
-    Duration? timeToNextStop,
-    double? distanceToNextStop,
-  }) {
-    if (instruction == null && !isPaused && !isOffRoute && !isRerouting) {
-      return _buildDefaultInstructionCard(
-          timeToNextStop, distanceToNextStop, speedKmh);
-    }
+  // Widget _buildNavigationInstructionCard({
+  //   NavigationInstruction? instruction,
+  //   required bool isPaused,
+  //   required bool isOffRoute,
+  //   required bool isRerouting,
+  //   double? speedKmh,
+  //   Duration? timeToNextStop,
+  //   double? distanceToNextStop,
+  // }) {
+  //   if (instruction == null && !isPaused && !isOffRoute && !isRerouting) {
+  //     return _buildDefaultInstructionCard(
+  //         timeToNextStop, distanceToNextStop, speedKmh);
+  //   }
+  //
+  //   String instructionText;
+  //   IconData instructionIcon;
+  //   Color cardColor;
+  //
+  //   if (isPaused) {
+  //     instructionText = 'Navigation Paused';
+  //     instructionIcon = Icons.pause_circle;
+  //     cardColor = Colors.orange;
+  //   } else if (isRerouting) {
+  //     instructionText = 'Calculating new route...';
+  //     instructionIcon = Icons.route;
+  //     cardColor = Colors.blue;
+  //   } else if (isOffRoute) {
+  //     instructionText = 'Off route - Follow GPS to get back on track';
+  //     instructionIcon = Icons.warning;
+  //     cardColor = Colors.red;
+  //   } else {
+  //     instructionText = instruction?.instruction ?? 'Continue straight';
+  //     // Convert string maneuver to enum if needed
+  //     NavigationManeuver? maneuverEnum;
+  //     if (instruction?.maneuver != null) {
+  //       switch (instruction!.maneuver.toString().toLowerCase()) {
+  //         case 'turn-left':
+  //         case 'turnleft':
+  //           maneuverEnum = NavigationManeuver.turnLeft;
+  //           break;
+  //         case 'turn-right':
+  //         case 'turnright':
+  //           maneuverEnum = NavigationManeuver.turnRight;
+  //           break;
+  //         case 'uturn':
+  //         case 'u-turn':
+  //           maneuverEnum = NavigationManeuver.uTurn;
+  //           break;
+  //         case 'merge':
+  //           maneuverEnum = NavigationManeuver.merge;
+  //           break;
+  //         case 'exit':
+  //           maneuverEnum = NavigationManeuver.exit;
+  //           break;
+  //         case 'continue':
+  //         case 'continue_':
+  //           maneuverEnum = NavigationManeuver.continue_;
+  //           break;
+  //         case 'arrive':
+  //           maneuverEnum = NavigationManeuver.arrive;
+  //           break;
+  //         default:
+  //           maneuverEnum = NavigationManeuver.goStraight;
+  //       }
+  //     }
+  //     instructionIcon = _getInstructionIcon(maneuverEnum);
+  //     cardColor = Colors.blue;
+  //   }
+  //
+  //   return Card(
+  //     margin: EdgeInsets.zero,
+  //     elevation: 8,
+  //     child: Container(
+  //       padding: const EdgeInsets.all(16),
+  //       decoration: BoxDecoration(
+  //         color: cardColor,
+  //         borderRadius: BorderRadius.circular(12),
+  //       ),
+  //       child: Row(
+  //         children: [
+  //           Container(
+  //             padding: const EdgeInsets.all(12),
+  //             decoration: BoxDecoration(
+  //               color: Colors.white.withValues(alpha: 0.2),
+  //               borderRadius: BorderRadius.circular(8),
+  //             ),
+  //             child: Icon(
+  //               instructionIcon,
+  //               color: Colors.white,
+  //               size: 32,
+  //             ),
+  //           ),
+  //           const SizedBox(width: 16),
+  //           Expanded(
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 Text(
+  //                   instructionText,
+  //                   style: const TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 18,
+  //                     fontWeight: FontWeight.bold,
+  //                   ),
+  //                 ),
+  //                 if (instruction?.distanceInMeters != null)
+  //                   Text(
+  //                     'in ${_formatDistance(instruction!.distanceInMeters)}',
+  //                     style: const TextStyle(
+  //                       color: Colors.white70,
+  //                       fontSize: 14,
+  //                     ),
+  //                   ),
+  //               ],
+  //             ),
+  //           ),
+  //           if (speedKmh != null)
+  //             Column(
+  //               children: [
+  //                 Text(
+  //                   '${speedKmh.round()}',
+  //                   style: const TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 24,
+  //                     fontWeight: FontWeight.bold,
+  //                   ),
+  //                 ),
+  //                 const Text(
+  //                   'km/h',
+  //                   style: TextStyle(
+  //                     color: Colors.white70,
+  //                     fontSize: 12,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
-    String instructionText;
-    IconData instructionIcon;
-    Color cardColor;
+  // Widget _buildDefaultInstructionCard(
+  //     Duration? timeToNextStop, double? distanceToNextStop, double? speedKmh) {
+  //   return Card(
+  //     margin: EdgeInsets.zero,
+  //     elevation: 8,
+  //     child: Container(
+  //       padding: const EdgeInsets.all(16),
+  //       decoration: BoxDecoration(
+  //         color: Colors.green,
+  //         borderRadius: BorderRadius.circular(12),
+  //       ),
+  //       child: Row(
+  //         children: [
+  //           Container(
+  //             padding: const EdgeInsets.all(12),
+  //             decoration: BoxDecoration(
+  //               color: Colors.white.withValues(alpha: 0.2),
+  //               borderRadius: BorderRadius.circular(8),
+  //             ),
+  //             child: const Icon(
+  //               Icons.navigation,
+  //               color: Colors.white,
+  //               size: 32,
+  //             ),
+  //           ),
+  //           const SizedBox(width: 16),
+  //           Expanded(
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 const Text(
+  //                   'Continue to destination',
+  //                   style: TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 18,
+  //                     fontWeight: FontWeight.bold,
+  //                   ),
+  //                 ),
+  //                 if (distanceToNextStop != null && timeToNextStop != null)
+  //                   Text(
+  //                     '${_formatDistance(distanceToNextStop)} • ${_formatDuration(timeToNextStop)}',
+  //                     style: const TextStyle(
+  //                       color: Colors.white70,
+  //                       fontSize: 14,
+  //                     ),
+  //                   ),
+  //               ],
+  //             ),
+  //           ),
+  //           if (speedKmh != null)
+  //             Column(
+  //               children: [
+  //                 Text(
+  //                   '${speedKmh.round()}',
+  //                   style: const TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 24,
+  //                     fontWeight: FontWeight.bold,
+  //                   ),
+  //                 ),
+  //                 const Text(
+  //                   'km/h',
+  //                   style: TextStyle(
+  //                     color: Colors.white70,
+  //                     fontSize: 12,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
-    if (isPaused) {
-      instructionText = 'Navigation Paused';
-      instructionIcon = Icons.pause_circle;
-      cardColor = Colors.orange;
-    } else if (isRerouting) {
-      instructionText = 'Calculating new route...';
-      instructionIcon = Icons.route;
-      cardColor = Colors.blue;
-    } else if (isOffRoute) {
-      instructionText = 'Off route - Follow GPS to get back on track';
-      instructionIcon = Icons.warning;
-      cardColor = Colors.red;
-    } else {
-      instructionText = instruction?.instruction ?? 'Continue straight';
-      // Convert string maneuver to enum if needed
-      NavigationManeuver? maneuverEnum;
-      if (instruction?.maneuver != null) {
-        switch (instruction!.maneuver.toString().toLowerCase()) {
-          case 'turn-left':
-          case 'turnleft':
-            maneuverEnum = NavigationManeuver.turnLeft;
-            break;
-          case 'turn-right':
-          case 'turnright':
-            maneuverEnum = NavigationManeuver.turnRight;
-            break;
-          case 'uturn':
-          case 'u-turn':
-            maneuverEnum = NavigationManeuver.uTurn;
-            break;
-          case 'merge':
-            maneuverEnum = NavigationManeuver.merge;
-            break;
-          case 'exit':
-            maneuverEnum = NavigationManeuver.exit;
-            break;
-          case 'continue':
-          case 'continue_':
-            maneuverEnum = NavigationManeuver.continue_;
-            break;
-          case 'arrive':
-            maneuverEnum = NavigationManeuver.arrive;
-            break;
-          default:
-            maneuverEnum = NavigationManeuver.goStraight;
-        }
-      }
-      instructionIcon = _getInstructionIcon(maneuverEnum);
-      cardColor = Colors.blue;
-    }
+  // Widget _buildCompactNavigationPanel({
+  //   required RideDetail rideDetail,
+  //   required int currentStopIndex,
+  //   required List<RideStudent> studentsAtCurrentStop,
+  //   required bool isNavigationActive,
+  //   required bool hasArrivedAtCurrentStop,
+  //   required bool isStartingTrip,
+  //   double? speedKmh,
+  //   String? estimatedArrivalTime,
+  // }) {
+  //   final currentStop = rideDetail.stops[currentStopIndex];
+  //
+  //   return Container(
+  //     decoration: BoxDecoration(
+  //       color: Colors.white,
+  //       borderRadius: const BorderRadius.only(
+  //         topLeft: Radius.circular(20),
+  //         topRight: Radius.circular(20),
+  //       ),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Colors.black.withValues(alpha: 0.1),
+  //           blurRadius: 10,
+  //           offset: const Offset(0, -2),
+  //         ),
+  //       ],
+  //     ),
+  //     child: Column(
+  //       mainAxisSize: MainAxisSize.min,
+  //       children: [
+  //         // Handle bar
+  //         Container(
+  //           width: 40,
+  //           height: 4,
+  //           margin: const EdgeInsets.only(top: 8),
+  //           decoration: BoxDecoration(
+  //             color: Colors.grey[300],
+  //             borderRadius: BorderRadius.circular(2),
+  //           ),
+  //         ),
+  //
+  //         Padding(
+  //           padding: const EdgeInsets.all(16),
+  //           child: Column(
+  //             children: [
+  //               // Current stop info
+  //               Row(
+  //                 children: [
+  //                   Container(
+  //                     padding: const EdgeInsets.all(8),
+  //                     decoration: BoxDecoration(
+  //                       color: hasArrivedAtCurrentStop
+  //                           ? Colors.green
+  //                           : Colors.blue,
+  //                       borderRadius: BorderRadius.circular(8),
+  //                     ),
+  //                     child: Icon(
+  //                       hasArrivedAtCurrentStop
+  //                           ? Icons.location_on
+  //                           : Icons.directions,
+  //                       color: Colors.white,
+  //                       size: 20,
+  //                     ),
+  //                   ),
+  //                   const SizedBox(width: 12),
+  //                   Expanded(
+  //                     child: Column(
+  //                       crossAxisAlignment: CrossAxisAlignment.start,
+  //                       children: [
+  //                         Text(
+  //                           hasArrivedAtCurrentStop
+  //                               ? 'Arrived at Stop'
+  //                               : 'Next Stop',
+  //                           style: TextStyle(
+  //                             fontSize: 12,
+  //                             color: Colors.grey[600],
+  //                             fontWeight: FontWeight.w500,
+  //                           ),
+  //                         ),
+  //                         Text(
+  //                           currentStop.name.isNotEmpty
+  //                               ? currentStop.name
+  //                               : 'Stop ${currentStopIndex + 1}',
+  //                           style: const TextStyle(
+  //                             fontWeight: FontWeight.bold,
+  //                             fontSize: 16,
+  //                           ),
+  //                         ),
+  //                         Text(
+  //                           '${studentsAtCurrentStop.length} students',
+  //                           style: TextStyle(
+  //                             fontSize: 12,
+  //                             color: Colors.grey[600],
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                   ),
+  //                   Text(
+  //                     '${currentStopIndex + 1} of ${rideDetail.stops.length}',
+  //                     style: TextStyle(
+  //                       fontSize: 14,
+  //                       fontWeight: FontWeight.w600,
+  //                       color: Colors.grey[700],
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //
+  //               const SizedBox(height: 16),
+  //
+  //               // Action buttons with animation
+  //               AnimatedSwitcher(
+  //                 duration: const Duration(milliseconds: 250),
+  //                 switchInCurve: Curves.easeInOut,
+  //                 child: _buildCompactActionButtons(
+  //                   isNavigationActive: isNavigationActive,
+  //                   isStartingTrip: isStartingTrip,
+  //                   hasArrivedAtCurrentStop: hasArrivedAtCurrentStop,
+  //                   isLastStop: currentStopIndex >= rideDetail.stops.length - 1,
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 8,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                instructionIcon,
-                color: Colors.white,
-                size: 32,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    instructionText,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (instruction?.distanceInMeters != null)
-                    Text(
-                      'in ${_formatDistance(instruction!.distanceInMeters)}',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (speedKmh != null)
-              Column(
-                children: [
-                  Text(
-                    '${speedKmh.round()}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text(
-                    'km/h',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Widget _buildCompactActionButtons({
+  //   required bool isNavigationActive,
+  //   required bool isStartingTrip,
+  //   required bool hasArrivedAtCurrentStop,
+  //   required bool isLastStop,
+  // }) {
+  //   if (!isNavigationActive) {
+  //     return SizedBox(
+  //       key: ValueKey('start_navigation_$isStartingTrip'),
+  //       width: double.infinity,
+  //       child: ElevatedButton.icon(
+  //         onPressed: isStartingTrip
+  //             ? null
+  //             : () => context
+  //                 .read<DriverNavigationBloc>()
+  //                 .add(const DriverNavigationEvent.startTrip()),
+  //         icon: isStartingTrip
+  //             ? const SizedBox(
+  //                 width: 20,
+  //                 height: 20,
+  //                 child: CircularProgressIndicator(
+  //                   strokeWidth: 2,
+  //                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+  //                 ),
+  //               )
+  //             : const Icon(Icons.navigation),
+  //         label: Text(
+  //             isStartingTrip ? 'Starting Navigation...' : 'Start Navigation'),
+  //         style: ElevatedButton.styleFrom(
+  //           padding: const EdgeInsets.symmetric(vertical: 12),
+  //           backgroundColor: Colors.green,
+  //           foregroundColor: Colors.white,
+  //         ),
+  //       ),
+  //     );
+  //   }
+  //
+  //   if (hasArrivedAtCurrentStop) {
+  //     return Row(
+  //       key: const ValueKey('arrived_buttons'),
+  //       children: [
+  //         Expanded(
+  //           child: OutlinedButton.icon(
+  //             onPressed: () => context
+  //                 .read<DriverNavigationBloc>()
+  //                 .add(const DriverNavigationEvent.showStudentDetails()),
+  //             icon: const Icon(Icons.people, size: 18),
+  //             label: const Text('Students'),
+  //           ),
+  //         ),
+  //         const SizedBox(width: 8),
+  //         Expanded(
+  //           child: ElevatedButton.icon(
+  //             onPressed: () => context
+  //                 .read<DriverNavigationBloc>()
+  //                 .add(DriverNavigationEvent.markStopAsCompleted(
+  //                   // Get current stop ID from context
+  //                   1, // Placeholder - should get actual stop ID
+  //                 )),
+  //             icon: const Icon(Icons.check, size: 18),
+  //             label: Text(isLastStop ? 'End Trip' : 'Complete'),
+  //             style: ElevatedButton.styleFrom(
+  //               backgroundColor: isLastStop ? Colors.red : Colors.green,
+  //               foregroundColor: Colors.white,
+  //             ),
+  //           ),
+  //         ),
+  //       ],
+  //     );
+  //   }
+  //
+  //   return Row(
+  //     key: const ValueKey('navigation_buttons'),
+  //     children: [
+  //       Expanded(
+  //         child: OutlinedButton.icon(
+  //           onPressed: () => context
+  //               .read<DriverNavigationBloc>()
+  //               .add(const DriverNavigationEvent.showStudentDetails()),
+  //           icon: const Icon(Icons.people, size: 18),
+  //           label: const Text('Students'),
+  //         ),
+  //       ),
+  //       const SizedBox(width: 8),
+  //       Expanded(
+  //         child: ElevatedButton.icon(
+  //           onPressed: () => context
+  //               .read<DriverNavigationBloc>()
+  //               .add(const DriverNavigationEvent.endTrip(true)),
+  //           icon: const Icon(Icons.stop, size: 18),
+  //           label: const Text('End Trip'),
+  //           style: ElevatedButton.styleFrom(
+  //             backgroundColor: Colors.red,
+  //             foregroundColor: Colors.white,
+  //           ),
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
-  Widget _buildDefaultInstructionCard(
-      Duration? timeToNextStop, double? distanceToNextStop, double? speedKmh) {
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 8,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.green,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.navigation,
-                color: Colors.white,
-                size: 32,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Continue to destination',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (distanceToNextStop != null && timeToNextStop != null)
-                    Text(
-                      '${_formatDistance(distanceToNextStop)} • ${_formatDuration(timeToNextStop)}',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (speedKmh != null)
-              Column(
-                children: [
-                  Text(
-                    '${speedKmh.round()}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text(
-                    'km/h',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  // IconData _getInstructionIcon(NavigationManeuver? maneuver) {
+  //   switch (maneuver) {
+  //     case NavigationManeuver.turnLeft:
+  //       return Icons.turn_left;
+  //     case NavigationManeuver.turnRight:
+  //       return Icons.turn_right;
+  //     case NavigationManeuver.uTurn:
+  //       return Icons.u_turn_left;
+  //     case NavigationManeuver.merge:
+  //       return Icons.merge;
+  //     case NavigationManeuver.exit:
+  //       return Icons.exit_to_app;
+  //     case NavigationManeuver.continue_:
+  //       return Icons.straight;
+  //     case NavigationManeuver.arrive:
+  //       return Icons.location_on;
+  //     case NavigationManeuver.goStraight:
+  //     default:
+  //       return Icons.straight;
+  //   }
+  // }
+  //
+  // String _formatDistance(double distanceInMeters) {
+  //   if (distanceInMeters < 1000) {
+  //     return '${distanceInMeters.round()} m';
+  //   } else {
+  //     return '${(distanceInMeters / 1000).toStringAsFixed(1)} km';
+  //   }
+  // }
+  //
+  // String _formatDuration(Duration duration) {
+  //   if (duration.inHours > 0) {
+  //     return '${duration.inHours}h ${duration.inMinutes.remainder(60)}m';
+  //   } else {
+  //     return '${duration.inMinutes}m';
+  //   }
+  // }
 
-  Widget _buildCompactNavigationPanel({
-    required RideDetail rideDetail,
-    required int currentStopIndex,
-    required List<RideStudent> studentsAtCurrentStop,
-    required bool isNavigationActive,
-    required bool hasArrivedAtCurrentStop,
-    required bool isStartingTrip,
-    double? speedKmh,
-    String? estimatedArrivalTime,
-  }) {
-    final currentStop = rideDetail.stops[currentStopIndex];
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Handle bar
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(top: 8),
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                // Current stop info
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: hasArrivedAtCurrentStop
-                            ? Colors.green
-                            : Colors.blue,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        hasArrivedAtCurrentStop
-                            ? Icons.location_on
-                            : Icons.directions,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            hasArrivedAtCurrentStop
-                                ? 'Arrived at Stop'
-                                : 'Next Stop',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            currentStop.name.isNotEmpty
-                                ? currentStop.name
-                                : 'Stop ${currentStopIndex + 1}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          Text(
-                            '${studentsAtCurrentStop.length} students',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      '${currentStopIndex + 1} of ${rideDetail.stops.length}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Action buttons with animation
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  switchInCurve: Curves.easeInOut,
-                  child: _buildCompactActionButtons(
-                    isNavigationActive: isNavigationActive,
-                    isStartingTrip: isStartingTrip,
-                    hasArrivedAtCurrentStop: hasArrivedAtCurrentStop,
-                    isLastStop: currentStopIndex >= rideDetail.stops.length - 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCompactActionButtons({
-    required bool isNavigationActive,
-    required bool isStartingTrip,
-    required bool hasArrivedAtCurrentStop,
-    required bool isLastStop,
-  }) {
-    if (!isNavigationActive) {
-      return SizedBox(
-        key: ValueKey('start_navigation_$isStartingTrip'),
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          onPressed: isStartingTrip
-              ? null
-              : () => context
-                  .read<DriverNavigationBloc>()
-                  .add(const DriverNavigationEvent.startTrip()),
-          icon: isStartingTrip
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                )
-              : const Icon(Icons.navigation),
-          label: Text(
-              isStartingTrip ? 'Starting Navigation...' : 'Start Navigation'),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            backgroundColor: Colors.green,
-            foregroundColor: Colors.white,
-          ),
-        ),
-      );
-    }
-
-    if (hasArrivedAtCurrentStop) {
-      return Row(
-        key: const ValueKey('arrived_buttons'),
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => context
-                  .read<DriverNavigationBloc>()
-                  .add(const DriverNavigationEvent.showStudentDetails()),
-              icon: const Icon(Icons.people, size: 18),
-              label: const Text('Students'),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: () => context
-                  .read<DriverNavigationBloc>()
-                  .add(DriverNavigationEvent.markStopAsCompleted(
-                    // Get current stop ID from context
-                    1, // Placeholder - should get actual stop ID
-                  )),
-              icon: const Icon(Icons.check, size: 18),
-              label: Text(isLastStop ? 'End Trip' : 'Complete'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isLastStop ? Colors.red : Colors.green,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return Row(
-      key: const ValueKey('navigation_buttons'),
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => context
-                .read<DriverNavigationBloc>()
-                .add(const DriverNavigationEvent.showStudentDetails()),
-            icon: const Icon(Icons.people, size: 18),
-            label: const Text('Students'),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: () => context
-                .read<DriverNavigationBloc>()
-                .add(const DriverNavigationEvent.endTrip(true)),
-            icon: const Icon(Icons.stop, size: 18),
-            label: const Text('End Trip'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  IconData _getInstructionIcon(NavigationManeuver? maneuver) {
-    switch (maneuver) {
-      case NavigationManeuver.turnLeft:
-        return Icons.turn_left;
-      case NavigationManeuver.turnRight:
-        return Icons.turn_right;
-      case NavigationManeuver.uTurn:
-        return Icons.u_turn_left;
-      case NavigationManeuver.merge:
-        return Icons.merge;
-      case NavigationManeuver.exit:
-        return Icons.exit_to_app;
-      case NavigationManeuver.continue_:
-        return Icons.straight;
-      case NavigationManeuver.arrive:
-        return Icons.location_on;
-      case NavigationManeuver.goStraight:
-      default:
-        return Icons.straight;
-    }
-  }
-
-  String _formatDistance(double distanceInMeters) {
-    if (distanceInMeters < 1000) {
-      return '${distanceInMeters.round()} m';
-    } else {
-      return '${(distanceInMeters / 1000).toStringAsFixed(1)} km';
-    }
-  }
-
-  String _formatDuration(Duration duration) {
-    if (duration.inHours > 0) {
-      return '${duration.inHours}h ${duration.inMinutes.remainder(60)}m';
-    } else {
-      return '${duration.inMinutes}m';
-    }
-  }
-
-  Future<gmaps.BitmapDescriptor> _createVehicleMarkerBitmap({
-    double heading = 0.0,
-    bool isMoving = false,
-    double speed = 0.0,
-    double? customSize,
-  }) async {
+  Future<gmaps.BitmapDescriptor> _createVehicleMarkerBitmap({ double heading = 0.0, bool isMoving = false, double speed = 0.0, double? customSize}) async {
     // Calculate size based on zoom level if not provided
     final markerSize = customSize ?? _calculateMarkerSize(_currentZoomLevel);
 
@@ -2298,22 +2139,22 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         .toImage(size.width.toInt(), size.height.toInt());
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
 
-    return gmaps.BitmapDescriptor.fromBytes(data!.buffer.asUint8List());
+    return gmaps.BitmapDescriptor.bytes(data!.buffer.asUint8List());
   }
 
-  /// Get dynamic marker color based on vehicle movement state
-  Color _getMarkerColor(bool isMoving, double speed) {
-    if (!isMoving || speed < 1.0) {
-      // Stationary - Blue
-      return const Color(0xFF2196F3); // Material Blue
-    } else if (speed < 10.0) {
-      // Slow movement - Green
-      return const Color(0xFF4CAF50); // Material Green
-    } else {
-      // Fast movement - Orange
-      return const Color(0xFFFF9800); // Material Orange
-    }
-  }
+  // /// Get dynamic marker color based on vehicle movement state
+  // Color _getMarkerColor(bool isMoving, double speed) {
+  //   if (!isMoving || speed < 1.0) {
+  //     // Stationary - Blue
+  //     return const Color(0xFF2196F3); // Material Blue
+  //   } else if (speed < 10.0) {
+  //     // Slow movement - Green
+  //     return const Color(0xFF4CAF50); // Material Green
+  //   } else {
+  //     // Fast movement - Orange
+  //     return const Color(0xFFFF9800); // Material Orange
+  //   }
+  // }
 
   @override
   void dispose() {

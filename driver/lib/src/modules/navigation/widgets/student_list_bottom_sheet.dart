@@ -61,20 +61,8 @@ class _StudentListBottomSheetState extends State<StudentListBottomSheet> {
         children: [
           // Header with stop information
           _buildHeader(allCurrentStudents.length, completedCount),
-          
           // Progress indicator
           _buildProgressIndicator(allCurrentStudents.length, completedCount),
-          // Handle bar
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(top: 12),
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
           // Header
           Padding(
             padding: const EdgeInsets.all(16),
@@ -222,7 +210,7 @@ class _StudentListBottomSheetState extends State<StudentListBottomSheet> {
                 ),
         ),
         title: Text(
-          '${student.firstName} ${student.lastName}',
+          student.firstName.isEmpty ? student.fullName : ("${student.firstName} ${student.lastName}"),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Column(
