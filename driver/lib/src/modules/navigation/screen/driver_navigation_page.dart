@@ -78,6 +78,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   double _currentZoomLevel = 15.0;
   double _lastZoomLevel = 15.0;
 
+  // Re-center functionality
+  bool _showRecenterButton = false;
+  VoidCallback? _recenterCallback;
+
   @override
   void initState() {
     super.initState();
@@ -92,6 +96,19 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       isMoving: false,
       speed: 0.0,
     );
+  }
+
+  void _recenterOnVehicle() {
+    try {
+      if (_recenterCallback != null) {
+        _recenterCallback!();
+        logD('🎯 Re-center triggered successfully from navigation page');
+      } else {
+        logE('🎯 Could not re-center - callback not available');
+      }
+    } catch (e) {
+      logE('🎯 Error triggering re-center: $e');
+    }
   }
 
   @override
@@ -267,76 +284,77 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     return Scaffold(
       body: Stack(
         children: [
-          // Shimmer background that mimics the map
-          Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
-            child: Container(
-              width: double.infinity,
-              height: double.infinity,
-              color: Colors.white,
+          // Use the same NavigationMapWidget but in loading mode
+          NavigationMapWidget(
+            currentLocation: null,
+            rideDetail: RideDetail(
+              id: 0,
+              route: Routes(),
+              driver: Driver(),
+              vehicle: Vehicle(),
+              stops: [],
+              students: [],
+              status: '',
             ),
+            polylinePoints: const [],
+            currentStopIndex: 0,
+            isNavigationActive: false,
+            isLoading: true,
           ),
-
+          
           // Loading overlay
           Container(
             width: double.infinity,
             height: double.infinity,
-            color: Colors.black26,
-            child: const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    'Initializing navigation...',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Shimmer UI elements
-          Positioned(
-            top: 60,
-            left: 16,
-            right: 16,
-            child: Shimmer.fromColors(
-              baseColor: Colors.grey[300]!,
-              highlightColor: Colors.grey[100]!,
+            color: Colors.black.withOpacity(0.3),
+            child: Center(
               child: Container(
-                height: 80,
+                padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-          ),
-
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Shimmer.fromColors(
-              baseColor: Colors.grey[300]!,
-              highlightColor: Colors.grey[100]!,
-              child: Container(
-                height: 120,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
+                child: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.navigation,
+                      color: Colors.blue,
+                      size: 48,
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'Preparing your route...',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Setting up navigation',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    SizedBox(height: 16),
+                    SizedBox(
+                      width: 200,
+                      child: LinearProgressIndicator(
+                        backgroundColor: Colors.grey,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -390,6 +408,16 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
                 _updateMarkersForZoomChange();
               }
             },
+            onRecenterNeeded: (showButton) {
+              setState(() {
+                _showRecenterButton = showButton;
+              });
+              logD('🎯 Re-center button visibility changed: $showButton');
+            },
+            onRecenterMethodAvailable: (recenterMethod) {
+              _recenterCallback = recenterMethod;
+              logD('🎯 Re-center method received from NavigationMapWidget');
+            },
           ),
 
           // Top navigation instruction card - clean and prominent
@@ -421,8 +449,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
               ),
             ),
 
-          // Clean map view without clutter
-
           // Compact bottom control panel
           Positioned(
             bottom: 0,
@@ -448,6 +474,19 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (_showRecenterButton)
+                    FloatingActionButton(
+                      onPressed: () {
+                        logD('🎯 Re-center FAB pressed from navigation page!');
+                        _recenterOnVehicle();
+                      },
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                      child: const Icon(Icons.my_location),
+                      tooltip: 'Re-center on vehicle',
+                      heroTag: "recenter",
+                    ),
+                  if (_showRecenterButton) const SizedBox(height: 8),
                   // Close/Exit button
                   FloatingActionButton(
                     onPressed: () => NavigationDialogs.showExitConfirmationDialog(context),
