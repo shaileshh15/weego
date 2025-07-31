@@ -108,7 +108,7 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
       _dio.options.baseUrl = 'https://routes.googleapis.com';
       // Use a server-side API key for Routes API (no Android restrictions)
       _dio.options.headers['X-Goog-Api-Key'] = GoogleConstant.googleRoutesApiKey;
-      _dio.options.headers['X-Goog-FieldMask'] = 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs.steps.polyline.encodedPolyline,routes.legs.steps.startLocation,routes.legs.steps.endLocation,routes.legs.steps.navigationInstruction.instructions,routes.legs.steps.navigationInstruction.maneuver,routes.legs.steps.distanceMeters,routes.legs.steps.staticDuration';
+      _dio.options.headers['X-Goog-FieldMask'] = 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs.steps.polyline.encodedPolyline,routes.legs.steps.startLocation,routes.legs.steps.endLocation,routes.legs.steps.navigationInstruction.instructions,routes.legs.steps.navigationInstruction.maneuver,routes.legs.steps.distanceMeters,routes.legs.steps.staticDuration,routes.legs.localizedValues,routes.optimizedIntermediateWaypointIndex';
 
       logD('🚀 Calling Google Routes API: POST https://routes.googleapis.com/directions/v2:computeRoutes');
       logD('📋 Request body: origin=${origin.latitude},${origin.longitude} destination=${destination.latitude},${destination.longitude}');
@@ -204,10 +204,11 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
       logD('✅ Collected ${polylinePoints.length} points from individual steps');
     }
 
-    // Extract all steps from all legs
+    // Extract all steps from all legs with cumulative distance tracking
     final allSteps = <NavigationDirection>[];
     double totalDistanceMeters = 0;
     int totalDurationSeconds = 0;
+    double cumulativeDistance = 0.0; // Track cumulative distance for route-based positioning
 
     // Get total distance and duration from route level
     if (route['distanceMeters'] != null) {
@@ -250,9 +251,10 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
         final startLocation = step['startLocation']?['latLng'];
         final endLocation = step['endLocation']?['latLng'];
         
+        // Create enhanced NavigationDirection with cumulative distance for route-based positioning
         allSteps.add(NavigationDirection(
           instruction: instruction,
-          distance: stepDistance,
+          distance: cumulativeDistance, // Use cumulative distance instead of step distance
           duration: stepDuration,
           maneuver: _convertManeuverFromRoutes(maneuver),
           startLocation: startLocation != null 
@@ -268,6 +270,9 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
                 )
               : polylinePoints.isNotEmpty ? polylinePoints.last : NavigationLocation(lat: 0, lng: 0),
         ));
+        
+        // Update cumulative distance for next instruction
+        cumulativeDistance += stepDistance;
       }
     }
 
@@ -343,6 +348,8 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
     Location destination,
     List<Location> waypoints,
   ) {
+    logD('🔄 Generating enhanced fallback route with ${waypoints.length} waypoints');
+    
     final allPoints = [origin, ...waypoints, destination];
     final polylinePoints = <NavigationLocation>[];
 
@@ -350,13 +357,23 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
     for (int i = 0; i < allPoints.length - 1; i++) {
       final start = allPoints[i];
       final end = allPoints[i + 1];
+      
+      final segmentDistance = _calculateDistanceBetweenPoints(
+        start.latitude, start.longitude,
+        end.latitude, end.longitude,
+      );
+      
+      logD('📏 Segment $i: ${segmentDistance.toStringAsFixed(1)}m from ${start.latitude.toStringAsFixed(4)},${start.longitude.toStringAsFixed(4)} to ${end.latitude.toStringAsFixed(4)},${end.longitude.toStringAsFixed(4)}');
 
       // Add start point
       polylinePoints.add(NavigationLocation(lat: start.latitude, lng: start.longitude));
 
-      // Generate intermediate points for more realistic routing
-      final intermediatePoints = _generateIntermediatePoints(start, end, 5);
+      // Generate more intermediate points for longer segments to prevent straight lines
+      final intermediateCount = _calculateOptimalIntermediatePointCount(segmentDistance);
+      final intermediatePoints = _generateIntermediatePoints(start, end, intermediateCount);
       polylinePoints.addAll(intermediatePoints);
+      
+      logD('   Added ${intermediatePoints.length} intermediate points for segment $i');
     }
 
     // Add final destination
@@ -369,28 +386,73 @@ class GoogleMapsDataSourceImpl with LogMixin implements GoogleMapsDataSource {
     final totalDuration = _estimateDuration(totalDistance);
     final directions = _generateEnhancedDirections(allPoints);
 
+    logD('✅ Enhanced fallback route generated: ${polylinePoints.length} points, ${totalDistance.toStringAsFixed(1)}m, ${totalDuration}s');
+
     return NavigationRoute(
       steps: directions,
       polylinePoints: polylinePoints,
       totalDistance: totalDistance,
       totalDuration: totalDuration,
-      summary: 'Enhanced fallback route (${waypoints.length} stops)',
+      summary: 'Enhanced fallback route (${waypoints.length} stops, ${polylinePoints.length} points)',
     );
+  }
+  
+  /// Calculate optimal number of intermediate points based on distance
+  int _calculateOptimalIntermediatePointCount(double distanceMeters) {
+    if (distanceMeters < 200) return 2;
+    if (distanceMeters < 500) return 3;
+    if (distanceMeters < 1000) return 5;
+    if (distanceMeters < 2000) return 8;
+    if (distanceMeters < 5000) return 12;
+    return 15; // For very long segments
   }
 
   List<NavigationLocation> _generateIntermediatePoints(Location start, Location end, int count) {
     final points = <NavigationLocation>[];
+    
+    if (count <= 0) return points;
+    
+    final distance = _calculateDistanceBetweenPoints(
+      start.latitude, start.longitude,
+      end.latitude, end.longitude,
+    );
+    
+    final bearing = _calculateBearing(
+      start.latitude, start.longitude,
+      end.latitude, end.longitude,
+    );
 
-    for (int i = 1; i < count; i++) {
-      final fraction = i / count;
+    for (int i = 1; i <= count; i++) {
+      final fraction = i / (count + 1);
+      
+      // Basic linear interpolation
       final lat = start.latitude + (end.latitude - start.latitude) * fraction;
       final lng = start.longitude + (end.longitude - start.longitude) * fraction;
 
-      // Add slight curve to make it look more like a real road
-      final offset = math.sin(fraction * math.pi) * 0.001; // Small offset for curve
+      // Add realistic curve variation based on distance and segment
+      double curveOffset = 0.0;
+      
+      // For longer distances, add more curve variation
+      if (distance > 500) {
+        // Create a sine wave curve with multiple peaks
+        curveOffset = math.sin(fraction * math.pi * 2) * 0.002; // 2 curves per segment
+        
+        // Add smaller random variations for realism
+        final randomOffset = (math.sin(fraction * 13.7) * 0.0005); // High frequency variation
+        curveOffset += randomOffset;
+      } else {
+        // For shorter distances, use gentler curves
+        curveOffset = math.sin(fraction * math.pi) * 0.001;
+      }
+      
+      // Apply curve perpendicular to the main bearing
+      final perpBearing = (bearing + 90) * (math.pi / 180);
+      final latOffset = curveOffset * math.cos(perpBearing);
+      final lngOffset = curveOffset * math.sin(perpBearing);
+      
       points.add(NavigationLocation(
-        lat: lat + offset,
-        lng: lng + offset,
+        lat: lat + latOffset,
+        lng: lng + lngOffset,
       ));
     }
 

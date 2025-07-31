@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:injectable/injectable.dart';
 
 import '../modules/navigation/navigation.dart';
+import '../modules/navigation/screen/driver_navigation_page_clean.dart';
 import 'middleware/first_route_guard.dart';
 import 'middleware/route_guard.dart';
 import 'package:driver/src/app_pages.dart';
@@ -108,6 +109,10 @@ class AppRootRouter extends RootStackRouter {
     AutoRoute(
       path: '/navigation',
       page: DriverNavigationRoute.page,
+    ),
+    AutoRoute(
+      path: '/progressive-navigation',
+      page: ProgressiveNavigationRoute.page,
     ),
     AutoRoute(
       path: '/maps-test',

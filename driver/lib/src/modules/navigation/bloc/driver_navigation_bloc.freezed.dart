@@ -1106,10 +1106,7 @@ class Loaded implements DriverNavigationState {
       this.showEndTripConfirmation = false,
       this.navigationMode = NavigationMode.standard,
       this.currentInstruction,
-      this.nextStopName,
       this.rerouteReason,
-      this.studentsToPickup,
-      this.studentsToDropoff,
       this.speedKmh,
       this.estimatedArrivalTime})
       : _studentsAtCurrentStop = studentsAtCurrentStop,
@@ -1173,10 +1170,7 @@ class Loaded implements DriverNavigationState {
   @JsonKey()
   final NavigationMode navigationMode;
   final NavigationInstruction? currentInstruction;
-  final String? nextStopName;
   final String? rerouteReason;
-  final int? studentsToPickup;
-  final int? studentsToDropoff;
   final double? speedKmh;
   final String? estimatedArrivalTime;
 
@@ -1232,14 +1226,8 @@ class Loaded implements DriverNavigationState {
                 other.navigationMode == navigationMode) &&
             (identical(other.currentInstruction, currentInstruction) ||
                 other.currentInstruction == currentInstruction) &&
-            (identical(other.nextStopName, nextStopName) ||
-                other.nextStopName == nextStopName) &&
             (identical(other.rerouteReason, rerouteReason) ||
                 other.rerouteReason == rerouteReason) &&
-            (identical(other.studentsToPickup, studentsToPickup) ||
-                other.studentsToPickup == studentsToPickup) &&
-            (identical(other.studentsToDropoff, studentsToDropoff) ||
-                other.studentsToDropoff == studentsToDropoff) &&
             (identical(other.speedKmh, speedKmh) ||
                 other.speedKmh == speedKmh) &&
             (identical(other.estimatedArrivalTime, estimatedArrivalTime) ||
@@ -1268,17 +1256,14 @@ class Loaded implements DriverNavigationState {
         showEndTripConfirmation,
         navigationMode,
         currentInstruction,
-        nextStopName,
         rerouteReason,
-        studentsToPickup,
-        studentsToDropoff,
         speedKmh,
         estimatedArrivalTime
       ]);
 
   @override
   String toString() {
-    return 'DriverNavigationState.loaded(rideDetail: $rideDetail, currentLocation: $currentLocation, currentStopIndex: $currentStopIndex, studentsAtCurrentStop: $studentsAtCurrentStop, polylinePoints: $polylinePoints, navigationInstructions: $navigationInstructions, timeToNextStop: $timeToNextStop, distanceToNextStop: $distanceToNextStop, isNavigationActive: $isNavigationActive, isStartingTrip: $isStartingTrip, hasArrivedAtCurrentStop: $hasArrivedAtCurrentStop, showStudentDetails: $showStudentDetails, completedStopIds: $completedStopIds, isPaused: $isPaused, isOffRoute: $isOffRoute, isRerouting: $isRerouting, showEndTripConfirmation: $showEndTripConfirmation, navigationMode: $navigationMode, currentInstruction: $currentInstruction, nextStopName: $nextStopName, rerouteReason: $rerouteReason, studentsToPickup: $studentsToPickup, studentsToDropoff: $studentsToDropoff, speedKmh: $speedKmh, estimatedArrivalTime: $estimatedArrivalTime)';
+    return 'DriverNavigationState.loaded(rideDetail: $rideDetail, currentLocation: $currentLocation, currentStopIndex: $currentStopIndex, studentsAtCurrentStop: $studentsAtCurrentStop, polylinePoints: $polylinePoints, navigationInstructions: $navigationInstructions, timeToNextStop: $timeToNextStop, distanceToNextStop: $distanceToNextStop, isNavigationActive: $isNavigationActive, isStartingTrip: $isStartingTrip, hasArrivedAtCurrentStop: $hasArrivedAtCurrentStop, showStudentDetails: $showStudentDetails, completedStopIds: $completedStopIds, isPaused: $isPaused, isOffRoute: $isOffRoute, isRerouting: $isRerouting, showEndTripConfirmation: $showEndTripConfirmation, navigationMode: $navigationMode, currentInstruction: $currentInstruction, rerouteReason: $rerouteReason, speedKmh: $speedKmh, estimatedArrivalTime: $estimatedArrivalTime)';
   }
 }
 
@@ -1308,10 +1293,7 @@ abstract mixin class $LoadedCopyWith<$Res>
       bool showEndTripConfirmation,
       NavigationMode navigationMode,
       NavigationInstruction? currentInstruction,
-      String? nextStopName,
       String? rerouteReason,
-      int? studentsToPickup,
-      int? studentsToDropoff,
       double? speedKmh,
       String? estimatedArrivalTime});
 
@@ -1350,10 +1332,7 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
     Object? showEndTripConfirmation = null,
     Object? navigationMode = null,
     Object? currentInstruction = freezed,
-    Object? nextStopName = freezed,
     Object? rerouteReason = freezed,
-    Object? studentsToPickup = freezed,
-    Object? studentsToDropoff = freezed,
     Object? speedKmh = freezed,
     Object? estimatedArrivalTime = freezed,
   }) {
@@ -1434,22 +1413,10 @@ class _$LoadedCopyWithImpl<$Res> implements $LoadedCopyWith<$Res> {
           ? _self.currentInstruction
           : currentInstruction // ignore: cast_nullable_to_non_nullable
               as NavigationInstruction?,
-      nextStopName: freezed == nextStopName
-          ? _self.nextStopName
-          : nextStopName // ignore: cast_nullable_to_non_nullable
-              as String?,
       rerouteReason: freezed == rerouteReason
           ? _self.rerouteReason
           : rerouteReason // ignore: cast_nullable_to_non_nullable
               as String?,
-      studentsToPickup: freezed == studentsToPickup
-          ? _self.studentsToPickup
-          : studentsToPickup // ignore: cast_nullable_to_non_nullable
-              as int?,
-      studentsToDropoff: freezed == studentsToDropoff
-          ? _self.studentsToDropoff
-          : studentsToDropoff // ignore: cast_nullable_to_non_nullable
-              as int?,
       speedKmh: freezed == speedKmh
           ? _self.speedKmh
           : speedKmh // ignore: cast_nullable_to_non_nullable
@@ -1559,242 +1526,6 @@ class _$ErrorCopyWithImpl<$Res> implements $ErrorCopyWith<$Res> {
           ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
-    ));
-  }
-}
-
-/// @nodoc
-mixin _$NavigationInstruction {
-  String get instruction;
-  String get direction;
-  double get distanceInMeters;
-  Duration get timeToInstruction;
-  String? get iconUrl;
-  NavigationManeuver? get maneuver;
-
-  /// Create a copy of NavigationInstruction
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $NavigationInstructionCopyWith<NavigationInstruction> get copyWith =>
-      _$NavigationInstructionCopyWithImpl<NavigationInstruction>(
-          this as NavigationInstruction, _$identity);
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is NavigationInstruction &&
-            (identical(other.instruction, instruction) ||
-                other.instruction == instruction) &&
-            (identical(other.direction, direction) ||
-                other.direction == direction) &&
-            (identical(other.distanceInMeters, distanceInMeters) ||
-                other.distanceInMeters == distanceInMeters) &&
-            (identical(other.timeToInstruction, timeToInstruction) ||
-                other.timeToInstruction == timeToInstruction) &&
-            (identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl) &&
-            (identical(other.maneuver, maneuver) ||
-                other.maneuver == maneuver));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, instruction, direction,
-      distanceInMeters, timeToInstruction, iconUrl, maneuver);
-
-  @override
-  String toString() {
-    return 'NavigationInstruction(instruction: $instruction, direction: $direction, distanceInMeters: $distanceInMeters, timeToInstruction: $timeToInstruction, iconUrl: $iconUrl, maneuver: $maneuver)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $NavigationInstructionCopyWith<$Res> {
-  factory $NavigationInstructionCopyWith(NavigationInstruction value,
-          $Res Function(NavigationInstruction) _then) =
-      _$NavigationInstructionCopyWithImpl;
-  @useResult
-  $Res call(
-      {String instruction,
-      String direction,
-      double distanceInMeters,
-      Duration timeToInstruction,
-      String? iconUrl,
-      NavigationManeuver? maneuver});
-}
-
-/// @nodoc
-class _$NavigationInstructionCopyWithImpl<$Res>
-    implements $NavigationInstructionCopyWith<$Res> {
-  _$NavigationInstructionCopyWithImpl(this._self, this._then);
-
-  final NavigationInstruction _self;
-  final $Res Function(NavigationInstruction) _then;
-
-  /// Create a copy of NavigationInstruction
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? instruction = null,
-    Object? direction = null,
-    Object? distanceInMeters = null,
-    Object? timeToInstruction = null,
-    Object? iconUrl = freezed,
-    Object? maneuver = freezed,
-  }) {
-    return _then(_self.copyWith(
-      instruction: null == instruction
-          ? _self.instruction
-          : instruction // ignore: cast_nullable_to_non_nullable
-              as String,
-      direction: null == direction
-          ? _self.direction
-          : direction // ignore: cast_nullable_to_non_nullable
-              as String,
-      distanceInMeters: null == distanceInMeters
-          ? _self.distanceInMeters
-          : distanceInMeters // ignore: cast_nullable_to_non_nullable
-              as double,
-      timeToInstruction: null == timeToInstruction
-          ? _self.timeToInstruction
-          : timeToInstruction // ignore: cast_nullable_to_non_nullable
-              as Duration,
-      iconUrl: freezed == iconUrl
-          ? _self.iconUrl
-          : iconUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      maneuver: freezed == maneuver
-          ? _self.maneuver
-          : maneuver // ignore: cast_nullable_to_non_nullable
-              as NavigationManeuver?,
-    ));
-  }
-}
-
-/// @nodoc
-
-class _NavigationInstruction implements NavigationInstruction {
-  const _NavigationInstruction(
-      {required this.instruction,
-      required this.direction,
-      required this.distanceInMeters,
-      required this.timeToInstruction,
-      this.iconUrl,
-      this.maneuver});
-
-  @override
-  final String instruction;
-  @override
-  final String direction;
-  @override
-  final double distanceInMeters;
-  @override
-  final Duration timeToInstruction;
-  @override
-  final String? iconUrl;
-  @override
-  final NavigationManeuver? maneuver;
-
-  /// Create a copy of NavigationInstruction
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  _$NavigationInstructionCopyWith<_NavigationInstruction> get copyWith =>
-      __$NavigationInstructionCopyWithImpl<_NavigationInstruction>(
-          this, _$identity);
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _NavigationInstruction &&
-            (identical(other.instruction, instruction) ||
-                other.instruction == instruction) &&
-            (identical(other.direction, direction) ||
-                other.direction == direction) &&
-            (identical(other.distanceInMeters, distanceInMeters) ||
-                other.distanceInMeters == distanceInMeters) &&
-            (identical(other.timeToInstruction, timeToInstruction) ||
-                other.timeToInstruction == timeToInstruction) &&
-            (identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl) &&
-            (identical(other.maneuver, maneuver) ||
-                other.maneuver == maneuver));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, instruction, direction,
-      distanceInMeters, timeToInstruction, iconUrl, maneuver);
-
-  @override
-  String toString() {
-    return 'NavigationInstruction(instruction: $instruction, direction: $direction, distanceInMeters: $distanceInMeters, timeToInstruction: $timeToInstruction, iconUrl: $iconUrl, maneuver: $maneuver)';
-  }
-}
-
-/// @nodoc
-abstract mixin class _$NavigationInstructionCopyWith<$Res>
-    implements $NavigationInstructionCopyWith<$Res> {
-  factory _$NavigationInstructionCopyWith(_NavigationInstruction value,
-          $Res Function(_NavigationInstruction) _then) =
-      __$NavigationInstructionCopyWithImpl;
-  @override
-  @useResult
-  $Res call(
-      {String instruction,
-      String direction,
-      double distanceInMeters,
-      Duration timeToInstruction,
-      String? iconUrl,
-      NavigationManeuver? maneuver});
-}
-
-/// @nodoc
-class __$NavigationInstructionCopyWithImpl<$Res>
-    implements _$NavigationInstructionCopyWith<$Res> {
-  __$NavigationInstructionCopyWithImpl(this._self, this._then);
-
-  final _NavigationInstruction _self;
-  final $Res Function(_NavigationInstruction) _then;
-
-  /// Create a copy of NavigationInstruction
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $Res call({
-    Object? instruction = null,
-    Object? direction = null,
-    Object? distanceInMeters = null,
-    Object? timeToInstruction = null,
-    Object? iconUrl = freezed,
-    Object? maneuver = freezed,
-  }) {
-    return _then(_NavigationInstruction(
-      instruction: null == instruction
-          ? _self.instruction
-          : instruction // ignore: cast_nullable_to_non_nullable
-              as String,
-      direction: null == direction
-          ? _self.direction
-          : direction // ignore: cast_nullable_to_non_nullable
-              as String,
-      distanceInMeters: null == distanceInMeters
-          ? _self.distanceInMeters
-          : distanceInMeters // ignore: cast_nullable_to_non_nullable
-              as double,
-      timeToInstruction: null == timeToInstruction
-          ? _self.timeToInstruction
-          : timeToInstruction // ignore: cast_nullable_to_non_nullable
-              as Duration,
-      iconUrl: freezed == iconUrl
-          ? _self.iconUrl
-          : iconUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      maneuver: freezed == maneuver
-          ? _self.maneuver
-          : maneuver // ignore: cast_nullable_to_non_nullable
-              as NavigationManeuver?,
     ));
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:domain/domain.dart';
 import '../bloc/driver_navigation_bloc.dart';
+import '../model/navigation_instruction.dart';
 
 class NavigationInstructionCard extends StatelessWidget {
   const NavigationInstructionCard({

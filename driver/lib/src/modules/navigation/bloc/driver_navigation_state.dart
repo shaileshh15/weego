@@ -26,10 +26,7 @@ sealed class DriverNavigationState with _$DriverNavigationState {
     @Default(false) bool showEndTripConfirmation,
     @Default(NavigationMode.standard) NavigationMode navigationMode,
     NavigationInstruction? currentInstruction,
-    String? nextStopName,
     String? rerouteReason,
-    int? studentsToPickup,
-    int? studentsToDropoff,
     double? speedKmh,
     String? estimatedArrivalTime,
   }) = Loaded;
@@ -37,29 +34,4 @@ sealed class DriverNavigationState with _$DriverNavigationState {
   const factory DriverNavigationState.error(String message) = Error;
 }
 
-@freezed
-sealed class NavigationInstruction with _$NavigationInstruction {
-  const factory NavigationInstruction({
-    required String instruction,
-    required String direction,
-    required double distanceInMeters,
-    required Duration timeToInstruction,
-    String? iconUrl,
-    NavigationManeuver? maneuver,
-  }) = _NavigationInstruction;
-}
 
-enum NavigationMode {
-  standard,
-  navigation,
-  arrival,
-  overview,
-}
-
-enum TripState {
-  notStarted,
-  active,
-  paused,
-  completed,
-  cancelled,
-}

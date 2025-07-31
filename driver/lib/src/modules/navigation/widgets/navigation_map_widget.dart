@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:domain/domain.dart';
 import 'package:shared/shared.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:collection/collection.dart';
 
 class NavigationMapWidget extends StatefulWidget {
   const NavigationMapWidget({
@@ -15,6 +17,7 @@ class NavigationMapWidget extends StatefulWidget {
     required this.polylinePoints,
     required this.currentStopIndex,
     required this.isNavigationActive,
+    this.completedStopIds = const [],
     this.onMapCreated,
     this.onCameraMove,
     this.onCameraIdle,
@@ -28,6 +31,7 @@ class NavigationMapWidget extends StatefulWidget {
   final List<gmaps.LatLng> polylinePoints;
   final int currentStopIndex;
   final bool isNavigationActive;
+  final List<int> completedStopIds;
   final Function(gmaps.GoogleMapController)? onMapCreated;
   final Function(gmaps.CameraPosition)? onCameraMove;
   final VoidCallback? onCameraIdle;
@@ -91,21 +95,16 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
   Future<void> _safeCameraAnimation(String operation, Future<void> Function() animation, {bool force = false}) async {
     // Check if widget is still mounted before proceeding
     if (!mounted) {
-      logD('📷 ❌ $operation BLOCKED - widget not mounted');
       return;
     }
     
     if (_mapController == null) {
-      logD('📷 ❌ $operation BLOCKED - no map controller');
       return;
     }
     
     if (!force && _isUserControllingCamera) {
-      logD('📷 ❌ $operation BLOCKED - user is controlling camera');
       return;
     }
-    
-    logD('📷 🤖 AUTOMATIC $operation${force ? ' (FORCED)' : ''}');
     
     // Check mounted again before setState
     if (mounted) {
@@ -116,9 +115,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     
     try {
       await animation();
-      if (mounted) {
-        logD('📷 ✅ AUTOMATIC $operation completed');
-      }
     } catch (e) {
       if (mounted) {
         logE('📷 ❌ Error in $operation: $e');
@@ -151,25 +147,30 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     if (oldWidget.isNavigationActive != widget.isNavigationActive) {
       if (widget.isNavigationActive && widget.currentLocation != null && !_isUserControllingCamera) {
         // Navigation just started - zoom to vehicle (only if user isn't controlling)
-        logD('🗺️ Navigation started - switching to vehicle view');
         _zoomToVehicle();
       } else if (!widget.isNavigationActive) {
         // Navigation stopped - show entire route
-        logD('🗺️ Navigation stopped - switching to route overview');
         _fitMapToRoute();
       }
     }
     
-    logD('🔄 didUpdateWidget - Stop changed: ${oldWidget.currentStopIndex != widget.currentStopIndex}, Polyline changed: ${oldWidget.polylinePoints != widget.polylinePoints}');
+    // Handle polyline updates when route OR completion status changes
+    final completedStopIdsChanged = !const ListEquality().equals(oldWidget.completedStopIds, widget.completedStopIds);
     
+    if (oldWidget.polylinePoints != widget.polylinePoints || completedStopIdsChanged) {
+      _updatePolylines();
+    }
+
+    // Handle stop marker updates only when current stop changes
+    if (oldWidget.currentStopIndex != widget.currentStopIndex) {
+      _updateStopMarkersOnly();
+    }
+
     // Always call _updateMapData - it will handle location change detection internally
     if (oldWidget.currentLocation != widget.currentLocation ||
         oldWidget.currentStopIndex != widget.currentStopIndex ||
         oldWidget.polylinePoints != widget.polylinePoints) {
-      logD('📱 Calling _updateMapData due to widget changes');
       _updateMapData();
-    } else {
-      logD('🚫 Skipping _updateMapData - no widget changes detected');
     }
   }
 
@@ -246,25 +247,25 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
               onMapCreated: (gmaps.GoogleMapController controller) {
       _mapController = controller;
       widget.onMapCreated?.call(controller);
-      logD('🗺️ Google Map created');
 
       // Get current location in parallel to improve initial positioning
       _getCurrentLocationAndUpdateCamera();
+
+      // Initialize polylines and stop markers on map creation
+      _updatePolylines();
+      _updateStopMarkersOnly();
 
       // Set initial view based on navigation state
       if (widget.isNavigationActive) {
         // If navigation is active, zoom to vehicle (only if user isn't controlling)
         if (widget.currentLocation != null && !_isUserControllingCamera) {
-          logD('🗺️ Map created during active navigation - zooming to vehicle');
           _updateMapData();
           _zoomToVehicle();
         } else if (widget.currentLocation != null) {
-          logD('🗺️ Map created during active navigation - user controlling camera, skipping zoom');
           _updateMapData();
         }
       } else {
         // If navigation not started, show entire route
-        logD('🗺️ Map created before navigation - showing entire route');
         _updateMapData();
         // Wait a moment for markers to be added before fitting bounds
         Future.delayed(const Duration(milliseconds: 500), () {
@@ -324,35 +325,26 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
   }
 
   void _updateMapData() {
-    logD('📍 Updating map data with location: ${widget.currentLocation?.latitude}, ${widget.currentLocation?.longitude}');
-    logD('🎮 Navigation state - isLoading: ${widget.isLoading}, isNavigationActive: ${widget.isNavigationActive}');
+    // Reduced logging for performance
+    if (widget.currentLocation != null && DateTime.now().second % 10 == 0) { // Log every 10 seconds
+      logD('📍 Map update: ${widget.currentLocation!.latitude.toStringAsFixed(4)}, ${widget.currentLocation!.longitude.toStringAsFixed(4)}');
+    }
 
-    // Check if location has changed significantly enough to warrant marker update
-    final shouldUpdateMarkers = _hasLocationSignificantlyChanged(
+    // Check if location has changed significantly enough to warrant vehicle marker update
+    final shouldUpdateVehicleMarker = _hasLocationSignificantlyChanged(
       _lastProcessedLocation, 
       widget.currentLocation
     );
 
-    logD('📍 Marker update check - shouldUpdateMarkers: $shouldUpdateMarkers, _markersNeedUpdate: $_markersNeedUpdate');
-    if (shouldUpdateMarkers && widget.currentLocation != null) {
-      final distance = _lastProcessedLocation != null 
-        ? Geolocator.distanceBetween(
-            _lastProcessedLocation!.latitude,
-            _lastProcessedLocation!.longitude,
-            widget.currentLocation!.latitude,
-            widget.currentLocation!.longitude,
-          )
-        : 0.0;
-      logD('   Location moved: ${distance.toStringAsFixed(1)}m (threshold: ${_locationUpdateThresholdMeters}m)');
-    }
-
-    if (shouldUpdateMarkers || _markersNeedUpdate) {
-      _updateMarkersOptimized();
+    // Update vehicle marker only when location changes significantly
+    if (shouldUpdateVehicleMarker && widget.currentLocation != null) {
+      _updateVehicleMarkerOnly();
       _lastProcessedLocation = widget.currentLocation;
-      _markersNeedUpdate = false;
     }
 
-    _updatePolylines();
+    // Stop markers are updated separately when stops actually change (handled in didUpdateWidget)
+
+    // Polylines are updated only when they change (handled in didUpdateWidget)
   }
 
   void _updateMarkersOptimized() async {
@@ -363,7 +355,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     
     _isUpdatingMarkers = true;
     try {
-      logD('🎯 Starting marker update. Current markers: ${_markers.length}');
+      // Marker update started
       final newStopMarkers = <gmaps.Marker>{};
 
     // Add stop markers
@@ -419,11 +411,87 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       _markers.addAll(newStopMarkers);
       logD('🏁 Stop markers updated. New stop markers: ${newStopMarkers.length}, Total markers: ${_markers.length}');
 
-      // Add vehicle marker if current location is available
+      // Add vehicle marker - controlled by NavigationMapWidget for display
       if (widget.currentLocation != null) {
-        logD('🚗 Adding vehicle marker at: ${widget.currentLocation!.latitude}, ${widget.currentLocation!.longitude}');
+        // Adding vehicle marker
         await _addVehicleMarkerOptimized(widget.currentLocation!);
       }
+      if (mounted) {
+        setState(() {});
+      }
+    } finally {
+      _isUpdatingMarkers = false;
+    }
+  }
+
+  /// Update only vehicle marker when location changes
+  void _updateVehicleMarkerOnly() async {
+    if (widget.currentLocation != null) {
+      // Adding vehicle marker
+      await _addVehicleMarkerOptimized(widget.currentLocation!);
+      if (mounted) {
+        setState(() {});
+      }
+    }
+  }
+
+  /// Update only stop markers when current stop changes
+  void _updateStopMarkersOnly() async {
+    if (_isUpdatingMarkers) return;
+    
+    _isUpdatingMarkers = true;
+    try {
+      final newStopMarkers = <gmaps.Marker>{};
+
+      // Add stop markers
+      for (int i = 0; i < widget.rideDetail.stops.length; i++) {
+        final stop = widget.rideDetail.stops[i];
+        final isCurrentStop = i == widget.currentStopIndex;
+        final isCompleted = i < widget.currentStopIndex;
+
+        final stopMarkerId = 'stop_$i';
+        final existingMarker = _markers.where((m) => m.markerId.value == stopMarkerId).firstOrNull;
+
+        bool needsUpdate = existingMarker == null;
+        if (existingMarker != null) {
+          needsUpdate = _needsStopMarkerUpdate(existingMarker, isCurrentStop, isCompleted);
+        }
+
+        if (needsUpdate) {
+          final currentState = '${isCurrentStop ? 'current' : ''}${isCompleted ? 'completed' : 'pending'}';
+          _markerStates[stopMarkerId] = currentState;
+
+          newStopMarkers.add(
+            gmaps.Marker(
+              markerId: gmaps.MarkerId(stopMarkerId),
+              position: gmaps.LatLng(stop.latitude, stop.longitude),
+              icon: isCurrentStop
+                  ? await createStopMarkerBitmap('${i + 1}', Colors.blue, size: 40)
+                  : isCompleted
+                      ? await createStopMarkerBitmap('${i + 1}', Colors.green, size: 40)
+                      : await createStopMarkerBitmap('${i + 1}', Colors.red, size: 40),
+              infoWindow: gmaps.InfoWindow(
+                title: stop.name.isNotEmpty ? stop.name : 'Stop ${i + 1}',
+                snippet: isCurrentStop 
+                    ? '${stop.studentsCount} students - Current Stop'
+                    : isCompleted 
+                        ? '${stop.studentsCount} students - Completed'
+                        : '${stop.studentsCount} students - Pending',
+              ),
+            ),
+          );
+        } else {
+          if (existingMarker != null) {
+            newStopMarkers.add(existingMarker);
+          }
+        }
+      }
+
+      // Remove old stop markers and add new ones
+      final removedCount = _markers.where((marker) => marker.markerId.value.startsWith('stop_')).length;
+      _markers.removeWhere((marker) => marker.markerId.value.startsWith('stop_'));
+      _markers.addAll(newStopMarkers);
+
       if (mounted) {
         setState(() {});
       }
@@ -436,7 +504,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     _polylines.clear();
 
     if (widget.polylinePoints.isNotEmpty) {
-      _drawProgressiveRoute(widget.polylinePoints);
+      _drawColorProgressiveRoute(widget.polylinePoints);
     }
 
     if (mounted) {
@@ -444,7 +512,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     }
   }
 
-  void _drawProgressiveRoute(List<gmaps.LatLng> polylinePoints) {
+  void _drawColorProgressiveRoute(List<gmaps.LatLng> polylinePoints) {
     final stops = widget.rideDetail.stops;
     final currentStopIndex = widget.currentStopIndex;
 
@@ -473,27 +541,27 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       int width;
       List<gmaps.PatternItem> patterns = [];
 
-      if (i < currentStopIndex) {
-        polylineColor = Colors.grey;
-        opacity = 0.4;
-        width = 4;
-        patterns = [
-          gmaps.PatternItem.dash(10),
-          gmaps.PatternItem.gap(5),
-        ];
+      // Color-based progress using completed stop IDs
+      final isCompleted = i < stops.length && widget.completedStopIds.contains(stops[i].id);
+      
+      if (isCompleted) {
+        // Completed segments - GREEN
+        polylineColor = Colors.green;
+        opacity = 0.8;
+        width = 6;
+        patterns = [];
       } else if (i == currentStopIndex) {
-        polylineColor = Theme.of(context).primaryColor;
+        // Current active segment - BLUE
+        polylineColor = Colors.blue;
         opacity = 1.0;
         width = 8;
         patterns = [];
       } else {
-        polylineColor = Colors.blue;
-        opacity = 0.9;
+        // Future segments - GREY
+        polylineColor = Colors.grey;
+        opacity = 0.6;
         width = 5;
-        patterns = [
-          gmaps.PatternItem.dot,
-          gmaps.PatternItem.gap(3),
-        ];
+        patterns = [];
       }
 
       _polylines.add(
@@ -514,57 +582,147 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
 
   List<List<gmaps.LatLng>> _splitPolylineByStops( List<gmaps.LatLng> polylinePoints, List<Stop> stops, int currentStopIndex, ) {
     if (polylinePoints.isEmpty || stops.isEmpty) {
+      logD('🛣️ Empty polyline or stops, returning original polyline');
       return [polylinePoints];
     }
+
+    // Splitting polyline into stop segments
+    logD('🛣️ Current stop index: $currentStopIndex');
 
     final segments = <List<gmaps.LatLng>>[];
     var currentSegment = <gmaps.LatLng>[];
     var currentPolylineIndex = 0;
+    
+    // Track used polyline indices to prevent reuse
+    final usedIndices = <int>{};
 
     for (int stopIndex = 0; stopIndex < stops.length; stopIndex++) {
       final stop = stops[stopIndex];
       final stopLocation = gmaps.LatLng(stop.latitude, stop.longitude);
 
-      int closestPointIndex = _findClosestPolylinePoint(
+      // Processing stop $stopIndex
+      
+      // Find closest point with improved algorithm
+      final closestResult = _findClosestPolylinePointImproved(
         polylinePoints,
         stopLocation,
         currentPolylineIndex,
+        usedIndices,
       );
-
-      for (int i = currentPolylineIndex; i <= closestPointIndex && i < polylinePoints.length; i++) {
-        currentSegment.add(polylinePoints[i]);
+      
+      final closestPointIndex = closestResult.index;
+      final closestDistance = closestResult.distance;
+      
+      logD('🎯 Closest polyline point for stop $stopIndex: index $closestPointIndex, distance ${closestDistance.toStringAsFixed(1)}m');
+      
+      // Add polyline points from current position to closest point
+      final segmentStart = currentPolylineIndex;
+      final segmentEnd = closestPointIndex;
+      
+      // Adding polyline segment
+      
+      // Ensure we don't skip polyline points
+      for (int i = segmentStart; i <= segmentEnd && i < polylinePoints.length; i++) {
+        if (!usedIndices.contains(i)) {
+          currentSegment.add(polylinePoints[i]);
+          usedIndices.add(i);
+        }
+      }
+      
+      // If the closest point is far from the stop, add intermediate points
+      if (closestDistance > 100.0 && currentSegment.isNotEmpty) {
+        logD('⚠️ Stop $stopIndex is ${closestDistance.toStringAsFixed(1)}m from closest polyline point, adding intermediate points');
+        final intermediatePoints = _generateIntermediatePoints(
+          currentSegment.last,
+          stopLocation,
+          3, // Add 3 intermediate points
+        );
+        currentSegment.addAll(intermediatePoints);
       }
 
-      if (currentSegment.isNotEmpty && currentSegment.last != stopLocation) {
+      // Always add the exact stop location
+      if (currentSegment.isEmpty || currentSegment.last != stopLocation) {
         currentSegment.add(stopLocation);
       }
 
+      // Complete this segment
       if (currentSegment.isNotEmpty) {
         segments.add(List.from(currentSegment));
+        // Completed segment $stopIndex
+        
+        // Start next segment from this stop
         currentSegment = [stopLocation];
       }
 
-      currentPolylineIndex = closestPointIndex;
+      // Update current polyline index with safety checks
+      final nextIndex = math.min(closestPointIndex + 1, polylinePoints.length - 1);
+      if (nextIndex > currentPolylineIndex) {
+        currentPolylineIndex = nextIndex;
+      } else {
+        // If we can't advance, increment by small amount to prevent infinite loops
+        currentPolylineIndex = math.min(currentPolylineIndex + 1, polylinePoints.length - 1);
+      }
+      
+      logD('📍 Advanced to polyline index $currentPolylineIndex');
     }
 
-    for (int i = currentPolylineIndex + 1; i < polylinePoints.length; i++) {
-      currentSegment.add(polylinePoints[i]);
+    // Add remaining polyline points to final segment
+    final remainingPoints = polylinePoints.length - currentPolylineIndex - 1;
+    if (remainingPoints > 0) {
+      logD('📝 Adding $remainingPoints remaining polyline points to final segment');
+      for (int i = currentPolylineIndex + 1; i < polylinePoints.length; i++) {
+        if (!usedIndices.contains(i)) {
+          currentSegment.add(polylinePoints[i]);
+        }
+      }
     }
 
     if (currentSegment.length > 1) {
       segments.add(currentSegment);
+      logD('✅ Added final segment with ${currentSegment.length} points');
+    }
+
+    logD('🏁 Polyline splitting complete: ${segments.length} segments created');
+    
+    // Log segment details for debugging
+    for (int i = 0; i < segments.length; i++) {
+      logD('   Segment $i: ${segments[i].length} points');
     }
 
     return segments;
   }
 
   int _findClosestPolylinePoint( List<gmaps.LatLng> polylinePoints, gmaps.LatLng targetLocation, int startIndex, ) {
-    if (polylinePoints.isEmpty) return 0;
+    final result = _findClosestPolylinePointImproved(
+      polylinePoints, 
+      targetLocation, 
+      startIndex, 
+      <int>{}
+    );
+    return result.index;
+  }
+  
+  /// Improved method to find closest polyline point with better algorithm
+  ClosestPointResult _findClosestPolylinePointImproved(
+    List<gmaps.LatLng> polylinePoints,
+    gmaps.LatLng targetLocation,
+    int startIndex,
+    Set<int> usedIndices,
+  ) {
+    if (polylinePoints.isEmpty) {
+      return ClosestPointResult(index: 0, distance: 0.0);
+    }
 
     double minDistance = double.infinity;
     int closestIndex = startIndex;
-
-    for (int i = startIndex; i < polylinePoints.length; i++) {
+    
+    // Search strategy: look ahead more intelligently
+    final searchRange = math.min(polylinePoints.length, startIndex + 50); // Look ahead up to 50 points
+    
+    // First pass: search from startIndex to reasonable range
+    for (int i = startIndex; i < searchRange; i++) {
+      if (usedIndices.contains(i)) continue;
+      
       final point = polylinePoints[i];
       final distance = _calculateDistanceBetweenPoints(point, targetLocation);
 
@@ -572,13 +730,57 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
         minDistance = distance;
         closestIndex = i;
       }
+    }
+    
+    // If we didn't find a good match in the near range, search the entire remaining polyline
+    if (minDistance > 200.0 && searchRange < polylinePoints.length) {
+      logD('🔍 Initial search found point ${minDistance.toStringAsFixed(1)}m away, expanding search');
+      
+      for (int i = searchRange; i < polylinePoints.length; i++) {
+        if (usedIndices.contains(i)) continue;
+        
+        final point = polylinePoints[i];
+        final distance = _calculateDistanceBetweenPoints(point, targetLocation);
 
-      if (i > startIndex && distance > minDistance * 2) {
-        break;
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestIndex = i;
+        }
+        
+        // If we found a very close point, we can stop searching
+        if (distance < 50.0) {
+          break;
+        }
+      }
+    }
+    
+    // Final validation: ensure we're not going backwards unless necessary
+    if (closestIndex < startIndex && minDistance > 100.0) {
+      logD('⚠️ Closest point is behind start index, but distance is ${minDistance.toStringAsFixed(1)}m');
+      // Allow backwards movement only if the distance is significantly better
+      bool allowBackwards = false;
+      
+      // Check if moving forward gives us a much worse result
+      if (startIndex < polylinePoints.length) {
+        final forwardDistance = _calculateDistanceBetweenPoints(
+          polylinePoints[startIndex], 
+          targetLocation
+        );
+        if (minDistance < forwardDistance * 0.5) { // 50% better
+          allowBackwards = true;
+        }
+      }
+      
+      if (!allowBackwards) {
+        closestIndex = startIndex;
+        minDistance = _calculateDistanceBetweenPoints(
+          polylinePoints[startIndex], 
+          targetLocation
+        );
       }
     }
 
-    return closestIndex;
+    return ClosestPointResult(index: closestIndex, distance: minDistance);
   }
 
   double _calculateDistanceBetweenPoints(gmaps.LatLng point1, gmaps.LatLng point2) {
@@ -610,8 +812,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       currentLocation.longitude,
     );
 
-    logD('🧭 Current location: ${currentPoint.latitude}, ${currentPoint.longitude}');
-    logD('🧭 Total polyline points: ${widget.polylinePoints.length}');
+    // Processing current location
 
     // Find the closest point on the route
     int closestIndex = _findClosestPolylinePoint(
@@ -620,7 +821,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       0,
     );
 
-    logD('🧭 Closest polyline index: $closestIndex');
 
     // Look ahead to find the next point for direction calculation
     gmaps.LatLng? nextPoint;
@@ -632,7 +832,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       final distance = _calculateDistanceBetweenPoints(currentPoint, widget.polylinePoints[i]);
       if (distance >= lookAheadDistance) {
         nextPoint = widget.polylinePoints[i];
-        logD('🧭 Found next point at index $i, distance: ${distance.toStringAsFixed(1)}m');
         break;
       }
     }
@@ -650,11 +849,9 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       return double.tryParse(currentLocation.heading) ?? 0.0;
     }
 
-    logD('🧭 Next point: ${nextPoint.latitude}, ${nextPoint.longitude}');
 
     // Calculate bearing from current position to next point
     final bearing = _calculateBearing(currentPoint, nextPoint);
-    logD('🧭 Calculated route bearing: ${bearing.toStringAsFixed(1)}°');
     
     return bearing;
   }
@@ -698,13 +895,12 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     final gpsHeading = double.tryParse(currentLocation.heading) ?? 0.0;
     final routeHeading = _calculateRouteDirection(currentLocation);
 
-    logD('🧭 GPS heading: $gpsHeading°, Route heading: $routeHeading°');
+    // GPS heading: $gpsHeading°, Route heading: $routeHeading°
 
     // Rotate map to match route direction (only if user isn't controlling)
     if (!_isUserControllingCamera) {
       _updateMapBearing(currentLocation, routeHeading);
     } else {
-      logD('🎮 Map bearing update skipped - user is controlling camera');
     }
 
     // Vehicle marker now always points up (no rotation needed)
@@ -712,7 +908,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     gmaps.BitmapDescriptor? markerIcon = _markerIconCache[markerKey];
 
     if (markerIcon == null) {
-      logD('🎨 Creating new vehicle marker icon: key=$markerKey');
       markerIcon = await _createVehicleMarkerBitmap(
         heading: 0.0, // Always point up
         isMoving: isMoving,
@@ -720,7 +915,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       );
       if (markerIcon != null) {
         _markerIconCache[markerKey] = markerIcon;
-        logD('✅ Vehicle marker icon created and cached successfully');
       } else {
         logE('❌ Failed to create vehicle marker icon');
         return; // Don't add marker if icon creation failed
@@ -737,7 +931,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     final hadVehicleMarker = _markers.any((marker) => marker.markerId.value == 'vehicle');
     _markers.removeWhere((marker) => marker.markerId.value == 'vehicle');
     if (hadVehicleMarker) {
-      logD('🗑️ Removed existing vehicle marker');
     }
 
     final vehicleMarker = gmaps.Marker(
@@ -755,7 +948,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     );
     
     _markers.add(vehicleMarker);
-    logD('🚗 Vehicle marker added successfully. Total markers: ${_markers.length}');
 
     _lastLocation = currentLocation;
   }
@@ -818,7 +1010,6 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     // Use fixed size similar to stop markers (40px)
     final markerSize = customSize ?? 40.0;
 
-    logD('🎨 Creating 2D circular navigation marker with heading: $heading degrees, isMoving: $isMoving, speed: ${speed.toStringAsFixed(1)}, size: ${markerSize.toStringAsFixed(1)}px');
 
     final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(pictureRecorder);
@@ -886,6 +1077,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     _markerIconCache.clear();
     _markersNeedUpdate = true;
 
+    // Re-add vehicle marker after zoom change
     if (_lastLocation != null) {
       _addVehicleMarkerOptimized(_lastLocation!);
     }
@@ -990,7 +1182,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     final now = DateTime.now();
     final timeSinceLastProgrammaticUpdate = now.difference(_lastCameraUpdate);
     
-    logD('🎮 Camera move detected - Time since last programmatic update: ${timeSinceLastProgrammaticUpdate.inMilliseconds}ms, User controlling: $_isUserControllingCamera');
+    // Camera move detected (logging reduced for performance)
     
     // If camera moved and it's been more than 300ms since our last programmatic update,
     // assume it's user interaction. Once user starts controlling, stay in that mode
@@ -1003,11 +1195,11 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
             _lastUserInteraction = now;
           });
         }
-        logD('🎮 ✅ User is now controlling camera - BLOCKING all automatic updates');
+        // User is now controlling camera
       } else {
         // Update last user interaction time to keep user control active
         _lastUserInteraction = now;
-        logD('🎮 📱 User continues controlling camera');
+        // User continues controlling camera
       }
     }
   }
@@ -1177,9 +1369,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
 
     final hasChanged = distance >= _locationUpdateThresholdMeters;
     
-    if (hasChanged) {
-      logD('📍 Location changed significantly: ${distance.toStringAsFixed(1)}m');
-    }
+    // Location change detected
     
     return hasChanged;
   }
@@ -1327,6 +1517,277 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     }
   }
 
+  /// Validate and fix route segments to prevent straight lines
+  List<List<gmaps.LatLng>> _validateAndFixSegments(
+    List<List<gmaps.LatLng>> segments,
+    List<Stop> stops,
+  ) {
+    final fixedSegments = <List<gmaps.LatLng>>[];
+    
+    logD('🔧 Validating ${segments.length} route segments');
+    
+    for (int i = 0; i < segments.length; i++) {
+      final segment = segments[i];
+      
+      if (segment.isEmpty) {
+        logD('⚠️ Segment $i is empty, skipping');
+        continue;
+      }
+      
+      if (segment.length == 1) {
+        logD('⚠️ Segment $i has only 1 point, keeping as-is');
+        fixedSegments.add(segment);
+        continue;
+      }
+      
+      // Check if segment is a straight line (potential issue)
+      final isStraightLine = _isSegmentStraightLine(segment);
+      
+      if (isStraightLine && segment.length == 2) {
+        logD('🚨 Segment $i appears to be a straight line, adding intermediate points');
+        
+        // Generate a more realistic route between the two points
+        final enhancedSegment = _enhanceSegmentWithIntermediatePoints(
+          segment.first,
+          segment.last,
+          5, // Add 5 intermediate points
+        );
+        
+        fixedSegments.add(enhancedSegment);
+        logD('✨ Enhanced segment $i from ${segment.length} to ${enhancedSegment.length} points');
+      } else {
+        // Segment looks good, use as-is
+        fixedSegments.add(segment);
+        logD('✅ Segment $i validated with ${segment.length} points');
+      }
+    }
+    
+    // Final validation: check for gaps between segments
+    final connectedSegments = _ensureSegmentContinuity(fixedSegments, stops);
+    
+    return connectedSegments;
+  }
+  
+  /// Check if a segment is likely a straight line
+  bool _isSegmentStraightLine(List<gmaps.LatLng> segment) {
+    if (segment.length < 3) {
+      // If only 2 points, it's definitely a straight line
+      return segment.length == 2;
+    }
+    
+    // Check if all points are roughly in a straight line
+    final start = segment.first;
+    final end = segment.last;
+    
+    // Calculate expected bearing for straight line
+    final expectedBearing = _calculateBearing(start, end);
+    
+    // Check intermediate points
+    int straightPoints = 0;
+    for (int i = 1; i < segment.length - 1; i++) {
+      final point = segment[i];
+      final bearingToPoint = _calculateBearing(start, point);
+      final bearingDiff = (expectedBearing - bearingToPoint).abs();
+      
+      // If bearing difference is small, it's likely a straight line
+      if (bearingDiff < 5.0 || bearingDiff > 355.0) { // 5 degree tolerance
+        straightPoints++;
+      }
+    }
+    
+    // If most points are in a straight line, consider it problematic
+    final straightRatio = straightPoints / (segment.length - 2);
+    return straightRatio > 0.8; // 80% of points are straight
+  }
+  
+  /// Ensure segments are properly connected
+  List<List<gmaps.LatLng>> _ensureSegmentContinuity(
+    List<List<gmaps.LatLng>> segments,
+    List<Stop> stops,
+  ) {
+    if (segments.length <= 1) return segments;
+    
+    final connectedSegments = <List<gmaps.LatLng>>[];
+    
+    for (int i = 0; i < segments.length; i++) {
+      final segment = List<gmaps.LatLng>.from(segments[i]);
+      
+      // Check connection to previous segment
+      if (i > 0 && connectedSegments.isNotEmpty) {
+        final prevSegment = connectedSegments.last;
+        if (prevSegment.isNotEmpty && segment.isNotEmpty) {
+          final gap = _calculateDistanceBetweenPoints(prevSegment.last, segment.first);
+          
+          if (gap > 50.0) { // 50m gap threshold
+            logD('🔗 Gap detected between segments ${i-1} and $i: ${gap.toStringAsFixed(1)}m');
+            
+            // Add connecting points
+            final connectionPoints = _generateIntermediatePoints(
+              prevSegment.last,
+              segment.first,
+              2, // Add 2 connecting points
+            );
+            
+            // Add connection points to current segment
+            segment.insertAll(0, connectionPoints);
+            logD('✨ Added ${connectionPoints.length} connection points');
+          }
+        }
+      }
+      
+      connectedSegments.add(segment);
+    }
+    
+    return connectedSegments;
+  }
+  
+  /// Enhanced method to generate intermediate points with realistic routing
+  List<gmaps.LatLng> _enhanceSegmentWithIntermediatePoints(
+    gmaps.LatLng start,
+    gmaps.LatLng end,
+    int count,
+  ) {
+    final points = <gmaps.LatLng>[start];
+    
+    if (count <= 0) {
+      points.add(end);
+      return points;
+    }
+    
+    final distance = _calculateDistanceBetweenPoints(start, end);
+    
+    // For very short distances, just add a simple intermediate point
+    if (distance < 100.0) {
+      final midLat = (start.latitude + end.latitude) / 2;
+      final midLng = (start.longitude + end.longitude) / 2;
+      points.add(gmaps.LatLng(midLat, midLng));
+      points.add(end);
+      return points;
+    }
+    
+    // Generate more realistic curved path for longer distances
+    for (int i = 1; i <= count; i++) {
+      final t = i / (count + 1);
+      
+      // Basic linear interpolation
+      final lat = start.latitude + (end.latitude - start.latitude) * t;
+      final lng = start.longitude + (end.longitude - start.longitude) * t;
+      
+      // Add curve variation to simulate real roads
+      final curveOffset = math.sin(t * math.pi) * 0.001; // Curve amplitude
+      final bearing = _calculateBearing(start, end);
+      
+      // Apply perpendicular offset for curve
+      final perpBearing = (bearing + 90) * (math.pi / 180);
+      final latOffset = curveOffset * math.cos(perpBearing);
+      final lngOffset = curveOffset * math.sin(perpBearing);
+      
+      points.add(gmaps.LatLng(
+        lat + latOffset,
+        lng + lngOffset,
+      ));
+    }
+    
+    points.add(end);
+    return points;
+  }
+  
+  /// Generate intermediate points between two locations to smooth routes
+  List<gmaps.LatLng> _generateIntermediatePoints(
+    gmaps.LatLng start,
+    gmaps.LatLng end,
+    int count,
+  ) {
+    final points = <gmaps.LatLng>[];
+    
+    if (count <= 0) return points;
+    
+    for (int i = 1; i <= count; i++) {
+      final fraction = i / (count + 1);
+      final lat = start.latitude + (end.latitude - start.latitude) * fraction;
+      final lng = start.longitude + (end.longitude - start.longitude) * fraction;
+      
+      // Add slight randomness to make it look more natural (very small offset)
+      final offset = (math.sin(fraction * math.pi) * 0.0001) * (i % 2 == 0 ? 1 : -1);
+      
+      points.add(gmaps.LatLng(lat + offset, lng + offset));
+    }
+    
+    return points;
+  }
+
+  /// Debug utility to analyze polyline segmentation issues
+  void _debugPolylineSegmentation(List<gmaps.LatLng> polylinePoints, List<Stop> stops) {
+    return; // Disabled for performance
+    
+    logD('🔍=== POLYLINE SEGMENTATION DEBUG ===');
+    logD('Polyline points: ${polylinePoints.length}');
+    logD('Stops: ${stops.length}');
+    
+    if (polylinePoints.isEmpty || stops.isEmpty) {
+      logD('⚠️ Cannot debug: empty polyline or stops');
+      return;
+    }
+    
+    // Analyze distances between consecutive polyline points
+    final distances = <double>[];
+    for (int i = 0; i < polylinePoints.length - 1; i++) {
+      final distance = _calculateDistanceBetweenPoints(
+        polylinePoints[i], 
+        polylinePoints[i + 1]
+      );
+      distances.add(distance);
+    }
+    
+    if (distances.isNotEmpty) {
+      final avgDistance = distances.reduce((a, b) => a + b) / distances.length;
+      final maxDistance = distances.reduce(math.max);
+      final minDistance = distances.reduce(math.min);
+      
+      logD('Polyline point spacing:');
+      logD('  Average: ${avgDistance.toStringAsFixed(1)}m');
+      logD('  Max: ${maxDistance.toStringAsFixed(1)}m');
+      logD('  Min: ${minDistance.toStringAsFixed(1)}m');
+      
+      // Flag potential issues
+      if (maxDistance > 1000) {
+        logD('⚠️ WARNING: Large gap detected (${maxDistance.toStringAsFixed(1)}m) - may cause straight lines');
+      }
+      
+      if (avgDistance > 200) {
+        logD('⚠️ WARNING: Polyline points are sparse (avg ${avgDistance.toStringAsFixed(1)}m) - may need densification');
+      }
+    }
+    
+    // Analyze stop-to-polyline relationships
+    for (int i = 0; i < stops.length; i++) {
+      final stop = stops[i];
+      final stopLocation = gmaps.LatLng(stop.latitude, stop.longitude);
+      
+      // Find closest polyline point
+      double minDist = double.infinity;
+      int closestIndex = 0;
+      
+      for (int j = 0; j < polylinePoints.length; j++) {
+        final dist = _calculateDistanceBetweenPoints(polylinePoints[j], stopLocation);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIndex = j;
+        }
+      }
+      
+      logD('Stop $i (${stop.name}):');
+      logD('  Position: ${stop.latitude.toStringAsFixed(4)}, ${stop.longitude.toStringAsFixed(4)}');
+      logD('  Closest polyline point: index $closestIndex, distance ${minDist.toStringAsFixed(1)}m');
+      
+      if (minDist > 200) {
+        logD('⚠️ WARNING: Stop $i is far from polyline (${minDist.toStringAsFixed(1)}m)');
+      }
+    }
+    
+    logD('=== END POLYLINE SEGMENTATION DEBUG ===\n');
+  }
+
   @override
   void dispose() {
     _loadingAnimationController?.dispose();
@@ -1338,4 +1799,15 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     _markerStates.clear();
     super.dispose();
   }
+}
+
+/// Result class for closest point search
+class ClosestPointResult {
+  final int index;
+  final double distance;
+  
+  const ClosestPointResult({
+    required this.index,
+    required this.distance,
+  });
 }

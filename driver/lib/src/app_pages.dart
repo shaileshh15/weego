@@ -14,3 +14,4 @@ export 'package:driver/src/modules/chat/chat_tab.dart';
 export 'package:driver/src/modules/live_tracking/tracking_map_page.dart';
 export 'package:driver/src/modules/trips/trip_summary_page.dart';
 export 'package:driver/src/modules/debug/google_maps_test_page.dart';
+export 'package:driver/src/modules/navigation/screen/progressive_navigation_page.dart';

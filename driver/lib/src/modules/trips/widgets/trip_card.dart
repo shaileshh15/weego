@@ -114,6 +114,18 @@ class TripCard extends StatelessWidget {
                           size: 18, color: Colors.grey),
                       const SizedBox(width: 4),
                       Text(
+                        'Date: ${trip.scheduledAt}',
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.access_time,
+                          size: 18, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Text(
                         'Time: ${trip.timing}',
                         style: const TextStyle(fontSize: 16),
                       ),
@@ -212,7 +224,7 @@ class TripCard extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: ElevatedButton(
-                onPressed: trip.canStartRide ? onStartRide : null,
+                onPressed: onStartRide ,//trip.canStartRide ? onStartRide : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: trip.canStartRide
                       ? (trip.status == 'started' ? Colors.orange : Colors.green)

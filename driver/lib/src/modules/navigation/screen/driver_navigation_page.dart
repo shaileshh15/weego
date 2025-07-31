@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:auto_route/auto_route.dart';
@@ -10,6 +12,7 @@ import 'package:shared/shared.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:geolocator/geolocator.dart';
 import '../bloc/driver_navigation_bloc.dart';
+import '../model/navigation_instruction.dart';
 import '../widgets/student_list_bottom_sheet.dart';
 import '../widgets/navigation_instruction_card.dart';
 import '../widgets/compact_navigation_panel.dart';
@@ -18,8 +21,8 @@ import '../widgets/navigation_map_widget.dart';
 import '../widgets/navigation_dialogs.dart';
 
 @RoutePage()
-class DriverNavigationPage extends StatelessWidget {
-  const DriverNavigationPage({
+class DriverNavigation1Page extends StatelessWidget {
+  const DriverNavigation1Page({
     super.key,
     required this.tripId,
   });
@@ -46,7 +49,7 @@ class _DriverNavigationView extends StatefulWidget {
 }
 
 class _DriverNavigationViewState extends State<_DriverNavigationView>
-    with LogMixin {
+    with LogMixin, TickerProviderStateMixin {
   gmaps.GoogleMapController? _mapController;
   final double cameraZoomLevel = 18;
   final double tilt = 20;
@@ -55,6 +58,15 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   final Set<gmaps.Marker> _markers = {};
   final Set<gmaps.Polyline> _polylines = {};
   bool _isStudentBottomSheetShowing = false;
+
+  // Animation controllers for smooth vehicle movement
+  late AnimationController _vehicleAnimationController;
+  late AnimationController _headingAnimationController;
+  Animation<double>? _positionAnimation;
+  Animation<double>? _headingAnimation;
+  gmaps.LatLng? _previousVehiclePosition;
+  double _previousVehicleHeading = 0.0;
+  Timer? _vehicleUpdateTimer;
 
   // Track arrival dialog state
   bool _isArrivalDialogShowing = false;
@@ -85,6 +97,18 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   @override
   void initState() {
     super.initState();
+    
+    // Initialize animation controllers for smooth vehicle movement
+    _vehicleAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800), // Smooth 0.8s transition
+    );
+    
+    _headingAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600), // Smooth 0.6s heading transition
+    );
+    
     _initializeVehicleMarker();
   }
 
@@ -632,48 +656,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  // void _showErrorBanner(String message) {
-  //   if (!mounted) return;
-  //
-  //   ScaffoldMessenger.of(context).showMaterialBanner(
-  //     MaterialBanner(
-  //       content: Row(
-  //         children: [
-  //           const Icon(Icons.error_outline, color: Colors.white),
-  //           const SizedBox(width: 8),
-  //           Expanded(
-  //             child: Text(
-  //               message,
-  //               style: const TextStyle(color: Colors.white),
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //       backgroundColor: Colors.red,
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => _retryNavigation(),
-  //           child: const Text('Retry', style: TextStyle(color: Colors.white)),
-  //         ),
-  //         TextButton(
-  //           onPressed: () {
-  //             if (mounted) {
-  //               ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
-  //             }
-  //           },
-  //           child: const Text('Dismiss', style: TextStyle(color: Colors.white)),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  // void _dismissError() {
-  //   if (!mounted) return;
-  //
-  //   // Try to reload the navigation or go back to loaded state
-  //   _retryNavigation();
-  // }
 
   void _retryNavigation() {
     if (!mounted) return;
@@ -870,9 +852,11 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   void _addVehicleMarkerOptimized(Location currentLocation) {
     // Get current navigation instruction from BLoC state
     NavigationInstruction? currentInstruction;
+    double? speedKmh;
     final currentState = context.read<DriverNavigationBloc>().state;
     if (currentState is Loaded) {
       currentInstruction = currentState.currentInstruction;
+      speedKmh = currentState.speedKmh;
     }
 
     // Get instruction-based heading (includes GPS heading fallback)
@@ -880,19 +864,132 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
         _getInstructionBasedHeading(currentLocation, currentInstruction);
 
     // Fix for opposite direction issue: GPS heading needs 180° adjustment
-    // This corrects the arrow to point in the actual movement direction
     final correctedHeading = (heading + 180) % 360;
-    logD(
-        '🧭 Original heading: $heading°, Corrected heading: $correctedHeading°');
-
-    // Performance optimization: Use cached marker creation
-    _createAndAddVehicleMarkerOptimized(currentLocation, correctedHeading);
+    
+    final newPosition = gmaps.LatLng(currentLocation.latitude, currentLocation.longitude);
+    
+    // Use smooth animation for vehicle movement
+    _animateVehicleMovement(newPosition, correctedHeading, speedKmh ?? 0.0);
 
     // Store current location for next bearing calculation
     _lastLocation = currentLocation;
 
     logD(
         '✅ Vehicle marker updated with instruction-based heading: $heading°. Total markers: ${_markers.length}');
+  }
+
+  /// Animate vehicle movement with smooth position interpolation and heading transitions
+  void _animateVehicleMovement(gmaps.LatLng newPosition, double newHeading, double speed) {
+    // Skip animation for first position or if position hasn't changed significantly
+    if (_previousVehiclePosition == null || 
+        (_calculateDistance(_previousVehiclePosition!, newPosition) < 5.0)) {
+      _previousVehiclePosition = newPosition;
+      _previousVehicleHeading = newHeading;
+      _createAndAddVehicleMarkerOptimized(
+        Location(latitude: newPosition.latitude, longitude: newPosition.longitude),
+        newHeading,
+        speed: speed,
+      );
+      return;
+    }
+
+    // Stop any existing animations
+    _vehicleAnimationController.stop();
+    _headingAnimationController.stop();
+    _vehicleUpdateTimer?.cancel();
+
+    // Set up position interpolation
+    _positionAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _vehicleAnimationController,
+      curve: Curves.easeInOut,
+    ));
+
+    // Set up heading interpolation with shortest path
+    double headingDiff = newHeading - _previousVehicleHeading;
+    if (headingDiff > 180) headingDiff -= 360;
+    if (headingDiff < -180) headingDiff += 360;
+    
+    _headingAnimation = Tween<double>(
+      begin: _previousVehicleHeading,
+      end: _previousVehicleHeading + headingDiff,
+    ).animate(CurvedAnimation(
+      parent: _headingAnimationController,
+      curve: Curves.easeInOut,
+    ));
+
+    // Animation listener for smooth updates
+    void animationListener() {
+      if (_positionAnimation != null && _headingAnimation != null) {
+        final t = _positionAnimation!.value;
+        
+        // Interpolate position
+        final lat = _previousVehiclePosition!.latitude + 
+            (newPosition.latitude - _previousVehiclePosition!.latitude) * t;
+        final lng = _previousVehiclePosition!.longitude + 
+            (newPosition.longitude - _previousVehiclePosition!.longitude) * t;
+        
+        // Get interpolated heading
+        final heading = _headingAnimation!.value % 360;
+        
+        // Update marker with interpolated values
+        _createAndAddVehicleMarkerOptimized(
+          Location(latitude: lat, longitude: lng),
+          heading,
+          speed: speed,
+        );
+      }
+    }
+
+    // Start animations
+    _vehicleAnimationController.addListener(animationListener);
+    _headingAnimationController.addListener(animationListener);
+    
+    _vehicleAnimationController.forward(from: 0.0);
+    _headingAnimationController.forward(from: 0.0);
+
+    // Clean up when animation completes
+    _vehicleAnimationController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _vehicleAnimationController.removeListener(animationListener);
+        _headingAnimationController.removeListener(animationListener);
+        _previousVehiclePosition = newPosition;
+        _previousVehicleHeading = newHeading;
+      }
+    });
+  }
+
+  /// Calculate distance between two LatLng points in meters
+  double _calculateDistance(gmaps.LatLng point1, gmaps.LatLng point2) {
+    const double earthRadius = 6371000; // Earth radius in meters
+    final dLat = (point2.latitude - point1.latitude) * (pi / 180);
+    final dLng = (point2.longitude - point1.longitude) * (pi / 180);
+    
+    final a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(point1.latitude * (pi / 180)) * cos(point2.latitude * (pi / 180)) *
+        sin(dLng / 2) * sin(dLng / 2);
+    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    
+    return earthRadius * c;
+  }
+
+  /// Get dynamic marker color based on vehicle movement state and speed
+  Color _getMarkerColor(bool isMoving, double speed) {
+    if (!isMoving || speed < 1.0) {
+      // Stationary - Blue
+      return const Color(0xFF2196F3); // Material Blue
+    } else if (speed < 10.0) {
+      // Slow movement - Green  
+      return const Color(0xFF4CAF50); // Material Green
+    } else if (speed < 25.0) {
+      // Moderate speed - Orange
+      return const Color(0xFFFF9800); // Material Orange
+    } else {
+      // High speed - Red
+      return const Color(0xFFF44336); // Material Red
+    }
   }
 
   double? _calculateBearingFromMovement(Location currentLocation) {
@@ -922,10 +1019,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     return bearing;
   }
 
-  void _createAndAddVehicleMarkerOptimized( Location currentLocation, double heading) async {
-    // Parse speed and determine movement state
-    final speed = double.tryParse(currentLocation.speed ?? '0') ?? 0.0;
-    final isMoving = speed > 1.0; // 1 m/s = ~3.6 km/h threshold
+  void _createAndAddVehicleMarkerOptimized(Location currentLocation, double heading, {double speed = 0.0}) async {
+    // Use provided speed parameter or parse from location
+    final actualSpeed = speed > 0 ? speed : (double.tryParse(currentLocation.speed ?? '0') ?? 0.0);
+    final isMoving = actualSpeed > 1.0; // 1 m/s = ~3.6 km/h threshold
 
     // Get current navigation instruction for info display
     NavigationInstruction? currentInstruction;
@@ -935,10 +1032,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
 
     logD(
-        '🚗 Creating 2D navigation marker - Speed: ${speed.toStringAsFixed(1)} m/s, Moving: $isMoving, Instruction: ${currentInstruction?.instruction ?? 'None'}');
+        '🚗 Creating enhanced navigation marker - Speed: ${actualSpeed.toStringAsFixed(1)} m/s, Moving: $isMoving, Instruction: ${currentInstruction?.instruction ?? 'None'}');
 
     // Performance optimization: Create cache key and check if marker already exists
-    final markerKey = _createMarkerCacheKey(heading, isMoving, speed);
+    final markerKey = _createMarkerCacheKey(heading, isMoving, actualSpeed);
     gmaps.BitmapDescriptor? markerIcon = _markerIconCache[markerKey];
 
     if (markerIcon == null) {
@@ -946,7 +1043,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       markerIcon = await _createVehicleMarkerBitmap(
         heading: heading,
         isMoving: isMoving,
-        speed: speed,
+        speed: actualSpeed,
       );
       _markerIconCache[markerKey] = markerIcon;
 
@@ -1144,15 +1241,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     }
   }
 
-  // void _addVehicleMarker(Location currentLocation) async {
-  //   // Use optimized version instead
-  //   _addVehicleMarkerOptimized(currentLocation);
-  // }
-
-  // void _updateVehicleMarkerPosition(Location currentLocation) {
-  //   // Performance optimization: Use the optimized marker update method
-  //   _addVehicleMarkerOptimized(currentLocation);
-  // }
 
   void _updatePolylines(List<gmaps.LatLng> polylinePoints) {
     _polylines.clear();
@@ -1344,10 +1432,10 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   double _calculateDistanceBetweenPoints(  gmaps.LatLng point1, gmaps.LatLng point2) {
     const double earthRadius = 6371000; // Earth radius in meters
 
-    final lat1Rad = point1.latitude * (math.pi / 180);
-    final lat2Rad = point2.latitude * (math.pi / 180);
-    final deltaLatRad = (point2.latitude - point1.latitude) * (math.pi / 180);
-    final deltaLngRad = (point2.longitude - point1.longitude) * (math.pi / 180);
+    final lat1Rad = point1.latitude * (pi / 180);
+    final lat2Rad = point2.latitude * (pi / 180);
+    final deltaLatRad = (point2.latitude - point1.latitude) * (pi / 180);
+    final deltaLngRad = (point2.longitude - point1.longitude) * (pi / 180);
 
     final a = math.sin(deltaLatRad / 2) * math.sin(deltaLatRad / 2) +
         math.cos(lat1Rad) *
@@ -1380,33 +1468,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     );
   }
 
-  // void _onStopMarkerTapped(Stop stop) {
-  //   showDialog(
-  //     context: context,
-  //     builder: (context) => AlertDialog(
-  //       title: Text(stop.name),
-  //       content: Column(
-  //         mainAxisSize: MainAxisSize.min,
-  //         crossAxisAlignment: CrossAxisAlignment.start,
-  //         children: [
-  //           Text('Students: ${stop.studentsCount}'),
-  //           const SizedBox(height: 8),
-  //           Text('Position: ${stop.position}'),
-  //           if (stop.address.isNotEmpty) ...[
-  //             const SizedBox(height: 8),
-  //             Text('Address: ${stop.address}'),
-  //           ],
-  //         ],
-  //       ),
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => Navigator.of(context).pop(),
-  //           child: const Text('Close'),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   void _showStudentBottomSheet(List<RideStudent> students) {
     if (!mounted || _isStudentBottomSheetShowing) return;
@@ -2146,31 +2207,57 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     final markerSize = customSize ?? _calculateMarkerSize(_currentZoomLevel);
 
     logD(
-        '🎨 Creating 2D circular navigation marker with heading: $heading degrees, isMoving: $isMoving, speed: ${speed.toStringAsFixed(1)}, size: ${markerSize.toStringAsFixed(1)}px');
+        '🎨 Creating enhanced navigation marker with heading: $heading degrees, isMoving: $isMoving, speed: ${speed.toStringAsFixed(1)}, size: ${markerSize.toStringAsFixed(1)}px');
 
     final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(pictureRecorder);
     final Size size = Size(markerSize, markerSize);
 
-    // Draw blue circle background
-    final Paint circlePaint = Paint()..color = Colors.blue;
+    // Get dynamic color based on movement state and speed
+    Color markerColor = _getMarkerColor(isMoving, speed);
+    
+    // Draw subtle shadow for depth
+    final Paint shadowPaint = Paint()
+      ..color = Colors.black26
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
+    canvas.drawCircle(
+        Offset(size.width / 2 + 2, size.height / 2 + 2), size.width / 2, shadowPaint);
+
+    // Draw colored circle background with speed-based glow effect
+    final Paint circlePaint = Paint()..color = markerColor;
+    if (speed > 5.0) {
+      // Add glow effect for moving vehicles
+      final Paint glowPaint = Paint()
+        ..color = markerColor.withOpacity(0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
+      canvas.drawCircle(
+          Offset(size.width / 2, size.height / 2), size.width / 2 + 4, glowPaint);
+    }
+    
     canvas.drawCircle(
         Offset(size.width / 2, size.height / 2), size.width / 2, circlePaint);
 
-    // Draw white navigation arrow
+    // Draw white navigation arrow with enhanced design
     final Paint arrowPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
 
     final Path path = Path();
-    // Apple Maps style arrow pointing upward
-    path.moveTo(size.width * 0.5, size.height * 0.2); // Top point
-    path.lineTo(size.width * 0.3, size.height * 0.7); // Bottom left
-    path.lineTo(size.width * 0.5, size.height * 0.6); // Bottom middle indent
-    path.lineTo(size.width * 0.7, size.height * 0.7); // Bottom right
+    // Enhanced arrow design with better proportions
+    path.moveTo(size.width * 0.5, size.height * 0.15); // Top point (sharper)
+    path.lineTo(size.width * 0.25, size.height * 0.75); // Bottom left
+    path.lineTo(size.width * 0.5, size.height * 0.65); // Bottom middle indent
+    path.lineTo(size.width * 0.75, size.height * 0.75); // Bottom right
     path.close();
 
     canvas.drawPath(path, arrowPaint);
+    
+    // Add subtle arrow outline for better visibility
+    final Paint outlinePaint = Paint()
+      ..color = Colors.black26
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawPath(path, outlinePaint);
 
     // Convert to image
     final img = await pictureRecorder
@@ -2197,6 +2284,11 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
   @override
   void dispose() {
+    // Dispose animation controllers
+    _vehicleAnimationController.dispose();
+    _headingAnimationController.dispose();
+    _vehicleUpdateTimer?.cancel();
+    
     // Performance cleanup: Clear marker cache to free memory
     _markerIconCache.clear();
     _markers.clear();

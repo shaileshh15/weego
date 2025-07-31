@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
@@ -7,12 +8,47 @@ import 'package:domain/domain.dart';
 import 'package:shared/shared.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:data/data.dart';
+import '../model/navigation_instruction.dart';
+import '../services/route_based_instruction_manager.dart';
+import '../services/route_progress_tracker.dart';
 
 part 'driver_navigation_event.dart';
 
 part 'driver_navigation_state.dart';
 
 part 'driver_navigation_bloc.freezed.dart';
+
+/// Route segment cache for stop completion optimization
+class RouteSegmentCache {
+  final Map<String, NavigationRoute> _segmentCache = {};
+  
+  /// Generate cache key for route segment
+  String _createCacheKey(Location from, Location to, int stopIndex) {
+    return '${from.latitude.toStringAsFixed(6)}_${from.longitude.toStringAsFixed(6)}'
+           '_${to.latitude.toStringAsFixed(6)}_${to.longitude.toStringAsFixed(6)}'
+           '_stop_$stopIndex';
+  }
+  
+  /// Cache a route segment for future use
+  void cacheSegment(Location from, Location to, int stopIndex, NavigationRoute route) {
+    final key = _createCacheKey(from, to, stopIndex);
+    _segmentCache[key] = route;
+  }
+  
+  /// Get cached route segment if available
+  NavigationRoute? getCachedSegment(Location from, Location to, int stopIndex) {
+    final key = _createCacheKey(from, to, stopIndex);
+    return _segmentCache[key];
+  }
+  
+  /// Clear cache for new trip
+  void clearCache() {
+    _segmentCache.clear();
+  }
+  
+  /// Get cache statistics
+  int get cacheSize => _segmentCache.length;
+}
 
 @Injectable()
 class DriverNavigationBloc
@@ -25,17 +61,20 @@ class DriverNavigationBloc
   final GetDeviceLocationStreamUseCase _getDeviceLocationStreamUseCase;
   final DisconnectWebSocketUseCase _disconnectWebSocketUseCase;
   final GoogleMapsDataSource _googleMapsDataSource;
-  // BroadcastLocationUseCase removed - GetDeviceLocationStreamUseCase handles broadcasting automatically
   late final ExceptionMessageMapper exceptionMessageMapper;
 
   StreamSubscription<Location?>? _locationSubscription;
-  // GoogleNavigationViewController? _navigationController;
   Timer? _offRouteCheckTimer;
-  // _lastBroadcastLocation removed - no longer needed with automatic broadcasting
   NavigationRoute? _currentRoute;
-  static const double OFF_ROUTE_THRESHOLD = 100.0; // meters
+  static const double OFF_ROUTE_THRESHOLD = 100.0;
   static const Duration OFF_ROUTE_CHECK_INTERVAL = Duration(seconds: 10);
-  // MIN_BROADCAST_DISTANCE removed - broadcasting handled automatically by VehicleTrackingRepository
+  
+  // Route segment cache for stop completion optimization
+  final RouteSegmentCache _routeCache = RouteSegmentCache();
+  
+  // New route-based navigation services
+  late final RouteBasedInstructionManager _instructionManager;
+  late final RouteProgressTracker _progressTracker;
 
   DriverNavigationBloc(
     this._getRideUseCase,
@@ -46,9 +85,13 @@ class DriverNavigationBloc
     this._getDeviceLocationStreamUseCase,
     this._disconnectWebSocketUseCase,
     this._googleMapsDataSource,
-    // this._broadcastLocationUseCase, // Removed - automatic broadcasting via GetDeviceLocationStreamUseCase
   ) : super(const DriverNavigationState.initial()) {
     exceptionMessageMapper = ExceptionMessageMapper();
+    
+    // Initialize route-based navigation services
+    _instructionManager = RouteBasedInstructionManager();
+    _progressTracker = RouteProgressTracker(_instructionManager);
+    
     on<DriverNavigationEvent>(_mapEventToState);
   }
 
@@ -120,6 +163,9 @@ class DriverNavigationBloc
   ) async {
     emit(const DriverNavigationState.loading());
 
+    // Clear route cache for new trip
+    _routeCache.clearCache();
+
     try {
       // Use existing GetRideUseCase instead of FetchTripDetailsUseCase
       final rideResult = await _getRideUseCase.execute(
@@ -161,11 +207,12 @@ class DriverNavigationBloc
         navigationMode: NavigationMode.standard,
       ));
 
-      // Start location tracking
-     // _startLocationTracking();
 
-      // Calculate initial route through all stops
+      // Calculate initial route through all stops and pre-cache segments
       if (rideDetail.stops.isNotEmpty && currentLocation != null) {
+        // Pre-cache all route segments for future use
+        _preCacheRouteSegments(currentLocation, rideDetail.stops);
+        
         add(DriverNavigationEvent.calculateRoute(
           origin: currentLocation,
           destination: Location(
@@ -258,21 +305,19 @@ class DriverNavigationBloc
       // Distance and speed calculation simplified since we don't need manual broadcasting
       // Speed calculation can be simplified if needed for UI purposes
 
-      // Update navigation instruction based on current location using detailed Google API data
+      // Update navigation instruction using route-based system
       NavigationInstruction? currentInstruction;
-      if (currentState.isNavigationActive && currentState.navigationInstructions.isNotEmpty) {
-        currentInstruction = _getCurrentNavigationInstruction(
-          event.location,
-          currentState.navigationInstructions,
-          distanceToStop,
-        );
+      if (currentState.isNavigationActive && _instructionManager.isInitialized) {
+        final progressUpdate = _progressTracker.updatePosition(event.location);
+        currentInstruction = progressUpdate.state.currentInstruction;
         
-        // Log instruction updates for debugging
+        // Log instruction updates with route progress for debugging
         if (currentInstruction != null && 
             currentInstruction.instruction != currentState.currentInstruction?.instruction) {
-          logD('🔄 Navigation instruction updated: "${currentInstruction.instruction}"');
-          logD('📏 Distance to instruction: ${currentInstruction.distanceInMeters.round()}m');
-          logD('⏱️ Time to instruction: ${currentInstruction.timeToInstruction.inSeconds}s');
+          logD('🧭 Route-based instruction updated: "${currentInstruction.instruction}"');
+          logD('📊 Route progress: ${progressUpdate.state.routeCompletionPercentage.toStringAsFixed(1)}%');
+          logD('📏 Distance to instruction: ${progressUpdate.state.routeProgress?.distanceToNextInstruction.round() ?? 0}m');
+          logD('🎯 Vehicle snapped to route: ${!progressUpdate.state.isOffRoute}');
         }
       }
 
@@ -332,19 +377,9 @@ class DriverNavigationBloc
         currentStopIndex: nextStopIndex,
         studentsAtCurrentStop: studentsAtNextStop,
         hasArrivedAtCurrentStop: false,
-        nextStopName: nextStop.name,
       ));
 
-      // Calculate route through all remaining stops
-      if (currentState.currentLocation != null) {
-        add(DriverNavigationEvent.calculateRoute(
-          origin: currentState.currentLocation!,
-          destination: Location(
-            latitude: currentState.rideDetail.stops.last.latitude,
-            longitude: currentState.rideDetail.stops.last.longitude,
-          ),
-        ));
-      }
+      // No route recalculation - just change colors
     } on AppException catch (e) {
       emit(DriverNavigationState.error(exceptionMessageMapper.map(e)));
     } on Exception catch (e) {
@@ -358,60 +393,282 @@ class DriverNavigationBloc
     if (currentState is! Loaded) return;
 
     try {
-      // Use GoogleMapsDataSource for centralized route calculation
       final remainingStops = _getRemainingStops(currentState);
       
-      // Set up waypoints for all remaining stops except the last one (which is the destination)
-      final List<Location> waypoints = remainingStops.length > 1
-          ? remainingStops.take(remainingStops.length).toList()
-          : [];
+      if (remainingStops.isEmpty) {
+        return;
+      }
       
-      logD('🗺️ Calculating route with ${waypoints.length} waypoints through ${remainingStops.length} stops');
-      logD('🗺️ Current stop index: ${currentState.currentStopIndex}');
+      // Calculate route segments individually
+      final combinedRoute = await _calculateSegmentedRoute(
+        event.origin,
+        remainingStops,
+        currentState.currentStopIndex,
+      );
+      
+      _currentRoute = combinedRoute;
+
+      // Enhanced route logging
+      logD('✅ Segmented route calculated successfully: ${combinedRoute.summary}');
+      logD('📏 Total distance: ${(combinedRoute.totalDistance / 1000).toStringAsFixed(1)} km');
+      logD('⏱️ Total duration: ${(combinedRoute.totalDuration / 60).round()} minutes');
+      logD('🛣️ Combined polyline points: ${combinedRoute.polylinePoints.length}');
+      logD('🧭 Combined navigation steps: ${combinedRoute.steps.length}');
+      
+      // Validate polyline points
+      final routeValidation = _validateRoute(combinedRoute, remainingStops);
+      if (!routeValidation.isValid) {
+        logD('⚠️ Route validation failed: ${routeValidation.issues.join(", ")}');
+        logD('🔄 Falling back to simple route due to validation issues');
+        await _calculateSimpleRoute(event, emit, currentState);
+        return;
+      } else {
+        logD('✅ Route validation passed: ${routeValidation.summary}');
+      }
+
+      // Convert route to polyline points for map display
+      final polylinePoints = combinedRoute.polylinePoints
+          .map((point) => gmaps.LatLng(point.lat, point.lng))
+          .toList();
+
+      // Calculate estimated time and distance to next stop
+      final nextStopDistance = currentState.currentStopIndex < currentState.rideDetail.stops.length
+          ? _calculateDistanceToNextStop(event.origin, currentState)
+          : combinedRoute.totalDistance;
+      final estimatedTimeToNextStop = Duration(seconds: (nextStopDistance / 10).round());
+
+      // Convert detailed navigation directions to instructions
+      final instructions = _convertToNavigationInstructions(combinedRoute.steps);
+      
+      // Enhanced instruction logging
+      if (instructions.isNotEmpty) {
+        logD('📍 Navigation instructions generated: ${instructions.length} total');
+        for (int i = 0; i < math.min(3, instructions.length); i++) {
+          logD('📍 Instruction ${i + 1}: "${instructions[i].instruction}"');
+        }
+      } else {
+        logD('⚠️ Warning: No navigation instructions generated');
+      }
+
+      // Initialize route-based instruction manager with new route data
+      _instructionManager.initializeRoute(
+        routePolyline: polylinePoints,
+        instructions: instructions,
+      );
+      
+      // Start route progress tracking
+      _progressTracker.startTracking();
+      
+      // Generate turn-by-turn instructions using route-based system
+      NavigationInstruction? currentInstruction;
+      if (currentState.currentLocation != null && _instructionManager.isInitialized) {
+        final progressUpdate = _progressTracker.updatePosition(currentState.currentLocation!);
+        currentInstruction = progressUpdate.state.currentInstruction;
+        
+        if (currentInstruction != null) {
+          logD('🧭 Route-based instruction initialized: "${currentInstruction.instruction}"');
+          logD('📊 Route progress: ${progressUpdate.state.routeCompletionPercentage.toStringAsFixed(1)}%');
+        } else {
+          logD('⚠️ No route-based instruction available');
+        }
+      }
+
+      emit(currentState.copyWith(
+        polylinePoints: polylinePoints,
+        distanceToNextStop: nextStopDistance,
+        timeToNextStop: estimatedTimeToNextStop,
+        navigationInstructions: instructions,
+        currentInstruction: currentInstruction ?? (instructions.isNotEmpty ? instructions.first : null),
+      ));
+      
+      logD('✅ Segmented route calculation completed and state updated');
+    } catch (e) {
+      logE('❌ Error calculating segmented route: $e');
+      logD('🔄 Falling back to simple route calculation');
+      await _calculateSimpleRoute(event, emit, currentState);
+    }
+  }
+
+  /// Calculate route by combining individual segments between consecutive stops
+  Future<NavigationRoute> _calculateSegmentedRoute(
+    Location origin,
+    List<Location> remainingStops,
+    int currentStopIndex,
+  ) async {
+    logD('🔗 Calculating ${remainingStops.length} individual route segments');
+    
+    final allPoints = [origin, ...remainingStops];
+    final combinedPolylinePoints = <NavigationLocation>[];
+    final combinedSteps = <NavigationDirection>[];
+    double totalDistance = 0.0;
+    int totalDuration = 0;
+    
+    // Calculate route for each consecutive pair of points
+    for (int i = 0; i < allPoints.length - 1; i++) {
+      final segmentOrigin = allPoints[i];
+      final segmentDestination = allPoints[i + 1];
+      
+      logD('🛣️ Segment ${i + 1}: ${segmentOrigin.latitude.toStringAsFixed(4)},${segmentOrigin.longitude.toStringAsFixed(4)} to ${segmentDestination.latitude.toStringAsFixed(4)},${segmentDestination.longitude.toStringAsFixed(4)}');
+      
+      try {
+        // Check cache first for stop completion scenario
+        final segmentStopIndex = currentStopIndex + i;
+        NavigationRoute? segmentRoute = _routeCache.getCachedSegment(
+          segmentOrigin, 
+          segmentDestination, 
+          segmentStopIndex,
+        );
+        
+        if (segmentRoute == null) {
+          // Cache miss - calculate individual segment route
+          segmentRoute = await _googleMapsDataSource.getDirections(
+            origin: segmentOrigin,
+            destination: segmentDestination,
+            waypoints: [], // No waypoints for individual segments
+          );
+          
+          // Cache the result for future use
+          _routeCache.cacheSegment(
+            segmentOrigin, 
+            segmentDestination, 
+            segmentStopIndex, 
+            segmentRoute,
+          );
+        }
+        
+        logD('✅ Segment ${i + 1} calculated: ${segmentRoute.polylinePoints.length} points, ${(segmentRoute.totalDistance / 1000).toStringAsFixed(1)}km');
+        
+        // Combine polyline points (avoid duplicating connection points)
+        if (i == 0) {
+          // First segment: add all points
+          combinedPolylinePoints.addAll(segmentRoute.polylinePoints);
+        } else {
+          // Subsequent segments: skip first point to avoid duplication
+          if (segmentRoute.polylinePoints.isNotEmpty) {
+            combinedPolylinePoints.addAll(segmentRoute.polylinePoints.skip(1));
+          }
+        }
+        
+        // Combine navigation steps
+        combinedSteps.addAll(segmentRoute.steps);
+        
+        // Accumulate totals
+        totalDistance += segmentRoute.totalDistance;
+        totalDuration += segmentRoute.totalDuration;
+        
+      } catch (e) {
+        logE('❌ Failed to calculate segment ${i + 1}: $e');
+        
+        // Fallback: create straight line segment with intermediate points
+        logD('🔄 Creating fallback segment ${i + 1}');
+        final fallbackPoints = _createFallbackSegment(segmentOrigin, segmentDestination);
+        
+        if (i == 0) {
+          combinedPolylinePoints.addAll(fallbackPoints);
+        } else {
+          if (fallbackPoints.isNotEmpty) {
+            combinedPolylinePoints.addAll(fallbackPoints.skip(1));
+          }
+        }
+        
+        // Add simple step for fallback
+        final segmentDistance = Geolocator.distanceBetween(
+          segmentOrigin.latitude, segmentOrigin.longitude,
+          segmentDestination.latitude, segmentDestination.longitude,
+        );
+        
+        combinedSteps.add(NavigationDirection(
+          instruction: 'Continue towards stop ${currentStopIndex + i + 1}',
+          distance: segmentDistance,
+          duration: (segmentDistance / 10).round(), // 10 m/s average
+          maneuver: 'straight',
+          startLocation: NavigationLocation(lat: segmentOrigin.latitude, lng: segmentOrigin.longitude),
+          endLocation: NavigationLocation(lat: segmentDestination.latitude, lng: segmentDestination.longitude),
+        ));
+        
+        totalDistance += segmentDistance;
+        totalDuration += (segmentDistance / 10).round();
+      }
+    }
+    
+    logD('✅ Combined route: ${combinedPolylinePoints.length} total points, ${combinedSteps.length} total steps');
+    
+    return NavigationRoute(
+      steps: combinedSteps,
+      polylinePoints: combinedPolylinePoints,
+      totalDistance: totalDistance,
+      totalDuration: totalDuration,
+      summary: 'Segmented route through ${remainingStops.length} stops',
+    );
+  }
+  
+  /// Create fallback segment with intermediate points
+  List<NavigationLocation> _createFallbackSegment(Location start, Location end) {
+    final points = <NavigationLocation>[];
+    
+    // Add start point
+    points.add(NavigationLocation(lat: start.latitude, lng: start.longitude));
+    
+    // Calculate distance and add appropriate number of intermediate points
+    final distance = Geolocator.distanceBetween(
+      start.latitude, start.longitude,
+      end.latitude, end.longitude,
+    );
+    
+    // Add intermediate points based on distance
+    final intermediateCount = (distance / 200).round().clamp(2, 10); // Every ~200m, max 10 points
+    
+    for (int i = 1; i <= intermediateCount; i++) {
+      final fraction = i / (intermediateCount + 1);
+      final lat = start.latitude + (end.latitude - start.latitude) * fraction;
+      final lng = start.longitude + (end.longitude - start.longitude) * fraction;
+      
+      // Add slight curve to avoid perfect straight line
+      final curveOffset = math.sin(fraction * math.pi) * 0.001;
+      
+      points.add(NavigationLocation(
+        lat: lat + curveOffset,
+        lng: lng + curveOffset,
+      ));
+    }
+    
+    // Add end point
+    points.add(NavigationLocation(lat: end.latitude, lng: end.longitude));
+    
+    return points;
+  }
+  
+  /// Fallback to simple route calculation (original approach)
+  Future<void> _calculateSimpleRoute(
+    _CalculateRoute event,
+    Emitter<DriverNavigationState> emit,
+    Loaded currentState,
+  ) async {
+    try {
+      logD('🔄 Using simple route calculation as fallback');
       
       final route = await _googleMapsDataSource.getDirections(
         origin: event.origin,
         destination: event.destination,
-        waypoints: waypoints,
+        waypoints: [],
       );
+      
       _currentRoute = route;
-
-      // Log route details
-      logD('✅ Route calculated: ${route.summary}');
-      logD('📏 Total distance: ${(route.totalDistance / 1000).toStringAsFixed(1)} km');
-      logD('⏱️ Total duration: ${(route.totalDuration / 60).round()} minutes');
-      logD('🛣️ Polyline points: ${route.polylinePoints.length}');
-      logD('🧭 Navigation steps: ${route.steps.length}');
-
-      // Convert route to polyline points for map display
+      
       final polylinePoints = route.polylinePoints
           .map((point) => gmaps.LatLng(point.lat, point.lng))
           .toList();
-
-      // Calculate estimated time and distance to next stop (not entire route)
-      final nextStopDistance = currentState.currentStopIndex < currentState.rideDetail.stops.length
-          ? _calculateDistanceToNextStop(event.origin, currentState)
-          : route.totalDistance;
-      final estimatedTimeToNextStop = Duration(seconds: (nextStopDistance / 10).round()); // Estimate based on 10 m/s avg speed
-
-      // Convert detailed Google Directions API navigation directions to instructions
-      final instructions = _convertToNavigationInstructions(route.steps);
       
-      // Log first few instructions for debugging
-      if (instructions.isNotEmpty) {
-        logD('📍 First navigation instruction: "${instructions.first.instruction}"');
-        if (instructions.length > 1) {
-          logD('📍 Second navigation instruction: "${instructions[1].instruction}"');
-        }
-      }
-
-      // Generate turn-by-turn instructions
+      final instructions = _convertToNavigationInstructions(route.steps);
+      final nextStopDistance = _calculateDistanceToNextStop(event.origin, currentState);
+      final estimatedTimeToNextStop = Duration(seconds: (nextStopDistance / 10).round());
+      
       final currentInstruction = _getCurrentNavigationInstruction(
         currentState.currentLocation,
         instructions,
         nextStopDistance,
       );
-
+      
       emit(currentState.copyWith(
         polylinePoints: polylinePoints,
         distanceToNextStop: nextStopDistance,
@@ -419,10 +676,64 @@ class DriverNavigationBloc
         navigationInstructions: instructions,
         currentInstruction: currentInstruction,
       ));
+      
+      logD('✅ Simple route calculation completed');
     } catch (e) {
-      logE('Error calculating route: $e');
+      logE('❌ Simple route calculation also failed: $e');
       emit(DriverNavigationState.error('Failed to calculate route: $e'));
     }
+  }
+
+  /// Validate route quality before using it
+  RouteValidationResult _validateRoute(NavigationRoute route, List<Location> stops) {
+    final issues = <String>[];
+    
+    // Check basic route data
+    if (route.polylinePoints.isEmpty) {
+      issues.add('No polyline points');
+    }
+    
+    if (route.steps.isEmpty) {
+      issues.add('No navigation steps');
+    }
+    
+    if (route.totalDistance <= 0) {
+      issues.add('Invalid total distance');
+    }
+    
+    // Check polyline density
+    if (route.polylinePoints.isNotEmpty) {
+      final averageSpacing = route.totalDistance / route.polylinePoints.length;
+      if (averageSpacing > 500) { // More than 500m between points on average
+        issues.add('Polyline too sparse (${averageSpacing.toStringAsFixed(0)}m avg spacing)');
+      }
+      
+      // Check for large gaps in polyline
+      var largeGaps = 0;
+      for (int i = 0; i < route.polylinePoints.length - 1; i++) {
+        final p1 = route.polylinePoints[i];
+        final p2 = route.polylinePoints[i + 1];
+        final distance = Geolocator.distanceBetween(p1.lat, p1.lng, p2.lat, p2.lng);
+        if (distance > 1000) { // 1km gap
+          largeGaps++;
+        }
+      }
+      
+      if (largeGaps > 0) {
+        issues.add('$largeGaps large gaps (>1km) in polyline');
+      }
+    }
+    
+    final isValid = issues.isEmpty;
+    final summary = isValid 
+        ? '${route.polylinePoints.length} points, ${route.steps.length} steps, ${(route.totalDistance / 1000).toStringAsFixed(1)}km'
+        : 'Failed validation';
+    
+    return RouteValidationResult(
+      isValid: isValid,
+      issues: issues,
+      summary: summary,
+    );
   }
 
   double _calculateDistanceToNextStop(Location currentLocation, Loaded state) {
@@ -514,9 +825,49 @@ class DriverNavigationBloc
 
   }
 
+  /// Pre-cache all route segments for stop completion optimization
+  void _preCacheRouteSegments(Location origin, List<Stop> stops) async {
+    final allPoints = [
+      origin,
+      ...stops.map((stop) => Location(latitude: stop.latitude, longitude: stop.longitude))
+    ];
+    
+    // Cache each segment asynchronously (don't await to avoid blocking UI)
+    for (int i = 0; i < allPoints.length - 1; i++) {
+      final segmentOrigin = allPoints[i];
+      final segmentDestination = allPoints[i + 1];
+      final stopIndex = i;
+      
+      // Check if already cached
+      if (_routeCache.getCachedSegment(segmentOrigin, segmentDestination, stopIndex) != null) {
+        continue;
+      }
+      
+      // Cache in background
+      _googleMapsDataSource.getDirections(
+        origin: segmentOrigin,
+        destination: segmentDestination,
+        waypoints: [],
+      ).then((route) {
+        _routeCache.cacheSegment(segmentOrigin, segmentDestination, stopIndex, route);
+      }).catchError((error) {
+        // Silent error handling
+      });
+    }
+  }
+
   @override
   Future<void> close() async {
     await _cleanup(null);
+    // Cleanup route-based navigation services
+    _progressTracker.dispose();
+    _instructionManager.dispose();
+    _routeCache.clearCache();
+
+    // Cleanup existing resources
+    _locationSubscription?.cancel();
+    _offRouteCheckTimer?.cancel();
+
     return super.close();
   }
 
@@ -587,36 +938,54 @@ class DriverNavigationBloc
         isOffRoute: false,
       ));
 
-      // Get new route using GoogleMapsDataSource for centralized routing
+      logD('🔄 REROUTE: Using segmented route calculation for rerouting');
+      logD('🔍 REROUTE TRIGGER - Current location: ${event.currentLocation.latitude.toStringAsFixed(4)},${event.currentLocation.longitude.toStringAsFixed(4)}');
+      logD('🔍 REROUTE TRIGGER - Destination: ${event.destination.latitude.toStringAsFixed(4)},${event.destination.longitude.toStringAsFixed(4)}');
+      
       final remainingStops = _getRemainingStops(currentState);
-      final List<Location> waypoints = remainingStops.length > 1
-          ? remainingStops.take(remainingStops.length - 1).toList()
-          : [];
       
-      logD('🔄 Rerouting with ${waypoints.length} waypoints through ${remainingStops.length} stops');
+      if (remainingStops.isEmpty) {
+        logD('⚠️ No remaining stops for rerouting');
+        emit(currentState.copyWith(isRerouting: false));
+        return;
+      }
       
-      final route = await _googleMapsDataSource.getDirections(
-        origin: event.currentLocation,
-        destination: event.destination,
-        waypoints: waypoints,
+      // Use the same segmented approach for rerouting
+      final rerouteSegments = await _calculateSegmentedRoute(
+        event.currentLocation,
+        remainingStops,
+        currentState.currentStopIndex,
       );
-      _currentRoute = route;
+      
+      _currentRoute = rerouteSegments;
+
+      // Validate reroute quality
+      final routeValidation = _validateRoute(rerouteSegments, remainingStops);
+      if (!routeValidation.isValid) {
+        logD('⚠️ Reroute validation failed: ${routeValidation.issues.join(", ")}');
+        // Continue with invalid route rather than failing completely
+      } else {
+        logD('✅ Reroute validation passed: ${routeValidation.summary}');
+      }
 
       // Log reroute details
-      logD('✅ Reroute calculated: ${route.summary}');
-      logD('🆕 New navigation steps: ${route.steps.length}');
+      logD('✅ Segmented reroute calculated: ${rerouteSegments.summary}');
+      logD('🛣️ Reroute polyline points: ${rerouteSegments.polylinePoints.length}');
+      logD('🆕 Reroute navigation steps: ${rerouteSegments.steps.length}');
 
       // Convert route to polyline points
-      final polylinePoints = route.polylinePoints
+      final polylinePoints = rerouteSegments.polylinePoints
           .map((point) => gmaps.LatLng(point.lat, point.lng))
           .toList();
 
       // Convert detailed Google Directions API steps to navigation instructions
-      final newInstructions = _convertToNavigationInstructions(route.steps);
+      final newInstructions = _convertToNavigationInstructions(rerouteSegments.steps);
       
       // Log first instruction of new route
       if (newInstructions.isNotEmpty) {
         logD('🆕 First reroute instruction: "${newInstructions.first.instruction}"');
+      } else {
+        logD('⚠️ No reroute instructions generated');
       }
 
       emit(currentState.copyWith(
@@ -624,7 +993,10 @@ class DriverNavigationBloc
         isRerouting: false,
         navigationInstructions: newInstructions,
       ));
+      
+      logD('✅ Segmented reroute completed successfully');
     } catch (e) {
+      logE('❌ Segmented reroute failed: $e');
       emit(currentState.copyWith(
         isRerouting: false,
         rerouteReason: 'Failed to reroute: $e',
@@ -851,28 +1223,59 @@ class DriverNavigationBloc
               longitude: stop.longitude,
             ))
         .toList();
-    logD('🛑 Remaining stops: ${remainingStops.length} (from stop ${state.currentStopIndex} to ${state.rideDetail.stops.length - 1})');
+    
+    logD('🛑 Remaining stops calculation:');
+    logD('   Current stop index: ${state.currentStopIndex}');
+    logD('   Total stops: ${state.rideDetail.stops.length}');
+    logD('   Remaining stops: ${remainingStops.length}');
+    
+    // Log each remaining stop for debugging
+    for (int i = 0; i < remainingStops.length; i++) {
+      final actualStopIndex = state.currentStopIndex + i;
+      final stop = remainingStops[i];
+      final stopName = actualStopIndex < state.rideDetail.stops.length 
+          ? state.rideDetail.stops[actualStopIndex].name 
+          : 'Unknown';
+      logD('   Stop ${actualStopIndex} ($stopName): ${stop.latitude.toStringAsFixed(4)}, ${stop.longitude.toStringAsFixed(4)}');
+    }
+    
+    if (remainingStops.isEmpty) {
+      logD('⚠️ Warning: No remaining stops found');
+    }
+    
     return remainingStops;
   }
 
   List<NavigationInstruction> _convertToNavigationInstructions(
       List<NavigationDirection> steps) {
     logD('🧭 Converting ${steps.length} detailed navigation steps from Google Directions API');
-
-    logD('🧭 Converting ${steps.length} detailed navigation steps from Google Directions API');
     
-    return steps.map((step) {
+    // Convert NavigationDirections to NavigationInstructions with cumulative distances
+    double cumulativeDistance = 0.0;
+    final instructions = <NavigationInstruction>[];
+    
+    for (int i = 0; i < steps.length; i++) {
+      final step = steps[i];
+      
       // Enhanced instruction formatting for better readability
       final formattedInstruction = _formatNavigationInstruction(step);
 
-      return NavigationInstruction(
+      // Use cumulative distance for route-based positioning
+      instructions.add(NavigationInstruction(
         instruction: formattedInstruction,
         direction: step.maneuver,
-        distanceInMeters: step.distance,
+        distanceInMeters: cumulativeDistance, // Cumulative distance from start
         timeToInstruction: Duration(seconds: step.duration),
         maneuver: _mapManeuver(step.maneuver),
-      );
-    }).toList();
+      ));
+      
+      // Add this step's distance to cumulative total for next instruction
+      cumulativeDistance += step.distance;
+      
+      logD('🧭 Instruction ${i + 1}: "${formattedInstruction}" at ${cumulativeDistance.round()}m cumulative');
+    }
+    
+    return instructions;
   }
 
   /// Format navigation instruction with distance information for better UX
@@ -1108,6 +1511,12 @@ class DriverNavigationBloc
     final minutes = etaMinutes % 60;
     return '${hours}h ${minutes}m';
   }
+  
+  // @override
+  // Future<void> close() async {
+  //
+  //   return super.close();
+  // }
 }
 
 class OffRouteAnalysis {
@@ -1121,5 +1530,17 @@ class OffRouteAnalysis {
     required this.distanceFromRoute,
     required this.confidence,
     required this.closestSegmentIndex,
+  });
+}
+
+class RouteValidationResult {
+  final bool isValid;
+  final List<String> issues;
+  final String summary;
+
+  const RouteValidationResult({
+    required this.isValid,
+    required this.issues,
+    required this.summary,
   });
 }

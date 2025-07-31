@@ -22,6 +22,8 @@ import 'package:driver/src/modules/home/home_bloc.dart' as _i336;
 import 'package:driver/src/modules/live_tracking/tracking_bloc.dart' as _i5;
 import 'package:driver/src/modules/navigation/bloc/driver_navigation_bloc.dart'
     as _i127;
+import 'package:driver/src/modules/navigation/bloc/progressive_navigation_bloc.dart'
+    as _i927;
 import 'package:driver/src/modules/profile/profile_bloc.dart' as _i501;
 import 'package:driver/src/modules/rides/rides_bloc.dart' as _i1003;
 import 'package:driver/src/modules/splash/splash_page_bloc.dart' as _i106;
@@ -70,6 +72,17 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i494.GetCurrentLocationUseCase>(),
           gh<_i398.NavigationInstructionService>(),
         ));
+    gh.factory<_i927.ProgressiveNavigationBloc>(
+        () => _i927.ProgressiveNavigationBloc(
+              gh<_i494.GetRideUseCase>(),
+              gh<_i494.StartNavigationUseCase>(),
+              gh<_i494.StartTripUseCase>(),
+              gh<_i494.EndTripUseCase>(),
+              gh<_i494.GetCurrentLocationUseCase>(),
+              gh<_i494.GetDeviceLocationStreamUseCase>(),
+              gh<_i494.DisconnectWebSocketUseCase>(),
+              gh<_i437.GoogleMapsDataSource>(),
+            ));
     gh.factory<_i127.DriverNavigationBloc>(() => _i127.DriverNavigationBloc(
           gh<_i494.GetRideUseCase>(),
           gh<_i494.StartNavigationUseCase>(),

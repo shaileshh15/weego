@@ -251,6 +251,7 @@ class TripSummaryPage extends StatelessWidget
                       //     .navigate(TrackingMapRoute(tripId: trip.id, tripStatus: trip.status));
                       context.router
                           .navigate(DriverNavigationRoute(tripId: trip.id));
+                // context.router.navigate(ProgressiveNavigationRoute(tripId: trip.id));
                       // context.read<TripSummaryBloc>().add(
                       //   TripSummaryEvent.startRide(trip.id),
                       // );

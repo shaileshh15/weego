@@ -75,6 +75,53 @@ class DashboardRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [DriverNavigation1Page]
+class DriverNavigation1Route extends PageRouteInfo<DriverNavigation1RouteArgs> {
+  DriverNavigation1Route({
+    Key? key,
+    required int tripId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          DriverNavigation1Route.name,
+          args: DriverNavigation1RouteArgs(key: key, tripId: tripId),
+          initialChildren: children,
+        );
+
+  static const String name = 'DriverNavigation1Route';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<DriverNavigation1RouteArgs>();
+      return DriverNavigation1Page(key: args.key, tripId: args.tripId);
+    },
+  );
+}
+
+class DriverNavigation1RouteArgs {
+  const DriverNavigation1RouteArgs({this.key, required this.tripId});
+
+  final Key? key;
+
+  final int tripId;
+
+  @override
+  String toString() {
+    return 'DriverNavigation1RouteArgs{key: $key, tripId: $tripId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DriverNavigation1RouteArgs) return false;
+    return key == other.key && tripId == other.tripId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ tripId.hashCode;
+}
+
+/// generated route for
 /// [DriverNavigationPage]
 class DriverNavigationRoute extends PageRouteInfo<DriverNavigationRouteArgs> {
   DriverNavigationRoute({
@@ -251,6 +298,54 @@ class ProfileTab extends PageRouteInfo<void> {
       return const ProfileTabPage();
     },
   );
+}
+
+/// generated route for
+/// [ProgressiveNavigationPage]
+class ProgressiveNavigationRoute
+    extends PageRouteInfo<ProgressiveNavigationRouteArgs> {
+  ProgressiveNavigationRoute({
+    Key? key,
+    required int tripId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          ProgressiveNavigationRoute.name,
+          args: ProgressiveNavigationRouteArgs(key: key, tripId: tripId),
+          initialChildren: children,
+        );
+
+  static const String name = 'ProgressiveNavigationRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ProgressiveNavigationRouteArgs>();
+      return ProgressiveNavigationPage(key: args.key, tripId: args.tripId);
+    },
+  );
+}
+
+class ProgressiveNavigationRouteArgs {
+  const ProgressiveNavigationRouteArgs({this.key, required this.tripId});
+
+  final Key? key;
+
+  final int tripId;
+
+  @override
+  String toString() {
+    return 'ProgressiveNavigationRouteArgs{key: $key, tripId: $tripId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ProgressiveNavigationRouteArgs) return false;
+    return key == other.key && tripId == other.tripId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ tripId.hashCode;
 }
 
 /// generated route for
