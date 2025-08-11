@@ -20,7 +20,7 @@ class RouteProgressTracker with LogMixin {
   double _totalDistanceTraveled = 0.0;
   
   // Configuration
-  static const Duration _updateInterval = Duration(seconds: 2);
+  static const Duration _updateInterval = Duration(seconds: 10); // Reduced frequency
   static const int _maxHistoryLength = 100; // Keep last 100 snapshots
   static const double _minMovementThreshold = 5.0; // 5m minimum movement to update
   
@@ -178,10 +178,13 @@ class RouteProgressTracker with LogMixin {
     
     final analytics = _generateAnalytics();
     
-    logD('📊 Route Analytics | '
-         'Progress: ${analytics.completionPercentage.toStringAsFixed(1)}% | '
-         'Avg Speed: ${analytics.averageSpeedKmh.toStringAsFixed(1)} km/h | '
-         'ETA: ${analytics.estimatedTimeRemaining?.inMinutes ?? 0}m');
+    // Only log if there's meaningful progress or speed
+    if (analytics.completionPercentage > 0.1 || analytics.averageSpeedKmh > 0.1) {
+      logD('📊 Route Analytics | '
+           'Progress: ${analytics.completionPercentage.toStringAsFixed(1)}% | '
+           'Avg Speed: ${analytics.averageSpeedKmh.toStringAsFixed(1)} km/h | '
+           'ETA: ${analytics.estimatedTimeRemaining?.inMinutes ?? 0}m');
+    }
   }
   
   /// Generate route analytics

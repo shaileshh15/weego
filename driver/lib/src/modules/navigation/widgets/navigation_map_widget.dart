@@ -17,7 +17,6 @@ class NavigationMapWidget extends StatefulWidget {
     required this.polylinePoints,
     required this.currentStopIndex,
     required this.isNavigationActive,
-    this.completedStopIds = const [],
     this.onMapCreated,
     this.onCameraMove,
     this.onCameraIdle,
@@ -31,7 +30,6 @@ class NavigationMapWidget extends StatefulWidget {
   final List<gmaps.LatLng> polylinePoints;
   final int currentStopIndex;
   final bool isNavigationActive;
-  final List<int> completedStopIds;
   final Function(gmaps.GoogleMapController)? onMapCreated;
   final Function(gmaps.CameraPosition)? onCameraMove;
   final VoidCallback? onCameraIdle;
@@ -154,10 +152,8 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       }
     }
     
-    // Handle polyline updates when route OR completion status changes
-    final completedStopIdsChanged = !const ListEquality().equals(oldWidget.completedStopIds, widget.completedStopIds);
-    
-    if (oldWidget.polylinePoints != widget.polylinePoints || completedStopIdsChanged) {
+    // Handle polyline updates when route changes
+    if (oldWidget.polylinePoints != widget.polylinePoints) {
       _updatePolylines();
     }
 
@@ -249,7 +245,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       widget.onMapCreated?.call(controller);
 
       // Get current location in parallel to improve initial positioning
-      _getCurrentLocationAndUpdateCamera();
+     // _getCurrentLocationAndUpdateCamera();
 
       // Initialize polylines and stop markers on map creation
       _updatePolylines();
@@ -361,8 +357,9 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     // Add stop markers
     for (int i = 0; i < widget.rideDetail.stops.length; i++) {
       final stop = widget.rideDetail.stops[i];
-      final isCurrentStop = i == widget.currentStopIndex;
-      final isCompleted = i < widget.currentStopIndex;
+      final nextUncompletedIndex = _findNextUncompletedStopIndex(widget.rideDetail.stops);
+      final isCurrentStop = i == nextUncompletedIndex;
+      final isCompleted = widget.rideDetail.stops[i].completed;
 
       final stopMarkerId = 'stop_$i';
       final existingMarker = _markers.where((m) => m.markerId.value == stopMarkerId).firstOrNull;
@@ -386,7 +383,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
             icon: isCurrentStop
                 ? await createStopMarkerBitmap('${i + 1}', Colors.blue, size: 40)
                 : isCompleted
-                    ? await createStopMarkerBitmap('${i + 1}', Colors.green, size: 40)
+                    ? await createStopMarkerBitmap('${i + 1}', Colors.green, size: 50)
                     : await createStopMarkerBitmap('${i + 1}', Colors.red, size: 40),
             infoWindow: gmaps.InfoWindow(
               title: stop.name.isNotEmpty ? stop.name : 'Stop ${i + 1}',
@@ -446,8 +443,9 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
       // Add stop markers
       for (int i = 0; i < widget.rideDetail.stops.length; i++) {
         final stop = widget.rideDetail.stops[i];
-        final isCurrentStop = i == widget.currentStopIndex;
-        final isCompleted = i < widget.currentStopIndex;
+        final nextUncompletedIndex = _findNextUncompletedStopIndex(widget.rideDetail.stops);
+        final isCurrentStop = i == nextUncompletedIndex;
+        final isCompleted = widget.rideDetail.stops[i].completed;
 
         final stopMarkerId = 'stop_$i';
         final existingMarker = _markers.where((m) => m.markerId.value == stopMarkerId).firstOrNull;
@@ -468,7 +466,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
               icon: isCurrentStop
                   ? await createStopMarkerBitmap('${i + 1}', Colors.blue, size: 40)
                   : isCompleted
-                      ? await createStopMarkerBitmap('${i + 1}', Colors.green, size: 40)
+                      ? await createStopMarkerBitmap('${i + 1}', Colors.green, size: 50)
                       : await createStopMarkerBitmap('${i + 1}', Colors.red, size: 40),
               infoWindow: gmaps.InfoWindow(
                 title: stop.name.isNotEmpty ? stop.name : 'Stop ${i + 1}',
@@ -501,10 +499,20 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
   }
 
   void _updatePolylines() {
+    logD('🛣️ POLYLINE UPDATE STARTED');
+    logD('   Polyline points: ${widget.polylinePoints.length}');
+    logD('   Ride stops: ${widget.rideDetail.stops.length}');
+    logD('   Current stop index: ${widget.currentStopIndex}');
+    logD('🔍 DEBUG: First few polyline points: ${widget.polylinePoints.take(5).toList()}');
+    logD('🔍 DEBUG: Current polylines count before clear: ${_polylines.length}');
+    
     _polylines.clear();
 
     if (widget.polylinePoints.isNotEmpty) {
       _drawColorProgressiveRoute(widget.polylinePoints);
+      logD('🔍 DEBUG: Polylines count after draw: ${_polylines.length}');
+    } else {
+      logD('⚠️ DEBUG: No polyline points to draw!');
     }
 
     if (mounted) {
@@ -512,11 +520,25 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
     }
   }
 
+  /// Find the index of the next uncompleted stop
+  int _findNextUncompletedStopIndex(List<Stop> stops) {
+    for (int i = 0; i < stops.length; i++) {
+      if (!stops[i].completed) {
+        return i;
+      }
+    }
+    // All stops are completed, return the last index
+    return stops.length > 0 ? stops.length - 1 : 0;
+  }
+
   void _drawColorProgressiveRoute(List<gmaps.LatLng> polylinePoints) {
     final stops = widget.rideDetail.stops;
     final currentStopIndex = widget.currentStopIndex;
 
     if (stops.isEmpty) return;
+
+    // Find the next uncompleted stop index for accurate navigation
+    int nextUncompletedStopIndex = _findNextUncompletedStopIndex(stops);
 
     gmaps.LatLng? currentLocation;
     if (widget.currentLocation != null) {
@@ -530,54 +552,396 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
 
     if (currentLocation == null) return;
 
-    final routeSegments = _splitPolylineByStops(polylinePoints, stops, currentStopIndex);
+    _drawDynamicRouteSegments(polylinePoints, stops, currentLocation, nextUncompletedStopIndex);
+  }
 
+  /// Draw route segments dynamically based on current location and stop completion status
+  void _drawDynamicRouteSegments(List<gmaps.LatLng> polylinePoints, List<Stop> stops, gmaps.LatLng currentLocation, int nextUncompletedStopIndex) {
+    if (polylinePoints.isEmpty || stops.isEmpty) return;
+
+    // Find current position on the route
+    final currentLocationOnRoute = _findClosestPolylinePoint(polylinePoints, currentLocation, 0);
+    
+    // Create segments based on stop completion and current location
+    final routeSegments = _createLocationBasedSegments(polylinePoints, stops, currentLocation, currentLocationOnRoute, nextUncompletedStopIndex);
+    
+    // Draw each segment with appropriate color
+    logD('🎨 FINAL RENDERING: Drawing ${routeSegments.length} route segments');
     for (int i = 0; i < routeSegments.length; i++) {
-      final segment = routeSegments[i];
-      if (segment.isEmpty) continue;
-
-      Color polylineColor;
-      double opacity;
-      int width;
-      List<gmaps.PatternItem> patterns = [];
-
-      // Color-based progress using completed stop IDs
-      final isCompleted = i < stops.length && widget.completedStopIds.contains(stops[i].id);
-      
-      if (isCompleted) {
-        // Completed segments - GREEN
-        polylineColor = Colors.green;
-        opacity = 0.8;
-        width = 6;
-        patterns = [];
-      } else if (i == currentStopIndex) {
-        // Current active segment - BLUE
-        polylineColor = Colors.blue;
-        opacity = 1.0;
-        width = 8;
-        patterns = [];
-      } else {
-        // Future segments - GREY
-        polylineColor = Colors.grey;
-        opacity = 0.6;
-        width = 5;
-        patterns = [];
+      final segmentData = routeSegments[i];
+      if (segmentData.points.isEmpty) {
+        logD('   Segment $i (${segmentData.type}): SKIPPED - empty points');
+        continue;
       }
 
+      logD('   Segment $i (${segmentData.type}): ${segmentData.color} - ${segmentData.points.length} points');
+      logD('🔍 DEBUG: Segment $i first/last points: ${segmentData.points.first} -> ${segmentData.points.last}');
+      
       _polylines.add(
         gmaps.Polyline(
-          polylineId: gmaps.PolylineId('route_segment_$i'),
-          points: segment,
-          color: polylineColor.withOpacity(opacity),
-          width: width,
-          patterns: patterns,
+          polylineId: gmaps.PolylineId('route_segment_${segmentData.type}_$i'),
+          points: segmentData.points,
+          color: segmentData.color.withOpacity(segmentData.opacity),
+          width: segmentData.width,
+          patterns: segmentData.patterns,
           startCap: gmaps.Cap.roundCap,
           endCap: gmaps.Cap.roundCap,
           jointType: gmaps.JointType.round,
           geodesic: true,
         ),
       );
+      logD('🔍 DEBUG: Added polyline with id: route_segment_${segmentData.type}_$i');
     }
+    logD('🎨 FINAL RENDERING: Total polylines added to map: ${_polylines.length}');
+  }
+
+  /// Create route segments based on current location and stop completion status
+  /// Simplified Logic:
+  /// 1. If any stops completed -> current location to next uncompleted stops only
+  /// 2. If no stops completed -> current location to all stops in sequence  
+  /// 3. Always consider current location (pause/resume scenarios)
+  /// 4. Follow lane-by-lane route using original polyline
+  List<RouteSegmentData> _createLocationBasedSegments(
+    List<gmaps.LatLng> polylinePoints, 
+    List<Stop> stops, 
+    gmaps.LatLng currentLocation, 
+    int currentLocationIndex,
+    int nextUncompletedStopIndex
+  ) {
+    final segments = <RouteSegmentData>[];
+    
+    // Check if ANY stops are completed
+    final hasCompletedStops = stops.any((stop) => stop.completed);
+    
+    // Debug logging
+    final completedStopsCount = stops.where((stop) => stop.completed).length;
+    logD('🔍 ROUTE LOGIC DEBUG:');
+    logD('   Total stops: ${stops.length}');
+    logD('   Completed stops: $completedStopsCount');
+    logD('   Has completed stops: $hasCompletedStops');
+    logD('   Next uncompleted index: $nextUncompletedStopIndex');
+    logD('🔍 DEBUG: Stop completion status:');
+    for (int i = 0; i < stops.length; i++) {
+      logD('   Stop $i: "${stops[i].name}" completed=${stops[i].completed} id=${stops[i].id}');
+    }
+    
+    if (hasCompletedStops) {
+      // CASE 1: Some stops completed -> Show current location to next uncompleted stops only
+      logD('🔀 Using COMPLETED STOPS route logic');
+      return _createSegmentsWithCompletedStops(
+        polylinePoints, stops, currentLocation, currentLocationIndex, nextUncompletedStopIndex
+      );
+    } else {
+      // CASE 2: No stops completed -> Show current location to all stops in sequence
+      logD('🔀 Using NO COMPLETED STOPS route logic');
+      return _createSegmentsNoCompletedStops(
+        polylinePoints, stops, currentLocation, currentLocationIndex
+      );
+    }
+  }
+
+  /// Case 1: Some stops are completed - show current location to remaining uncompleted stops
+  List<RouteSegmentData> _createSegmentsWithCompletedStops(
+    List<gmaps.LatLng> polylinePoints,
+    List<Stop> stops,
+    gmaps.LatLng currentLocation,
+    int currentLocationIndex,
+    int nextUncompletedStopIndex,
+  ) {
+    final segments = <RouteSegmentData>[];
+    
+    if (nextUncompletedStopIndex >= stops.length) {
+      // All stops completed - show remaining route to end
+      if (currentLocationIndex < polylinePoints.length - 1) {
+        final remainingPoints = <gmaps.LatLng>[];
+        remainingPoints.add(currentLocation);
+        remainingPoints.addAll(polylinePoints.sublist(currentLocationIndex + 1));
+        
+        segments.add(RouteSegmentData(
+          points: remainingPoints,
+          color: Colors.green,
+          opacity: 0.5,
+          width: 6,
+          patterns: [gmaps.PatternItem.dash(20), gmaps.PatternItem.gap(10)],
+          type: 'all_completed'
+        ));
+      }
+      return segments;
+    }
+
+    // 1. GREEN dotted lines: Only between consecutive completed stops (straight lines)
+    logD('🟢 Creating GREEN dotted lines between completed stops...');
+    for (int i = 0; i < stops.length - 1; i++) {
+      final currentStop = stops[i];
+      final nextStop = stops[i + 1];
+      
+      // Only draw green segment if BOTH stops are completed
+      if (currentStop.completed && nextStop.completed) {
+        final currentStopLocation = gmaps.LatLng(currentStop.latitude, currentStop.longitude);
+        final nextStopLocation = gmaps.LatLng(nextStop.latitude, nextStop.longitude);
+        
+        segments.add(RouteSegmentData(
+          points: [currentStopLocation, nextStopLocation],
+          color: Colors.green,
+          opacity: 0.5,
+          width: 6,
+          patterns: [gmaps.PatternItem.dash(20), gmaps.PatternItem.gap(10)],
+          type: 'completed_stop_connection_${i}_${i+1}',
+        ));
+        
+        logD('   ✅ GREEN dotted line: Stop ${i + 1} → Stop ${i + 2}');
+      }
+    }
+
+    // 2. BLUE route: From current location to uncompleted stops via proper roads
+    logD('🔵 Creating BLUE route from current location to uncompleted stops...');
+    
+    // Find the first uncompleted stop location
+    final firstUncompletedStop = stops[nextUncompletedStopIndex];
+    final firstUncompletedLocation = gmaps.LatLng(
+      firstUncompletedStop.latitude, 
+      firstUncompletedStop.longitude
+    );
+    
+    // Find polyline indices
+    final currentLocationPolylineIndex = _findClosestPolylinePoint(polylinePoints, currentLocation, 0);
+    final firstUncompletedStopPolylineIndex = _findClosestPolylinePoint(
+      polylinePoints, 
+      firstUncompletedLocation, 
+      currentLocationPolylineIndex
+    );
+    
+    // Create blue route from current location to first uncompleted stop
+    if (currentLocationPolylineIndex < firstUncompletedStopPolylineIndex) {
+      final currentToFirstUncompletedRoute = [currentLocation] + 
+          polylinePoints.sublist(currentLocationPolylineIndex, firstUncompletedStopPolylineIndex + 1);
+      
+      segments.add(RouteSegmentData(
+        points: currentToFirstUncompletedRoute,
+        color: Colors.blue,
+        opacity: 1.0,
+        width: 8,
+        patterns: [],
+        type: 'active_route_to_first_uncompleted',
+      ));
+      
+      logD('   ✅ BLUE route connection: Current location → Stop ${nextUncompletedStopIndex + 1} (${currentToFirstUncompletedRoute.length} points)');
+    }
+    
+    // Create blue route from first uncompleted stop to end
+    if (firstUncompletedStopPolylineIndex < polylinePoints.length - 1) {
+      final remainingRoutePoints = polylinePoints.sublist(firstUncompletedStopPolylineIndex);
+      
+      segments.add(RouteSegmentData(
+        points: remainingRoutePoints,
+        color: Colors.blue,
+        opacity: 0.3,  // Slightly transparent for future stops
+        width: 8,
+        patterns: [],
+        type: 'future_route',
+      ));
+      
+      logD('   ✅ FUTURE route remaining: Stop ${nextUncompletedStopIndex + 1} → End (${remainingRoutePoints.length} points)');
+    }
+
+    logD('🔚 SEGMENT CREATION COMPLETE: Created ${segments.length} total segments');
+    for (int i = 0; i < segments.length; i++) {
+      logD('   Final Segment $i: ${segments[i].type} - ${segments[i].color} - ${segments[i].points.length} points');
+    }
+    return segments;
+  }
+
+  /// Case 2: No stops completed - show current location to all stops in sequence
+  List<RouteSegmentData> _createSegmentsNoCompletedStops(
+    List<gmaps.LatLng> polylinePoints,
+    List<Stop> stops,
+    gmaps.LatLng currentLocation,
+    int currentLocationIndex,
+  ) {
+    final segments = <RouteSegmentData>[];
+
+    if (stops.isEmpty) {
+      return segments;
+    }
+
+    // Find first stop location
+    final firstStop = stops.first;
+    final firstStopLocation = gmaps.LatLng(firstStop.latitude, firstStop.longitude);
+    final firstStopPolylineIndex = _findClosestPolylinePoint(polylinePoints, firstStopLocation, currentLocationIndex);
+    
+    // SEGMENT 1: Active route (Current location → First stop) - Blue with full opacity
+    if (currentLocationIndex < firstStopPolylineIndex) {
+      final activeRoute = <gmaps.LatLng>[];
+      activeRoute.add(currentLocation);
+      activeRoute.addAll(polylinePoints.sublist(currentLocationIndex + 1, firstStopPolylineIndex + 1));
+      
+      segments.add(RouteSegmentData(
+        points: activeRoute,
+        color: Colors.blue,
+        opacity: 1.0,
+        width: 8,
+        patterns: [],
+        type: 'active_route'
+      ));
+      
+      logD('   ✅ ACTIVE route: Current → ${firstStop.name} (${activeRoute.length} points)');
+    }
+    
+    // SEGMENT 2: Future route (First stop → End) - Blue with very low opacity
+    if (firstStopPolylineIndex < polylinePoints.length - 1) {
+      final futureRoute = polylinePoints.sublist(firstStopPolylineIndex);
+      
+      segments.add(RouteSegmentData(
+        points: futureRoute,
+        color: Colors.blue,
+        opacity: 0.3,  // Slightly transparent for future stops
+        width: 8,
+        patterns: [],
+        type: 'future_route'
+      ));
+      
+      logD('   ✅ FUTURE route: ${firstStop.name} → End (${futureRoute.length} points)');
+    }
+
+    return segments;
+  }
+
+  /// Create blue route segment with dynamic starting point
+  /// - Navigation restart: Start from current location
+  /// - Normal progression: Start from last completed stop
+  List<gmaps.LatLng> _createBlueRouteSegment(
+    List<gmaps.LatLng> polylinePoints,
+    List<Stop> stops,
+    List<gmaps.LatLng> originalSegment,
+    gmaps.LatLng currentLocation,
+    int nextUncompletedStopIndex,
+    int currentLocationIndex,
+  ) {
+    // Determine if this is a navigation restart or normal progression
+    final isNavigationRestart = _isNavigationRestart(
+      polylinePoints, stops, currentLocation, nextUncompletedStopIndex, currentLocationIndex
+    );
+    
+    if (isNavigationRestart) {
+      // RESTART: Start blue route from current location
+      final nextStopLocation = gmaps.LatLng(
+        stops[nextUncompletedStopIndex].latitude, 
+        stops[nextUncompletedStopIndex].longitude
+      );
+      
+      final blueSegment = <gmaps.LatLng>[];
+      blueSegment.add(currentLocation); // Start from current location
+      
+      // Find the best connection point to the route
+      final nextStopIndex = _findClosestPolylinePoint(polylinePoints, nextStopLocation, currentLocationIndex);
+      
+      // Add route points from current location to next stop
+      if (currentLocationIndex < nextStopIndex) {
+        blueSegment.addAll(polylinePoints.sublist(currentLocationIndex + 1, nextStopIndex + 1));
+      }
+      blueSegment.add(nextStopLocation);
+      
+      return blueSegment;
+    } else {
+      // NORMAL PROGRESSION: Start blue route from last completed stop
+      // Use the original segment but ensure it starts from the proper location
+      if (nextUncompletedStopIndex > 0) {
+        // Find the last completed stop
+        final lastCompletedStopIndex = _findLastCompletedStopIndex(stops, nextUncompletedStopIndex);
+        if (lastCompletedStopIndex >= 0) {
+          final lastCompletedStopLocation = gmaps.LatLng(
+            stops[lastCompletedStopIndex].latitude,
+            stops[lastCompletedStopIndex].longitude
+          );
+          
+          // Create route from last completed stop to next uncompleted stop
+          final blueSegment = <gmaps.LatLng>[];
+          blueSegment.add(lastCompletedStopLocation); // Start from last completed stop
+          blueSegment.addAll(originalSegment.skip(1)); // Add rest of original segment
+          
+          return blueSegment;
+        }
+      }
+      
+      // Fallback: use original segment
+      return originalSegment;
+    }
+  }
+
+  /// Determine if this is a navigation restart vs normal progression
+  bool _isNavigationRestart(
+    List<gmaps.LatLng> polylinePoints,
+    List<Stop> stops,
+    gmaps.LatLng currentLocation,
+    int nextUncompletedStopIndex,
+    int currentLocationIndex,
+  ) {
+    // If there are no completed stops before the next uncompleted stop, it's likely a restart
+    if (nextUncompletedStopIndex == 0) return true;
+    
+    // Check distance from current location to the route
+    // If driver is far from the expected route progression, it's likely a restart
+    final expectedProgressionIndex = _getExpectedProgressionIndex(stops, nextUncompletedStopIndex, polylinePoints);
+    if (expectedProgressionIndex >= 0 && expectedProgressionIndex < polylinePoints.length) {
+      final expectedLocation = polylinePoints[expectedProgressionIndex];
+      final distanceFromExpected = _calculateDistanceBetweenPoints(currentLocation, expectedLocation);
+      
+      // If driver is more than 100m from expected progression, consider it a restart
+      return distanceFromExpected > 100.0;
+    }
+    
+    return false;
+  }
+
+  /// Find the last completed stop before the next uncompleted stop
+  int _findLastCompletedStopIndex(List<Stop> stops, int nextUncompletedStopIndex) {
+    for (int i = nextUncompletedStopIndex - 1; i >= 0; i--) {
+      if (stops[i].completed) {
+        return i;
+      }
+    }
+    return -1; // No completed stops found
+  }
+
+  /// Get expected progression index on polyline based on completed stops
+  int _getExpectedProgressionIndex(List<Stop> stops, int nextUncompletedStopIndex, List<gmaps.LatLng> polylinePoints) {
+    final lastCompletedIndex = _findLastCompletedStopIndex(stops, nextUncompletedStopIndex);
+    if (lastCompletedIndex >= 0 && polylinePoints.isNotEmpty) {
+      // Return the polyline index of the last completed stop
+      final lastCompletedStopLocation = gmaps.LatLng(
+        stops[lastCompletedIndex].latitude,
+        stops[lastCompletedIndex].longitude
+      );
+      return _findClosestPolylinePoint(polylinePoints, lastCompletedStopLocation, 0);
+    }
+    return -1;
+  }
+
+  /// Create a direct route between two points without going through intermediate stops
+  List<gmaps.LatLng> _createDirectRoute(gmaps.LatLng start, gmaps.LatLng end) {
+    final directPoints = <gmaps.LatLng>[];
+    
+    // Calculate distance between start and end
+    final distance = _calculateDistanceBetweenPoints(start, end);
+    
+    // For short distances (< 500m), use straight line
+    if (distance < 500.0) {
+      return directPoints; // Just start and end points
+    }
+    
+    // For longer distances, add a few intermediate points to create a smooth curve
+    // This avoids sharp angles and makes the route look more natural
+    final intermediateCount = (distance / 200.0).clamp(1, 5).round(); // 1-5 points based on distance
+    
+    for (int i = 1; i <= intermediateCount; i++) {
+      final fraction = i / (intermediateCount + 1);
+      final lat = start.latitude + (end.latitude - start.latitude) * fraction;
+      final lng = start.longitude + (end.longitude - start.longitude) * fraction;
+      
+      directPoints.add(gmaps.LatLng(lat, lng));
+    }
+    
+    return directPoints;
   }
 
   List<List<gmaps.LatLng>> _splitPolylineByStops( List<gmaps.LatLng> polylinePoints, List<Stop> stops, int currentStopIndex, ) {
@@ -1518,10 +1882,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
   }
 
   /// Validate and fix route segments to prevent straight lines
-  List<List<gmaps.LatLng>> _validateAndFixSegments(
-    List<List<gmaps.LatLng>> segments,
-    List<Stop> stops,
-  ) {
+  List<List<gmaps.LatLng>> _validateAndFixSegments(List<List<gmaps.LatLng>> segments, List<Stop> stops,) {
     final fixedSegments = <List<gmaps.LatLng>>[];
     
     logD('🔧 Validating ${segments.length} route segments');
@@ -1601,10 +1962,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
   }
   
   /// Ensure segments are properly connected
-  List<List<gmaps.LatLng>> _ensureSegmentContinuity(
-    List<List<gmaps.LatLng>> segments,
-    List<Stop> stops,
-  ) {
+  List<List<gmaps.LatLng>> _ensureSegmentContinuity(List<List<gmaps.LatLng>> segments, List<Stop> stops,) {
     if (segments.length <= 1) return segments;
     
     final connectedSegments = <List<gmaps.LatLng>>[];
@@ -1642,10 +2000,7 @@ class _NavigationMapWidgetState extends State<NavigationMapWidget>
   }
   
   /// Enhanced method to generate intermediate points with realistic routing
-  List<gmaps.LatLng> _enhanceSegmentWithIntermediatePoints(
-    gmaps.LatLng start,
-    gmaps.LatLng end,
-    int count,
+  List<gmaps.LatLng> _enhanceSegmentWithIntermediatePoints(gmaps.LatLng start, gmaps.LatLng end, int count,
   ) {
     final points = <gmaps.LatLng>[start];
     
@@ -1809,5 +2164,24 @@ class ClosestPointResult {
   const ClosestPointResult({
     required this.index,
     required this.distance,
+  });
+}
+
+/// Data class for route segment information
+class RouteSegmentData {
+  final List<gmaps.LatLng> points;
+  final Color color;
+  final double opacity;
+  final int width;
+  final List<gmaps.PatternItem> patterns;
+  final String type;
+  
+  const RouteSegmentData({
+    required this.points,
+    required this.color,
+    required this.opacity,
+    required this.width,
+    required this.patterns,
+    required this.type,
   });
 }

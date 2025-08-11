@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' show pi, sin, cos, atan2, sqrt;
 import 'dart:ui' as ui;
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart' hide NavigationMode;
@@ -8,7 +7,6 @@ import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:domain/domain.dart';
 import 'package:shared/shared.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:geolocator/geolocator.dart';
 import '../bloc/driver_navigation_bloc.dart';
 import '../model/navigation_instruction.dart';
@@ -54,13 +52,11 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   final double tilt = 20;
 
   final Set<gmaps.Marker> _markers = {};
-  final Set<gmaps.Polyline> _polylines = {};
   bool _isStudentBottomSheetShowing = false;
   bool _isArrivalDialogShowing = false;
   int? _lastArrivalStopIndex;
 
   final Map<String, gmaps.BitmapDescriptor> _markerIconCache = {};
-  Location? _lastLocation;
   bool _markersNeedUpdate = false;
   DateTime _lastMarkerUpdate = DateTime.now();
   static const Duration _markerUpdateThreshold = Duration(milliseconds: 500);
@@ -122,8 +118,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       case Loading():
         break;
       case Loaded():
-        if (state.currentLocation != null) {
-        }
         _updateMapData(
           rideDetail: state.rideDetail,
           currentLocation: state.currentLocation,
@@ -206,7 +200,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
             navigationMode: state.navigationMode,
             speedKmh: state.speedKmh,
             estimatedArrivalTime: state.estimatedArrivalTime,
-            completedStopIds: state.completedStopIds,
           ),
         );
       case Error():
@@ -361,7 +354,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     required NavigationMode navigationMode,
     required double? speedKmh,
     required String? estimatedArrivalTime,
-    required List<int> completedStopIds,
   }) {
     return Scaffold(
       body: Stack(
@@ -372,7 +364,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
             polylinePoints: polylinePoints,
             currentStopIndex: currentStopIndex,
             isNavigationActive: isNavigationActive,
-            completedStopIds: completedStopIds,
             onMapCreated: (controller) {
               _mapController = controller;
               _enableMyLocation();
@@ -625,7 +616,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
       _markersNeedUpdate = false;
     }
 
-    // Route drawing handled by NavigationMapWidget
 
     if (currentLocation != null && !isNavigationActive) {
       _updateCameraPosition(currentLocation);
@@ -637,8 +627,9 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
     for (int i = 0; i < rideDetail.stops.length; i++) {
       final stop = rideDetail.stops[i];
-      final isCurrentStop = i == currentStopIndex;
-      final isCompleted = i < currentStopIndex;
+      final nextUncompletedIndex = _findNextUncompletedStopIndex(rideDetail.stops);
+      final isCurrentStop = i == nextUncompletedIndex;
+      final isCompleted = stop.completed; // Use the completed flag from the Stop model
 
       final stopMarkerId = 'stop_$i';
       final existingMarker =
@@ -766,306 +757,22 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
 
 
 
-
-
-
-
-
-
-  double? _calculateBearingFromMovement(Location currentLocation) {
-    if (_lastLocation == null) {
-      return null;
-    }
-
-    final lat1 = _lastLocation!.latitude * (3.14159 / 180);
-    final lat2 = currentLocation.latitude * (3.14159 / 180);
-    final deltaLon = (currentLocation.longitude - _lastLocation!.longitude) * (3.14159 / 180);
-
-    final y = sin(deltaLon) * cos(lat2);
-    final x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(deltaLon);
-
-    double bearing = atan2(y, x) * (180 / 3.14159);
-    bearing = (bearing + 360) % 360;
-
-    return bearing;
-  }
-
-
-
-
   void _updateMarkersForZoomChange() {
     _markerIconCache.clear();
     _markersNeedUpdate = true;
 
     // Vehicle marker updates are handled by NavigationMapWidget
   }
-
-  double? _calculateBearingFromInstruction(NavigationInstruction? instruction, double? gpsHeading) {
-    if (instruction == null) return null;
-
-    final maneuver = instruction.maneuver;
-    final direction = instruction.direction.toLowerCase();
-    final instructionText = instruction.instruction.toLowerCase();
-
-    double baseHeading = gpsHeading ?? 0.0;
-
-    switch (maneuver) {
-      case NavigationManeuver.turnLeft:
-        return (baseHeading - 90 + 360) % 360;
-      case NavigationManeuver.turnRight:
-        return (baseHeading + 90) % 360;
-      case NavigationManeuver.uTurn:
-        return (baseHeading + 180) % 360;
-      case NavigationManeuver.keepLeft:
-        return (baseHeading - 30 + 360) % 360;
-      case NavigationManeuver.keepRight:
-        return (baseHeading + 30) % 360;
-      case NavigationManeuver.roundabout:
-        if (instructionText.contains('first') || instructionText.contains('1st')) {
-          return (baseHeading + 90) % 360;
-        } else if (instructionText.contains('second') || instructionText.contains('2nd')) {
-          return baseHeading;
-        } else if (instructionText.contains('third') || instructionText.contains('3rd')) {
-          return (baseHeading - 90 + 360) % 360;
-        }
-        return baseHeading;
-      case NavigationManeuver.merge:
-      case NavigationManeuver.fork:
-        if (direction.contains('left') || instructionText.contains('left')) {
-          return (baseHeading - 45 + 360) % 360;
-        } else if (direction.contains('right') || instructionText.contains('right')) {
-          return (baseHeading + 45) % 360;
-        }
-        return baseHeading;
-      case NavigationManeuver.goStraight:
-      case NavigationManeuver.continue_:
-      case NavigationManeuver.arrive:
-      default:
-        return baseHeading;
+  /// Find the index of the next uncompleted stop
+  int _findNextUncompletedStopIndex(List<Stop> stops) {
+    for (int i = 0; i < stops.length; i++) {
+      if (!stops[i].completed) {
+        return i;
+      }
     }
+    // All stops are completed, return the last index
+    return stops.length > 0 ? stops.length - 1 : 0;
   }
-
-  double _getInstructionBasedHeading(Location currentLocation, NavigationInstruction? currentInstruction) {
-    double gpsHeading = 0.0;
-    try {
-      gpsHeading = double.tryParse(currentLocation.heading) ?? 0.0;
-    } catch (e) {
-      logE('Error parsing GPS heading: $e');
-    }
-
-    if (gpsHeading < 0 || gpsHeading >= 360 || gpsHeading.isNaN || gpsHeading.isInfinite) {
-      final calculatedBearing = _calculateBearingFromMovement(currentLocation);
-      if (calculatedBearing != null) {
-        gpsHeading = calculatedBearing;
-      } else {
-        gpsHeading = 0.0;
-      }
-    }
-
-    final instructionBearing = _calculateBearingFromInstruction(currentInstruction, gpsHeading);
-
-    if (instructionBearing != null) {
-      return instructionBearing;
-    } else {
-      return gpsHeading;
-    }
-  }
-
-  void _updatePolylines(List<gmaps.LatLng> polylinePoints) {
-    _polylines.clear();
-
-    if (polylinePoints.isNotEmpty) {
-      final currentState = context.read<DriverNavigationBloc>().state;
-      if (currentState is Loaded) {
-        _drawColorProgressRoute(polylinePoints, currentState);
-      } else {
-        // Fallback single route
-        _polylines.add(
-          gmaps.Polyline(
-            polylineId: const gmaps.PolylineId('route'),
-            points: polylinePoints,
-            color: Theme.of(context).primaryColor,
-            width: 8,
-            patterns: [],
-            startCap: gmaps.Cap.roundCap,
-            endCap: gmaps.Cap.roundCap,
-            jointType: gmaps.JointType.round,
-            geodesic: true,
-          ),
-        );
-      }
-    }
-  }
-
-  void _drawColorProgressRoute(List<gmaps.LatLng> polylinePoints, Loaded currentState) {
-    final stops = currentState.rideDetail.stops;
-    final currentStopIndex = currentState.currentStopIndex;
-    final completedStopIds = currentState.completedStopIds;
-
-
-    if (stops.isEmpty) return;
-
-    gmaps.LatLng? currentLocation;
-    if (currentState.currentLocation != null) {
-      currentLocation = gmaps.LatLng(
-        currentState.currentLocation!.latitude,
-        currentState.currentLocation!.longitude,
-      );
-    } else if (polylinePoints.isNotEmpty) {
-      currentLocation = polylinePoints.first;
-    }
-
-    if (currentLocation == null) return;
-
-    final routeSegments = _splitPolylineByStops(polylinePoints, stops, currentStopIndex);
-
-    for (int i = 0; i < routeSegments.length; i++) {
-      final segment = routeSegments[i];
-      if (segment.isEmpty) continue;
-
-      Color polylineColor;
-      double opacity;
-      int width;
-      List<gmaps.PatternItem> patterns = [];
-
-      // Color-based progress: NO route redrawing, just color changes
-      final completedStopIds = currentState.completedStopIds;
-      final isCompleted = i < stops.length && completedStopIds.contains(stops[i].id);
-      
-      if (isCompleted) {
-        // ✅ Completed segments - GREEN solid
-        polylineColor = Colors.green;
-        opacity = 0.8;
-        width = 6;
-        patterns = []; // Solid
-        print('✅ Segment $i: COMPLETED (Green)');
-      } else if (i == currentStopIndex) {
-        // 🔵 Current active segment - BLUE solid
-        polylineColor = Colors.blue;
-        opacity = 1.0;
-        width = 8;
-        patterns = []; // Solid
-        print('🔵 Segment $i: ACTIVE (Blue)');
-      } else {
-        // ⚫ Future segments - GREY solid
-        polylineColor = Colors.grey;
-        opacity = 0.6;
-        width = 5;
-        patterns = []; // Solid
-        print('⚫ Segment $i: FUTURE (Grey)');
-      }
-
-      _polylines.add(
-        gmaps.Polyline(
-          polylineId: gmaps.PolylineId('route_segment_$i'),
-          points: segment,
-          color: polylineColor.withValues(alpha: opacity),
-          width: width,
-          patterns: patterns,
-          startCap: gmaps.Cap.roundCap,
-          endCap: gmaps.Cap.roundCap,
-          jointType: gmaps.JointType.round,
-          geodesic: true,
-        ),
-      );
-    }
-  }
-
-  List<List<gmaps.LatLng>> _splitPolylineByStops(
-    List<gmaps.LatLng> polylinePoints, 
-    List<Stop> stops, 
-    int currentStopIndex,
-  ) {
-    if (polylinePoints.isEmpty || stops.isEmpty) {
-      return [polylinePoints];
-    }
-
-    final segments = <List<gmaps.LatLng>>[];
-    var currentSegment = <gmaps.LatLng>[];
-    var currentPolylineIndex = 0;
-
-    for (int stopIndex = 0; stopIndex < stops.length; stopIndex++) {
-      final stop = stops[stopIndex];
-      final stopLocation = gmaps.LatLng(stop.latitude, stop.longitude);
-
-      int closestPointIndex = _findClosestPolylinePoint(
-        polylinePoints,
-        stopLocation,
-        currentPolylineIndex,
-      );
-
-      for (int i = currentPolylineIndex; i <= closestPointIndex && i < polylinePoints.length; i++) {
-        currentSegment.add(polylinePoints[i]);
-      }
-
-      if (currentSegment.isNotEmpty && currentSegment.last != stopLocation) {
-        currentSegment.add(stopLocation);
-      }
-
-      if (currentSegment.isNotEmpty) {
-        segments.add(List.from(currentSegment));
-        currentSegment = [stopLocation];
-      }
-
-      currentPolylineIndex = closestPointIndex;
-    }
-
-    for (int i = currentPolylineIndex + 1; i < polylinePoints.length; i++) {
-      currentSegment.add(polylinePoints[i]);
-    }
-
-    if (currentSegment.length > 1) {
-      segments.add(currentSegment);
-    }
-
-    return segments;
-  }
-
-  int _findClosestPolylinePoint(
-    List<gmaps.LatLng> polylinePoints, 
-    gmaps.LatLng targetLocation, 
-    int startIndex,
-  ) {
-    if (polylinePoints.isEmpty) return 0;
-
-    double minDistance = double.infinity;
-    int closestIndex = startIndex;
-
-    for (int i = startIndex; i < polylinePoints.length; i++) {
-      final point = polylinePoints[i];
-      final distance = _calculateDistanceBetweenPoints(point, targetLocation);
-
-      if (distance < minDistance) {
-        minDistance = distance;
-        closestIndex = i;
-      }
-
-      if (i > startIndex && distance > minDistance * 2) {
-        break;
-      }
-    }
-
-    return closestIndex;
-  }
-
-  double _calculateDistanceBetweenPoints(gmaps.LatLng point1, gmaps.LatLng point2) {
-    const double earthRadius = 6371000;
-
-    final lat1Rad = point1.latitude * (pi / 180);
-    final lat2Rad = point2.latitude * (pi / 180);
-    final deltaLatRad = (point2.latitude - point1.latitude) * (pi / 180);
-    final deltaLngRad = (point2.longitude - point1.longitude) * (pi / 180);
-
-    final a = sin(deltaLatRad / 2) * sin(deltaLatRad / 2) +
-        cos(lat1Rad) *
-            cos(lat2Rad) *
-            sin(deltaLngRad / 2) *
-            sin(deltaLngRad / 2);
-    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
-
-    return earthRadius * c;
-  }
-
   void _updateCameraPosition(Location location) {
     final speed = double.tryParse(location.speed) ?? 0;
     final isMoving = speed > 1;
@@ -1181,11 +888,7 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
   }
 
   void _enableMyLocation() async {
-    try {
-      // Request location permissions if needed
-    } catch (e) {
-      logE('Error enabling location: $e');
-    }
+    // Location permissions handled by NavigationMapWidget
   }
 
   void _focusOnCurrentLocation(Location location) {
@@ -1211,7 +914,6 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     
     _markerIconCache.clear();
     _markers.clear();
-    _polylines.clear();
     _markerStates.clear();
 
     _isArrivalDialogShowing = false;
@@ -1221,3 +923,4 @@ class _DriverNavigationViewState extends State<_DriverNavigationView>
     super.dispose();
   }
 }
+

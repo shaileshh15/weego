@@ -25,6 +25,7 @@ sealed class Stop with _$Stop {
     @JsonKey(name: 'position') @Default(0) int position,
     @JsonKey(name: 'address') @Default('') String address,
     @JsonKey(name: 'skip') @Default(false) bool skip,
+    @JsonKey(name: 'completed') @Default(false) bool completed,
     @JsonKey(name: 'reached_at') @Default(null) DateTime? reachedAt,
     @JsonKey(name: 'student_ids') @Default([]) List<int> studentIds,
     @JsonKey(name: 'students_count') @Default(0) int studentsCount,
