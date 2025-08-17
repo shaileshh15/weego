@@ -14,7 +14,7 @@ abstract class LocationDataSource {
 @Injectable(as: LocationDataSource)
 class LocationDataSourceImpl with LogMixin implements LocationDataSource {
   final distanceFilter = 0;  // 0 means no distance filter - update on any movement
-  final timeLimit = const Duration(seconds: 15);  // Reduced from 60 to 15 seconds
+ // final timeLimit = const Duration(seconds: 15);  // Reduced from 60 to 15 seconds
 
 
   LocationSettings getLocationSettings() {
@@ -24,7 +24,7 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
           distanceFilter: distanceFilter,
           forceLocationManager: true,
           //intervalDuration: const Duration(seconds: 10),
-          timeLimit: timeLimit,
+          //timeLimit: timeLimit,
           //(Optional) Set foreground notification config to keep the app alive
           //when going to the background
           foregroundNotificationConfig: const ForegroundNotificationConfig(
@@ -40,7 +40,7 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
         activityType: ActivityType.fitness,
         distanceFilter: distanceFilter,
         allowBackgroundLocationUpdates: true,
-        timeLimit: timeLimit,
+       // timeLimit: timeLimit,
         pauseLocationUpdatesAutomatically: true,
         // Only set to true if our app will be started up in the background.
         showBackgroundLocationIndicator: false,
@@ -49,14 +49,14 @@ class LocationDataSourceImpl with LogMixin implements LocationDataSource {
       return WebSettings(
         accuracy: LocationAccuracy.high,
         distanceFilter: distanceFilter,
-        timeLimit: timeLimit,
+        //timeLimit: timeLimit,
         maximumAge: Duration(minutes: 5),
       );
     } else {
       return LocationSettings(
         accuracy: LocationAccuracy.high,
         distanceFilter: distanceFilter,
-        timeLimit: timeLimit
+        //timeLimit: timeLimit
       );
     }
   }
