@@ -89,7 +89,7 @@ on:
         default: 'Automated build'
 
 env:
-  FLUTTER_VERSION: '3.32.0'
+  FLUTTER_VERSION: '3.32.1'
   JAVA_VERSION: '21'
   WORKING_DIRECTORY: './driver'
 
