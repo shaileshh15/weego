@@ -15,10 +15,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   dart_code_metrics: ^5.7.6
-  analyzer: ^7.3.0
-  intl_utils: ^2.8.9
+  analyzer: ^8.1.1
+  intl_utils: ^2.8.7
 
 flutter_intl:
   enabled: true
