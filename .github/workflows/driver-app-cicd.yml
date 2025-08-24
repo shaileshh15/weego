@@ -62,6 +62,11 @@ on:
         required: false
         type: string
         default: 'Manual build triggered'
+      clear_cache:
+        description: 'Clear pub cache before build'
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       environment:
@@ -87,6 +92,10 @@ on:
         required: false
         type: string
         default: 'Automated build'
+      clear_cache:
+        required: false
+        type: boolean
+        default: false
 
 env:
   FLUTTER_VERSION: '3.32.1'
@@ -209,6 +218,13 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: 'stable'
           cache: true
+
+      - name: 🧹 Clear Pub Cache (Optional)
+        if: github.event.inputs.clear_cache == 'true' || inputs.clear_cache == true
+        run: |
+          echo "🧹 Clearing pub cache as requested..."
+          dart pub cache clean --force
+          echo "✅ Pub cache cleared"
 
       - name: 📋 Setup Melos
         run: |
@@ -397,6 +413,13 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: 'stable'
           cache: true
+
+      - name: 🧹 Clear Pub Cache (Optional)
+        if: github.event.inputs.clear_cache == 'true' || inputs.clear_cache == true
+        run: |
+          echo "🧹 Clearing pub cache as requested..."
+          dart pub cache clean --force
+          echo "✅ Pub cache cleared"
 
       - name: 📋 Setup Melos
         run: |

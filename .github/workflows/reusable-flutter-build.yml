@@ -36,6 +36,11 @@ on:
         type: boolean
         default: true
         description: 'Whether to upload coverage reports'
+      clear_cache:
+        required: false
+        type: boolean
+        default: false
+        description: 'Clear pub cache before build'
     outputs:
       version_name:
         description: 'Version name from pubspec.yaml'
@@ -99,6 +104,13 @@ jobs:
           flutter-version: ${{ inputs.flutter_version }}
           channel: 'stable'
           cache: true
+
+      - name: 🧹 Clear Pub Cache (Optional)
+        if: inputs.clear_cache == true
+        run: |
+          echo "🧹 Clearing pub cache as requested..."
+          dart pub cache clean --force
+          echo "✅ Pub cache cleared"
 
       - name: 📋 Setup Melos
         run: |
